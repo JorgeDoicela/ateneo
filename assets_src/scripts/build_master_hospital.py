@@ -1,34 +1,43 @@
 """
 Ateneo+ Master 3D Hospital Builder (Blender 5.2 Z-Up Canonical Architecture)
-Construye el Complejo Hospitalario Universitario completo (Exterior + Interior Integrado) sin parches:
-1. Edificio Hospitalario de 3 Plantas + Coronamiento Institucional:
-   - Fachada arquitectónica luminosa en paneles compuestos blancos Alucobond, franjas azul clínico y muro cortina.
-   - Tipografía vectorial 3D extruida real ("HOSPITAL UNIVERSITARIO ATENEO+" y "URGENCIAS 24H") sin pixelación.
-   - Portal de admisión en Planta Baja con abertura física real en el muro Oeste (X = -12.0) y puertas corredizas
-     automáticas de cristal templado abiertas de par en par, conectando físicamente el exterior con el interior.
-   - Ventanales de planta baja con vidrio translúcido real que permite ver hacia los cubículos interiores.
-   - Marquesina estructural de Urgencias (Porte-Cochère) con columnas de acero satinado y plafones LED.
-   - Cruces médicas tridimensionales retroiluminadas en el frontis superior y marquesina.
-2. Entorno Urbano, Plaza de Acceso y Bahía de Ambulancias (X = -42.0 a -12.0):
-   - Acera peatonal a nivel cero (Z = 0.0) continua con el piso del pabellón interior, bolardos de acero y guía azul.
-   - Calzada asfáltica con paso de cebra peatonal, líneas viales y bahía de emergencia.
-   - Ambulancia de Soporte Vital Avanzado (SVA) modelada en 3D estacionada en el encuadre derecho (Y = -6.0).
-   - Tótem directorio hospitalario, jardineras arquitectónicas con árboles y farolas LED en el encuadre izquierdo.
-3. Interior del Pabellón de Urgencias y Choque (X = -12.0 a +12.0, Y = -9.0 a +9.0):
-   - 6 Cubículos clínicos completos con camas articuladas, pacientes hospitalizados, monitores ECG, portasueros y gases.
-   - Central de Enfermería y Triaje al fondo del corredor principal (X = +9.8, Y = 0.0).
+Construye el Complejo Hospitalario Universitario completo sin parches:
+1. Pabellón de Urgencias y Choque (X = -12.0 a +12.0, Y = -9.0 a +9.0, Z = 3.8m):
+   - 6 Cubículos clínicos completos con camas articuladas en posición semi-Fowler (32° de inclinación),
+     pacientes anatómicos en reposo clínico (Cama 6 con adaptación pediátrica),
+     mesas puente sobrecama, portasueros con bomba de infusión volumétrica digital y cámara de goteo,
+     consolas murales Headwall con caudalímetros transparentes de O2 y frasco de vacío graduado,
+     monitores multiparamétricos UCI de 1024px con trazados clínicos nítidos,
+     lámparas cialíticas de choque en boxes de emergencia 1 y 2,
+     carros de paro ACLS con desfibrilador, paletas y manómetro de oxígeno.
+   - Central de enfermería ergonómica con sillas giratorias, estaciones de monitoreo y señalética de cubículos.
+   - Techo modular acústico con rejillas difusoras HVAC y plafones LED continuos.
+2. Fachada Arquitectónica Exterior y Explanada Urbana (X = -46.0 a -12.0):
+   - Portal de admisión de Urgencias con puertas automáticas abiertas conectando exterior e interior.
+   - Marquesina estructural (Porte-Cochère) con columnas compuestas y tipografía extruida "URGENCIAS 24H".
+   - Ambulancia de Soporte Vital Avanzado (SVA) con capó aerodinámico, parabrisas inclinado, retrovisores y estrobos LED.
+   - Calzada asfáltica con paso de cebra peatonal, acera continua a nivel cero, parterres ajardinados y tótem institucional.
 """
 
 import os
 import math
 from pathlib import Path
 import bpy
+import bmesh
 import numpy as np
+from mathutils import Vector
 
 
 # ===========================================================================
-# 1. GENERACIÓN DE TEXTURAS PBR EN ALTA RESOLUCIÓN
+# 1. UTILIDADES CROMÁTICAS Y GENERACIÓN DE TEXTURAS PBR EN ALTA DEFINICIÓN
 # ===========================================================================
+
+def srgb_to_linear(c: float) -> float:
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def srgb_tuple(rgb):
+    return (srgb_to_linear(rgb[0]), srgb_to_linear(rgb[1]), srgb_to_linear(rgb[2]), 1.0)
+
 
 def save_blender_image(name, width, height, rgba_array, filepath):
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
@@ -38,14 +47,110 @@ def save_blender_image(name, width, height, rgba_array, filepath):
     img.filepath_raw = str(filepath)
     img.file_format = 'PNG'
     img.save()
+    bpy.data.images.remove(img)
     return filepath
+
+
+def draw_antialiased_line(img, x0, y0, x1, y1, color_rgb, thickness=2.0):
+    dx = x1 - x0
+    dy = y1 - y0
+    length = math.hypot(dx, dy)
+    if length < 1e-4:
+        return
+    ux = dx / length
+    uy = dy / length
+    steps = int(max(1, length * 1.5))
+    h, w = img.shape[:2]
+    rad = int(math.ceil(thickness * 0.75))
+    for s in range(steps + 1):
+        cx = x0 + ux * (s / float(steps)) * length
+        cy = y0 + uy * (s / float(steps)) * length
+        ix, iy = int(round(cx)), int(round(cy))
+        for j in range(-rad, rad + 1):
+            for i in range(-rad, rad + 1):
+                px = ix + i
+                py = iy + j
+                if 0 <= px < w and 0 <= py < h:
+                    dist = math.hypot(px - cx, py - cy)
+                    if dist <= thickness * 0.6:
+                        alpha = min(1.0, max(0.0, 1.0 - (dist - (thickness * 0.3)) / (thickness * 0.3)))
+                        img[py, px, :3] = img[py, px, :3] * (1.0 - alpha) + color_rgb * alpha
+
+
+def generate_digit_bitmap(val_str: str, font_h=28):
+    """Generador bitmap compacto para dígitos clínicos nítidos en pantalla del monitor."""
+    seg_map = {
+        '0': [1, 1, 1, 0, 1, 1, 1],
+        '1': [0, 0, 1, 0, 0, 1, 0],
+        '2': [1, 0, 1, 1, 1, 0, 1],
+        '3': [1, 0, 1, 1, 0, 1, 1],
+        '4': [0, 1, 1, 1, 0, 1, 0],
+        '5': [1, 1, 0, 1, 0, 1, 1],
+        '6': [1, 1, 0, 1, 1, 1, 1],
+        '7': [1, 0, 1, 0, 0, 1, 0],
+        '8': [1, 1, 1, 1, 1, 1, 1],
+        '9': [1, 1, 1, 1, 0, 1, 1],
+        '/': [0, 0, 0, 0, 0, 0, 0],
+        '-': [0, 0, 0, 1, 0, 0, 0],
+        ' ': [0, 0, 0, 0, 0, 0, 0],
+    }
+    w_digit = int(font_h * 0.62)
+    spacing = int(font_h * 0.18)
+    total_w = len(val_str) * (w_digit + spacing)
+    out = np.zeros((font_h, total_w), dtype=np.float32)
+
+    t_bar = max(2, int(font_h * 0.14))
+    for idx, ch in enumerate(val_str):
+        ox = idx * (w_digit + spacing)
+        if ch == '/':
+            for r in range(font_h):
+                c = int(ox + (r / float(font_h)) * w_digit)
+                if 0 <= c < total_w:
+                    out[r, max(0, c - 1):min(total_w, c + 2)] = 1.0
+            continue
+        segs = seg_map.get(ch, [0] * 7)
+        # a: top
+        if segs[0]:
+            out[font_h - t_bar:font_h, ox:ox + w_digit] = 1.0
+        # b: top-left
+        if segs[1]:
+            out[font_h // 2:font_h, ox:ox + t_bar] = 1.0
+        # c: top-right
+        if segs[2]:
+            out[font_h // 2:font_h, ox + w_digit - t_bar:ox + w_digit] = 1.0
+        # d: middle
+        if segs[3]:
+            out[font_h // 2 - t_bar // 2:font_h // 2 + t_bar // 2 + 1, ox:ox + w_digit] = 1.0
+        # e: bot-left
+        if segs[4]:
+            out[:font_h // 2, ox:ox + t_bar] = 1.0
+        # f: bot-right
+        if segs[5]:
+            out[:font_h // 2, ox + w_digit - t_bar:ox + w_digit] = 1.0
+        # g: bottom
+        if segs[6]:
+            out[:t_bar, ox:ox + w_digit] = 1.0
+    return out
+
+
+def blit_text(img, text_str, ox, oy, color_rgb, font_h=26):
+    bmp = generate_digit_bitmap(text_str, font_h=font_h)
+    bh, bw = bmp.shape
+    h, w = img.shape[:2]
+    for r in range(bh):
+        for c in range(bw):
+            if bmp[r, c] > 0.05:
+                px = ox + c
+                py = oy + r
+                if 0 <= px < w and 0 <= py < h:
+                    img[py, px, :3] = color_rgb
 
 
 def generate_all_textures(tex_dir: Path):
     os.makedirs(tex_dir, exist_ok=True)
     np.random.seed(101)
 
-    # 1. Textura de Suelo Vinílico Hospitalario Interior y Acera Técnica (512x512)
+    # 1. Textura de Suelo Vinílico Hospitalario Interior con Juntas Soldadas Higiénicas (512x512)
     W, H = 512, 512
     tile_px = W // 4
     gx = np.arange(W) % tile_px
@@ -56,25 +161,24 @@ def generate_all_textures(tex_dir: Path):
 
     noise = np.random.uniform(-0.012, 0.012, (H, W, 1)).astype(np.float32)
     specks = (np.random.rand(H, W, 1) > 0.97).astype(np.float32) * (-0.035)
-    tile_col = np.array([0.89, 0.91, 0.93], dtype=np.float32) + noise + specks
-    seam_col = np.array([0.74, 0.78, 0.82], dtype=np.float32)
-
+    tile_col = np.array([0.90, 0.92, 0.94], dtype=np.float32) + noise + specks
+    seam_col = np.array([0.76, 0.80, 0.84], dtype=np.float32)
     floor_rgb = np.where(is_seam[:, :, None], seam_col, tile_col)
     floor_rgba = np.dstack([floor_rgb, np.ones((H, W, 1), dtype=np.float32)])
     save_blender_image("Floor_Albedo", W, H, floor_rgba, tex_dir / "floor_basecolor.png")
 
-    floor_rough_v = np.where(is_seam, 0.65, 0.20).astype(np.float32)
+    floor_rough_v = np.where(is_seam, 0.65, 0.18).astype(np.float32)
     floor_rough = np.dstack([floor_rough_v] * 3 + [np.ones((H, W), dtype=np.float32)])
     save_blender_image("Floor_Rough", W, H, floor_rough, tex_dir / "floor_roughness.png")
 
-    # 2. Textura de Asfalto Exterior para Calzada y Bahía de Ambulancias (512x512)
+    # 2. Textura de Asfalto Exterior de Calzada (512x512)
     asp_noise = np.random.normal(0.0, 0.022, (H, W, 1)).astype(np.float32)
     asp_pebbles = (np.random.rand(H, W, 1) > 0.92).astype(np.float32) * 0.035
-    asp_rgb = np.clip(np.array([0.20, 0.22, 0.25], dtype=np.float32) + asp_noise + asp_pebbles, 0.12, 0.34)
+    asp_rgb = np.clip(np.array([0.22, 0.24, 0.27], dtype=np.float32) + asp_noise + asp_pebbles, 0.14, 0.36)
     asp_rgba = np.dstack([asp_rgb, np.ones((H, W, 1), dtype=np.float32)])
     save_blender_image("Asphalt_Albedo", W, H, asp_rgba, tex_dir / "asphalt_basecolor.png")
 
-    # 3. Textura PBR de Césped Natural para Parterres y Jardines del Campus (512x512)
+    # 3. Textura de Césped Natural para el Campus (512x512)
     u_grid = np.linspace(0, 6 * math.pi, W, dtype=np.float32)
     v_grid = np.linspace(0, 6 * math.pi, H, dtype=np.float32)
     uu, vv = np.meshgrid(u_grid, v_grid)
@@ -82,7 +186,7 @@ def generate_all_textures(tex_dir: Path):
     blade_grain = np.random.normal(0.0, 0.036, (H, W, 1)).astype(np.float32)
     lush_tips = (np.random.rand(H, W, 1) > 0.86).astype(np.float32) * np.array([0.04, 0.09, 0.02], dtype=np.float32)
     clover_shade = (np.random.rand(H, W, 1) > 0.90).astype(np.float32) * np.array([-0.03, -0.05, -0.02], dtype=np.float32)
-    grass_base = np.array([0.21, 0.52, 0.19], dtype=np.float32)
+    grass_base = np.array([0.22, 0.54, 0.20], dtype=np.float32)
     grass_rgb = np.clip(grass_base + lawn_wave + blade_grain + lush_tips + clover_shade, 0.10, 0.75)
     grass_rgba = np.dstack([grass_rgb, np.ones((H, W, 1), dtype=np.float32)])
     save_blender_image("Grass_Albedo", W, H, grass_rgba, tex_dir / "grass_basecolor.png")
@@ -91,57 +195,139 @@ def generate_all_textures(tex_dir: Path):
     grass_rough = np.dstack([grass_rough_v] * 3 + [np.ones((H, W), dtype=np.float32)])
     save_blender_image("Grass_Rough", W, H, grass_rough, tex_dir / "grass_roughness.png")
 
-    # 3. Textura de Pantalla de Monitor Multiparamétrico UCI (512x512)
-    MW, MH = 512, 512
+    # 4. MONITOR MULTIPARAMÉTRICO UCI DE ALTA DEFINICIÓN (1024x1024)
+    MW, MH = 1024, 1024
     mon = np.zeros((MH, MW, 3), dtype=np.float32)
-    mon[:] = np.array([0.02, 0.05, 0.09], dtype=np.float32)
+    # Fondo azul noche oscuro con viñeteado técnico
+    mon[:] = np.array([0.012, 0.028, 0.048], dtype=np.float32)
 
-    gmask = ((np.arange(MW) % 32 == 0)[:, None] | (np.arange(MH) % 32 == 0)[None, :]).T
-    mon[gmask] = np.array([0.05, 0.12, 0.18], dtype=np.float32)
+    # Retícula médica milimétrica precisa (microcuadrícula cada 16px, mayor cada 64px)
+    g16 = ((np.arange(MW) % 16 == 0)[:, None] | (np.arange(MH) % 16 == 0)[None, :]).T
+    g64 = ((np.arange(MW) % 64 == 0)[:, None] | (np.arange(MH) % 64 == 0)[None, :]).T
+    mon[g16] = np.array([0.025, 0.055, 0.085], dtype=np.float32)
+    mon[g64] = np.array([0.045, 0.100, 0.145], dtype=np.float32)
 
-    t = np.linspace(0, 12 * math.pi, 360)
-    ecg_wave = np.sin(t) * 6.0
-    for pk in [50, 130, 210, 290]:
-        for dx in range(-6, 7):
-            idx = pk + dx
-            if 0 <= idx < 360:
-                if dx == 0:
-                    ecg_wave[idx] += 48.0
-                elif abs(dx) <= 2:
-                    ecg_wave[idx] -= 15.0
+    # Barra superior de estado institucional Ateneo+ (Z=940 a 1020)
+    mon[940:1016, 20:1004] = np.array([0.035, 0.075, 0.125], dtype=np.float32)
+    # Cruz médica institucional en cabecera
+    mon[964:992, 42:50] = np.array([0.00, 0.85, 1.00], dtype=np.float32)
+    mon[974:982, 34:58] = np.array([0.00, 0.85, 1.00], dtype=np.float32)
 
-    for ix in range(360):
-        iy = int(np.clip(380 + ecg_wave[ix], 0, MH - 1))
-        mon[max(0, iy - 3):min(MH, iy + 4), 20 + ix] = np.array([0.15, 0.98, 0.35], dtype=np.float32)
+    # Separadores de canales clínicos
+    for y_line in [710, 480, 250]:
+        mon[y_line:y_line + 2, 24:1000] = np.array([0.08, 0.16, 0.24], dtype=np.float32)
 
-    pleth = (np.sin(t * 0.75) ** 2) * 32.0
-    for ix in range(360):
-        iy = int(np.clip(240 + pleth[ix], 0, MH - 1))
-        mon[max(0, iy - 3):min(MH, iy + 4), 20 + ix] = np.array([0.10, 0.82, 0.98], dtype=np.float32)
+    # Canal 1: Electrocardiograma (ECG DII, Verde Esmeralda #00e676)
+    # Generar trazado fisiológico real (Onda P, segmento PR, QRS calibrado a 1.2 mV, segmento ST y onda T asimétrica)
+    t_ecg = np.linspace(0, 16 * math.pi, 680)
+    wave_ecg = np.zeros_like(t_ecg)
+    for cycle in range(5):
+        c_center = 70 + cycle * 135
+        for i, val in enumerate(t_ecg):
+            dx = i - c_center
+            if -35 < dx < -15:
+                # Onda P
+                wave_ecg[i] += math.sin((dx + 35) / 20.0 * math.pi) * 14.0
+            elif -10 <= dx <= 10:
+                # Complejo QRS
+                if dx == -4:
+                    wave_ecg[i] -= 18.0  # Onda Q
+                elif -2 <= dx <= 2:
+                    wave_ecg[i] += 115.0 - abs(dx) * 35.0  # Onda R aguda
+                elif dx == 4:
+                    wave_ecg[i] -= 32.0  # Onda S
+            elif 18 < dx < 55:
+                # Onda T
+                wave_ecg[i] += math.sin((dx - 18) / 37.0 * math.pi) * 28.0
 
-    resp = np.sin(t * 0.35) * 20.0
-    for ix in range(360):
-        iy = int(np.clip(110 + resp[ix], 0, MH - 1))
-        mon[max(0, iy - 3):min(MH, iy + 4), 20 + ix] = np.array([0.98, 0.82, 0.18], dtype=np.float32)
+    ecg_y_base = 810
+    green_rgb = np.array([0.00, 0.95, 0.42], dtype=np.float32)
+    for ix in range(len(t_ecg) - 1):
+        x0 = 40 + ix
+        y0 = int(np.clip(ecg_y_base + wave_ecg[ix], 720, 930))
+        x1 = 40 + ix + 1
+        y1 = int(np.clip(ecg_y_base + wave_ecg[ix + 1], 720, 930))
+        draw_antialiased_line(mon, x0, y0, x1, y1, green_rgb, thickness=2.8)
 
-    mon[350:440, 400:490] = np.array([0.15, 0.95, 0.35], dtype=np.float32)
-    mon[220:310, 400:490] = np.array([0.10, 0.82, 0.98], dtype=np.float32)
-    mon[90:180, 400:490] = np.array([0.98, 0.82, 0.18], dtype=np.float32)
+    # Dígitos de Frecuencia Cardíaca: "84" grande en verde
+    blit_text(mon, "84", 750, 770, green_rgb, font_h=90)
+    blit_text(mon, "50 - 120", 750, 735, green_rgb * 0.65, font_h=20)
+
+    # Canal 2: Pletismografía / SpO2 (Cyan Brillante #00e5ff)
+    # Onda de pulso con muesca dicrótica fisiológica
+    t_pleth = np.linspace(0, 16 * math.pi, 680)
+    wave_pleth = np.zeros_like(t_pleth)
+    for cycle in range(5):
+        c_center = 70 + cycle * 135
+        for i in range(len(t_pleth)):
+            dx = i - c_center
+            if 0 <= dx < 110:
+                u = dx / 110.0
+                if u < 0.25:
+                    wave_pleth[i] = math.sin(u / 0.25 * (math.pi / 2.0)) * 65.0
+                elif u < 0.45:
+                    wave_pleth[i] = 65.0 - (u - 0.25) / 0.20 * 22.0
+                elif u < 0.58:
+                    # Muesca dicrótica
+                    wave_pleth[i] = 43.0 + math.sin((u - 0.45) / 0.13 * math.pi) * 9.0
+                else:
+                    wave_pleth[i] = max(0.0, 43.0 - (u - 0.58) / 0.42 * 43.0)
+
+    pleth_y_base = 530
+    cyan_rgb = np.array([0.00, 0.88, 1.00], dtype=np.float32)
+    for ix in range(len(t_pleth) - 1):
+        x0 = 40 + ix
+        y0 = int(np.clip(pleth_y_base + wave_pleth[ix], 490, 700))
+        x1 = 40 + ix + 1
+        y1 = int(np.clip(pleth_y_base + wave_pleth[ix + 1], 490, 700))
+        draw_antialiased_line(mon, x0, y0, x1, y1, cyan_rgb, thickness=2.8)
+
+    # Dígitos de SpO2: "98" grande en cyan
+    blit_text(mon, "98", 750, 540, cyan_rgb, font_h=90)
+    blit_text(mon, "90 - 100", 750, 505, cyan_rgb * 0.65, font_h=20)
+
+    # Canal 3: Presión Arterial No Invasiva (PANI) / Capnografía EtCO2 (Amarillo #ffd600 y Naranja)
+    yellow_rgb = np.array([1.00, 0.84, 0.00], dtype=np.float32)
+    t_resp = np.linspace(0, 16 * math.pi, 680)
+    wave_resp = np.zeros_like(t_resp)
+    for cycle in range(3):
+        c_center = 100 + cycle * 220
+        for i in range(len(t_resp)):
+            dx = i - c_center
+            if 0 <= dx < 170:
+                wave_resp[i] = max(0.0, math.sin(dx / 170.0 * math.pi) ** 2) * 48.0
+
+    resp_y_base = 310
+    for ix in range(len(t_resp) - 1):
+        x0 = 40 + ix
+        y0 = int(np.clip(resp_y_base + wave_resp[ix], 260, 470))
+        x1 = 40 + ix + 1
+        y1 = int(np.clip(resp_y_base + wave_resp[ix + 1], 260, 470))
+        draw_antialiased_line(mon, x0, y0, x1, y1, yellow_rgb, thickness=2.6)
+
+    # Dígitos de Presión Arterial: "120/80" en amarillo
+    blit_text(mon, "120/80", 640, 330, yellow_rgb, font_h=58)
+    blit_text(mon, "(93)", 915, 330, yellow_rgb * 0.85, font_h=42)
+
+    # Canal 4 Inferior: Frecuencia Respiratoria y Temperatura
+    white_rgb = np.array([0.96, 0.98, 1.00], dtype=np.float32)
+    blit_text(mon, "16", 180, 80, white_rgb, font_h=70)
+    blit_text(mon, "36.8", 680, 80, np.array([0.98, 0.40, 0.85], dtype=np.float32), font_h=70)
 
     mon_rgba = np.dstack([mon, np.ones((MH, MW, 1), dtype=np.float32)])
     save_blender_image("ECG_Screen", MW, MH, mon_rgba, tex_dir / "ecg_screen.png")
 
 
 # ===========================================================================
-# 2. UTILIDADES DE MATERIALES, TEXTO 3D VECTORIAL Y GEOMETRÍA Z-UP
+# 2. PRIMITIVAS, TEXTO 3D Y MATERIALES PBR ESTANDARIZADOS
 # ===========================================================================
 
-def make_material(name, color, metallic=0.0, roughness=0.4, emission=None, emission_strength=0.0, alpha=1.0):
+def make_material(name, srgb, metallic=0.0, roughness=0.4, emission=None, emission_strength=0.0, alpha=1.0):
     mat = bpy.data.materials.new(name=name)
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
     if bsdf:
-        bsdf.inputs["Base Color"].default_value = (color[0], color[1], color[2], 1.0)
+        bsdf.inputs["Base Color"].default_value = srgb_tuple(srgb)
         bsdf.inputs["Metallic"].default_value = metallic
         bsdf.inputs["Roughness"].default_value = roughness
         if alpha < 1.0:
@@ -154,7 +340,7 @@ def make_material(name, color, metallic=0.0, roughness=0.4, emission=None, emiss
         if emission is not None and emission_strength > 0:
             esock = "Emission Color" if "Emission Color" in bsdf.inputs else "Emission"
             if esock in bsdf.inputs:
-                bsdf.inputs[esock].default_value = (emission[0], emission[1], emission[2], 1.0)
+                bsdf.inputs[esock].default_value = srgb_tuple(emission)
             if "Emission Strength" in bsdf.inputs:
                 bsdf.inputs["Emission Strength"].default_value = emission_strength
     return mat
@@ -200,10 +386,6 @@ def scale_object_uvs(obj, su, sv):
 
 
 def add_3d_text(name, text_str, loc_xyz, size, extrude, mat):
-    """
-    Crea tipografía vectorial 3D extruida en malla real (cero pixelación)
-    orientada hacia el Oeste (-X) para leerse de izquierda (+Y) a derecha (-Y).
-    """
     font_curve = bpy.data.curves.new(type="FONT", name=f"{name}_Curve")
     font_curve.body = text_str
     font_curve.size = size
@@ -219,16 +401,13 @@ def add_3d_text(name, text_str, loc_xyz, size, extrude, mat):
     text_obj.select_set(True)
     bpy.context.view_layer.objects.active = text_obj
 
-    # 1. Convertir primero la curva tipográfica a malla poligonal real
     bpy.ops.object.convert(target='MESH')
     mesh_obj = bpy.context.active_object
     mesh_obj.name = name
 
-    # 2. Rotar 90° en X para poner el texto vertical (altura en +Z, normal en -Y)
     mesh_obj.rotation_euler = (math.pi / 2.0, 0.0, 0.0)
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
 
-    # 3. Rotar -90° en Z para que mire hacia -X y se lea de +Y (izquierda) a -Y (derecha)
     mesh_obj.rotation_euler = (0.0, 0.0, -math.pi / 2.0)
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
 
@@ -239,7 +418,6 @@ def add_3d_text(name, text_str, loc_xyz, size, extrude, mat):
 
 
 def add_screen_plane(name, loc_xyz, width, height, mat, rot_z=0.0):
-    """Crea un plano vertical con UVs correctamente orientados (U horizontal, V vertical) para pantallas."""
     mesh = bpy.data.meshes.new(name=name)
     obj = bpy.data.objects.new(name=name, object_data=mesh)
     bpy.context.collection.objects.link(obj)
@@ -264,8 +442,8 @@ def add_screen_plane(name, loc_xyz, width, height, mat, rot_z=0.0):
     return obj
 
 
-def add_box(name, loc_xyz, dim_xyz, mat, bevel_width=0.01, rot_z=0.0, uv_scale=None):
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=loc_xyz, rotation=(0.0, 0.0, rot_z))
+def add_box(name, loc_xyz, dim_xyz, mat, bevel_width=0.01, rot_z=0.0, rot_x=0.0, uv_scale=None):
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=loc_xyz, rotation=(rot_x, 0.0, rot_z))
     obj = bpy.context.active_object
     obj.name = name
     obj.scale = (dim_xyz[0], dim_xyz[1], dim_xyz[2])
@@ -303,7 +481,7 @@ def add_cylinder(name, loc_xyz, radius, length, mat, rot_xyz=(0.0, 0.0, 0.0), ve
 
 
 def add_sphere(name, loc_xyz, radius, scale_xyz, mat):
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=18, ring_count=12, radius=radius, location=loc_xyz)
+    bpy.ops.mesh.primitive_uv_sphere_add(segments=20, ring_count=14, radius=radius, location=loc_xyz)
     obj = bpy.context.active_object
     obj.name = name
     obj.scale = scale_xyz
@@ -319,15 +497,15 @@ def create_pleated_curtain(name, x_pos, y_start, y_end, z_bottom, z_top, mat):
     obj = bpy.data.objects.new(name=name, object_data=mesh)
     bpy.context.collection.objects.link(obj)
 
-    steps_y = 28
-    steps_z = 5
+    steps_y = 36
+    steps_z = 6
     ys = np.linspace(y_start, y_end, steps_y)
     zs = np.linspace(z_bottom, z_top, steps_z)
 
     verts = []
     for z in zs:
         for i, y in enumerate(ys):
-            wx = x_pos + math.sin(i * 1.1) * 0.06
+            wx = x_pos + math.sin(i * 1.35) * 0.065
             verts.append((wx, float(y), float(z)))
 
     faces = []
@@ -341,219 +519,343 @@ def create_pleated_curtain(name, x_pos, y_start, y_end, z_bottom, z_top, mat):
 
     mesh.from_pydata(verts, [], faces)
     mesh.update()
+    for p in mesh.polygons:
+        p.use_smooth = True
     if mat:
         obj.data.materials.append(mat)
     return obj
 
 
 # ===========================================================================
-# 3. CONSTRUCCIÓN DE SUB-ENSAMBLAJES HOSPITALARIOS (INTERIOR Y EXTERIOR)
+# 3. CAMAS HOSPITALARIAS ARTICULADAS EN SEMI-FOWLER Y EQUIPAMIENTO UCI
 # ===========================================================================
 
 def build_complete_patient_bay(bay_id, bx, by, is_north_wall, mats):
+    """
+    Construye cubículo clínico completo de alta fidelidad:
+    - Cama articulada en posición semi-Fowler real (cabecera elevada 32°).
+    - Paciente en postura reclinada anatómica (Cama 6 con adaptación pediátrica).
+    - Portasuero con bomba de infusión volumétrica digital y cámara de goteo.
+    - Mesa puente sobrecama posicionada sobre la cama.
+    - Consola Headwall con caudalímetros transparentes de O2 y frasco de succión.
+    - Monitor multiparamétrico UCI en 1024px con trazados clínicos nítidos.
+    - Lámparas cialíticas de techo en Box de Choque 1 y 2.
+    """
     dir_sign = 1.0 if is_north_wall else -1.0
+    is_pediatric = (bay_id == "Bed_06")
+    is_shock_room = (bay_id in ("Bed_01", "Bed_02"))
 
-    # 1. Bastidor Inferior y Ruedas Clínicas
-    add_box(f"{bay_id}_BaseFrame", (bx, by, 0.22), (0.92, 1.95, 0.08), mats["steel"], bevel_width=0.015)
-    add_cylinder(f"{bay_id}_LiftCol1", (bx, by - 0.55 * dir_sign, 0.35), 0.07, 0.26, mats["steel"])
-    add_cylinder(f"{bay_id}_LiftCol2", (bx, by + 0.55 * dir_sign, 0.35), 0.07, 0.26, mats["steel"])
+    # 1. Chasis Inferior, Actuadores y Ruedas Dobles con Frenos de Pedal
+    add_box(f"{bay_id}_ChassisBase", (bx, by, 0.20), (0.94, 2.05, 0.08), mats["steel"], bevel_width=0.015)
+    # 2 Columnas elevadoras telescópicas
+    add_box(f"{bay_id}_ActuatorCol1", (bx, by - 0.55 * dir_sign, 0.34), (0.16, 0.16, 0.26), mats["steel"], bevel_width=0.01)
+    add_box(f"{bay_id}_ActuatorCol2", (bx, by + 0.55 * dir_sign, 0.34), (0.16, 0.16, 0.26), mats["steel"], bevel_width=0.01)
 
+    # 4 Ruedas dobles con horquilla y pedal de freno rojo/verde
     for wx_off in [-0.42, 0.42]:
-        for wy_off in [-0.85, 0.85]:
+        for wy_off in [-0.88, 0.88]:
             add_cylinder(
                 f"{bay_id}_Wheel_{wx_off}_{wy_off}",
                 (bx + wx_off, by + wy_off, 0.08),
-                0.08, 0.05, mats["rubber"],
-                rot_xyz=(0.0, math.pi / 2, 0.0)
+                0.08, 0.06, mats["rubber"],
+                rot_xyz=(0.0, math.pi / 2, 0.0),
+                vertices=20
             )
             add_cylinder(
                 f"{bay_id}_Fork_{wx_off}_{wy_off}",
                 (bx + wx_off, by + wy_off, 0.15),
-                0.025, 0.10, mats["steel"]
+                0.026, 0.10, mats["steel"]
+            )
+            # Pedal de freno
+            add_box(
+                f"{bay_id}_BrakePedal_{wx_off}_{wy_off}",
+                (bx + wx_off + (0.04 if wx_off > 0 else -0.04), by + wy_off, 0.12),
+                (0.04, 0.08, 0.02),
+                mats["crash_red"] if abs(wy_off) > 0.5 else mats["teal_plastic"],
+                bevel_width=0.003
             )
 
-    # 2. Plataforma y Colchón Médico
-    add_box(f"{bay_id}_Deck", (bx, by, 0.48), (1.02, 2.12, 0.06), mats["white_plastic"], bevel_width=0.015)
-    add_box(f"{bay_id}_Mattress", (bx, by, 0.58), (0.96, 2.02, 0.15), mats["mattress"], bevel_width=0.035)
-    add_box(f"{bay_id}_Sheet", (bx, by - 0.15 * dir_sign, 0.66), (0.98, 1.65, 0.04), mats["sheet"], bevel_width=0.015)
-    add_box(f"{bay_id}_Blanket", (bx, by - 0.42 * dir_sign, 0.68), (0.99, 1.05, 0.05), mats["blanket"], bevel_width=0.02)
+    # 2. Bastidor Articulado y Colchón en Posición Semi-Fowler (32° de inclinación)
+    fowler_rad = math.radians(32.0 * dir_sign)
+    cos_f = math.cos(math.radians(32.0))
+    sin_f = math.sin(math.radians(32.0))
 
-    head_y = by + 0.76 * dir_sign
-    add_box(f"{bay_id}_Pillow", (bx, head_y, 0.70), (0.62, 0.36, 0.09), mats["sheet"], bevel_width=0.03)
+    # Sección Pélvica / Central Fija (Y en [-0.25, 0.25] relativo)
+    add_box(f"{bay_id}_DeckPelvis", (bx, by, 0.46), (1.02, 0.50, 0.06), mats["white_plastic"], bevel_width=0.01)
+    add_box(f"{bay_id}_MattressPelvis", (bx, by, 0.54), (0.96, 0.48, 0.14), mats["mattress"], bevel_width=0.02)
 
-    # 3. Cabecero y Piecero Ergonómicos
-    hb_y = by + 1.06 * dir_sign
-    fb_y = by - 1.06 * dir_sign
-    add_box(f"{bay_id}_Headboard", (bx, hb_y, 0.78), (1.04, 0.06, 0.52), mats["white_plastic"], bevel_width=0.02)
-    add_box(f"{bay_id}_HeadboardAccent", (bx, hb_y - 0.01 * dir_sign, 0.82), (0.78, 0.07, 0.28), mats["teal_plastic"], bevel_width=0.01)
+    # Sección Cabecero Articulada (Respaldo inclinado hacia la pared)
+    back_len = 0.85
+    back_center_dist = 0.25 + (back_len * 0.5 * cos_f)
+    back_center_y = by + back_center_dist * dir_sign
+    back_center_z = 0.46 + (back_len * 0.5 * sin_f)
 
-    add_box(f"{bay_id}_Footboard", (bx, fb_y, 0.70), (1.04, 0.06, 0.40), mats["white_plastic"], bevel_width=0.02)
-    add_box(f"{bay_id}_FootboardChart", (bx, fb_y - 0.03 * dir_sign, 0.70), (0.42, 0.03, 0.24), mats["teal_plastic"], bevel_width=0.008)
+    add_box(
+        f"{bay_id}_DeckBackrest",
+        (bx, back_center_y, back_center_z),
+        (1.02, back_len, 0.06),
+        mats["white_plastic"],
+        bevel_width=0.015,
+        rot_x=fowler_rad
+    )
+    add_box(
+        f"{bay_id}_MattressBackrest",
+        (bx, back_center_y, back_center_z + 0.08 * cos_f),
+        (0.96, back_len - 0.02, 0.14),
+        mats["mattress"],
+        bevel_width=0.025,
+        rot_x=fowler_rad
+    )
 
-    # 4. Barandillas Laterales Divididas
-    for sx in [-0.51, 0.51]:
-        for sy_off in [-0.42, 0.42]:
+    # Almohada viscoelástica apoyada en el respaldo inclinado
+    pillow_dist = 0.25 + (0.70 * cos_f)
+    pillow_y = by + pillow_dist * dir_sign
+    pillow_z = 0.54 + (0.70 * sin_f)
+    add_box(
+        f"{bay_id}_Pillow",
+        (bx, pillow_y, pillow_z),
+        (0.66, 0.38, 0.10),
+        mats["sheet"],
+        bevel_width=0.035,
+        rot_x=fowler_rad
+    )
+
+    # Sección Inferior (Muslos y Pies) con ligera flexión poplítea (8° para soporte circulatorio)
+    foot_len = 0.90
+    foot_y = by - 0.65 * dir_sign
+    add_box(f"{bay_id}_DeckFoot", (bx, foot_y, 0.46), (1.02, foot_len, 0.06), mats["white_plastic"], bevel_width=0.015)
+    add_box(f"{bay_id}_MattressFoot", (bx, foot_y, 0.54), (0.96, foot_len - 0.02, 0.14), mats["mattress"], bevel_width=0.02)
+    add_box(f"{bay_id}_BlanketFoot", (bx, by - 0.40 * dir_sign, 0.64), (0.98, 1.05, 0.08), mats["blanket"], bevel_width=0.02)
+
+    # Cabecero y Piecero Ergonómicos con Asideros y Porta-Historias Clínicas
+    hb_y = by + 1.15 * dir_sign
+    fb_y = by - 1.15 * dir_sign
+    add_box(f"{bay_id}_Headboard", (bx, hb_y, 0.82), (1.05, 0.07, 0.55), mats["white_plastic"], bevel_width=0.025)
+    add_box(f"{bay_id}_HeadboardAccent", (bx, hb_y - 0.01 * dir_sign, 0.88), (0.82, 0.075, 0.24), mats["teal_plastic"], bevel_width=0.01)
+
+    add_box(f"{bay_id}_Footboard", (bx, fb_y, 0.72), (1.05, 0.07, 0.44), mats["white_plastic"], bevel_width=0.025)
+    add_box(f"{bay_id}_FootboardChart", (bx, fb_y - 0.03 * dir_sign, 0.74), (0.44, 0.04, 0.26), mats["teal_plastic"], bevel_width=0.008)
+
+    # Barandillas de Seguridad Divididas (2 por lado)
+    for sx in [-0.52, 0.52]:
+        for sy_off, rail_len in [(-0.45, 0.72), (0.45, 0.72)]:
             add_box(
-                f"{bay_id}_SideRail_{sx}_{sy_off}",
-                (bx + sx, by + sy_off, 0.76),
-                (0.03, 0.68, 0.24),
+                f"{bay_id}_Rail_{sx}_{sy_off}",
+                (bx + sx, by + sy_off * dir_sign, 0.78),
+                (0.035, rail_len, 0.26),
                 mats["white_plastic"],
-                bevel_width=0.01
+                bevel_width=0.015
             )
             add_box(
                 f"{bay_id}_RailTop_{sx}_{sy_off}",
-                (bx + sx, by + sy_off, 0.89),
-                (0.035, 0.70, 0.035),
+                (bx + sx, by + sy_off * dir_sign, 0.91),
+                (0.042, rail_len + 0.02, 0.035),
                 mats["teal_plastic"],
                 bevel_width=0.01
             )
 
-    # 5. PACIENTE ANATÓMICO ACOSTADO EN LA CAMA
-    add_sphere(f"{bay_id}_PatientHead", (bx, by + 0.72 * dir_sign, 0.83), 0.115, (0.92, 1.08, 1.0), mats["skin"])
-    add_sphere(f"{bay_id}_PatientHair", (bx, by + 0.75 * dir_sign, 0.87), 0.112, (0.94, 1.02, 0.85), mats["hair"])
-    add_cylinder(f"{bay_id}_PatientNeck", (bx, by + 0.56 * dir_sign, 0.76), 0.055, 0.12, mats["skin"], rot_xyz=(math.pi / 2, 0, 0))
-    add_box(f"{bay_id}_PatientTorso", (bx, by + 0.26 * dir_sign, 0.76), (0.40, 0.52, 0.17), mats["gown"], bevel_width=0.05)
-    for arm_x in [-0.26, 0.26]:
+    # 3. Paciente Anatómico en Posición Semi-Fowler
+    p_scale = 0.65 if is_pediatric else 1.0
+    p_head_y = by + (0.25 + 0.68 * cos_f) * dir_sign
+    p_head_z = 0.58 + (0.68 * sin_f)
+
+    add_sphere(f"{bay_id}_PatientHead", (bx, p_head_y, p_head_z + 0.12 * p_scale), 0.115 * p_scale, (0.92, 1.08, 1.0), mats["skin"])
+    add_sphere(f"{bay_id}_PatientHair", (bx, p_head_y + 0.03 * dir_sign, p_head_z + 0.15 * p_scale), 0.112 * p_scale, (0.94, 1.02, 0.85), mats["hair"])
+    # Torso inclinado reclinado sobre el respaldo
+    p_torso_y = by + (0.25 + 0.32 * cos_f) * dir_sign
+    p_torso_z = 0.54 + (0.32 * sin_f)
+    add_box(
+        f"{bay_id}_PatientTorso",
+        (bx, p_torso_y, p_torso_z),
+        (0.42 * p_scale, 0.52 * p_scale, 0.18 * p_scale),
+        mats["gown"],
+        bevel_width=0.04,
+        rot_x=fowler_rad
+    )
+    for arm_x in [-0.28 * p_scale, 0.28 * p_scale]:
         add_cylinder(
-            f"{bay_id}_PatientArm_{arm_x}",
-            (bx + arm_x, by + 0.20 * dir_sign, 0.73),
-            0.048, 0.48, mats["gown"],
+            f"{bay_id}_PatientArm_{arm_x:.2f}",
+            (bx + arm_x, by + 0.15 * dir_sign, 0.68),
+            0.046 * p_scale, 0.44 * p_scale, mats["gown"],
             rot_xyz=(math.pi / 2, 0, 0)
         )
         add_sphere(
-            f"{bay_id}_PatientHand_{arm_x}",
-            (bx + arm_x, by - 0.06 * dir_sign, 0.72),
-            0.045, (0.8, 1.3, 0.5), mats["skin"]
+            f"{bay_id}_PatientHand_{arm_x:.2f}",
+            (bx + arm_x, by - 0.10 * dir_sign, 0.67),
+            0.044 * p_scale, (0.8, 1.2, 0.6), mats["skin"]
         )
-    add_box(f"{bay_id}_PatientLegsUnderBlanket", (bx, by - 0.38 * dir_sign, 0.73), (0.36, 0.78, 0.12), mats["blanket"], bevel_width=0.04)
 
-    # 6. Monitor Multiparamétrico UCI con Pantalla Horizontal Bien Orientada
-    mon_x = bx + 0.78
-    mon_y = by + 0.65 * dir_sign
-    add_cylinder(f"{bay_id}_MonitorStand", (mon_x, mon_y, 0.72), 0.025, 1.44, mats["steel"])
-    add_cylinder(f"{bay_id}_MonitorBase", (mon_x, mon_y, 0.02), 0.22, 0.04, mats["steel"])
-    mon_angle = -0.35 if is_north_wall else (math.pi + 0.35)
-    add_box(f"{bay_id}_MonitorBody", (mon_x, mon_y, 1.48), (0.48, 0.10, 0.36), mats["dark_metal"], bevel_width=0.015, rot_z=mon_angle)
+    # 4. Monitor Multiparamétrico UCI en Pantalla de Alta Resolución (1024px)
+    mon_x = bx + 0.82
+    mon_y = by + 0.68 * dir_sign
+    add_cylinder(f"{bay_id}_MonitorStand", (mon_x, mon_y, 0.74), 0.026, 1.48, mats["steel"])
+    add_cylinder(f"{bay_id}_MonitorBase", (mon_x, mon_y, 0.02), 0.24, 0.04, mats["steel"])
+    mon_angle = -0.32 if is_north_wall else (math.pi + 0.32)
 
-    dx_norm = math.sin(mon_angle) * 0.055
-    dy_norm = -math.cos(mon_angle) * 0.055
+    # Chasis de monitor moderno con bisel estilizado
+    add_box(f"{bay_id}_MonitorBody", (mon_x, mon_y, 1.50), (0.52, 0.08, 0.38), mats["dark_metal"], bevel_width=0.015, rot_z=mon_angle)
+    dx_norm = math.sin(mon_angle) * 0.045
+    dy_norm = -math.cos(mon_angle) * 0.045
     add_screen_plane(
         f"{bay_id}_MonitorScreenPlane",
-        (mon_x + dx_norm, mon_y + dy_norm, 1.48),
-        0.42, 0.29,
+        (mon_x + dx_norm, mon_y + dy_norm, 1.50),
+        0.48, 0.33,
         mats["ecg_screen"],
         rot_z=mon_angle
     )
-
-    is_red_code = bay_id in ("Bed_01", "Bed_02")
+    # Lámpara LED superior de estado de alarma
     add_cylinder(
         f"{bay_id}_AlarmLamp",
-        (mon_x, mon_y, 1.69),
-        0.03, 0.06,
-        mats["red_alarm"] if is_red_code else mats["cyan_led"]
+        (mon_x, mon_y, 1.72),
+        0.032, 0.06,
+        mats["red_alarm"] if is_shock_room else mats["cyan_led"]
     )
 
-    # 7. Portasuero Telescópico y Bolsa de Infusión IV
-    iv_x = bx - 0.72
-    iv_y = by + 0.80 * dir_sign
-    add_cylinder(f"{bay_id}_IVBase", (iv_x, iv_y, 0.02), 0.20, 0.03, mats["steel"])
-    add_cylinder(f"{bay_id}_IVPole", (iv_x, iv_y, 0.98), 0.014, 1.92, mats["steel"])
-    add_box(f"{bay_id}_IVBag", (iv_x + 0.08, iv_y, 1.78), (0.10, 0.05, 0.22), mats["iv_bag"], bevel_width=0.015)
+    # 5. Portasuero Telescópico con Bomba de Infusión Volumétrica y Línea IV
+    iv_x = bx - 0.74
+    iv_y = by + 0.82 * dir_sign
+    add_cylinder(f"{bay_id}_IVBase", (iv_x, iv_y, 0.02), 0.22, 0.035, mats["steel"])
+    add_cylinder(f"{bay_id}_IVPole", (iv_x, iv_y, 1.05), 0.016, 2.05, mats["steel"])
+    # Cruceta de 4 ganchos superior
+    for ga in [0, math.pi / 2, math.pi, 3 * math.pi / 2]:
+        gx = iv_x + math.cos(ga) * 0.12
+        gy = iv_y + math.sin(ga) * 0.12
+        add_cylinder(f"{bay_id}_IVHook_{ga:.1f}", (gx, gy, 2.04), 0.005, 0.08, mats["steel"], rot_xyz=(0, math.pi / 6, 0))
 
-    # 8. Velador Clínico y Mesa Puente
-    cab_x = bx - 0.95
-    cab_y = by + 0.35 * dir_sign
-    add_box(f"{bay_id}_CabinetBody", (cab_x, cab_y, 0.42), (0.48, 0.48, 0.82), mats["white_plastic"], bevel_width=0.015)
-    add_box(f"{bay_id}_CabinetTop", (cab_x, cab_y, 0.84), (0.52, 0.52, 0.04), mats["teal_plastic"], bevel_width=0.01)
+    # Bolsa de solución salina IV con cámara de goteo
+    add_box(f"{bay_id}_IVBag", (iv_x + 0.09, iv_y, 1.90), (0.09, 0.045, 0.22), mats["iv_bag"], bevel_width=0.015)
+    add_cylinder(f"{bay_id}_IVDripChamber", (iv_x + 0.09, iv_y, 1.76), 0.012, 0.06, mats["iv_bag"])
 
-    # 9. Consola Mural de Gases Medicinales
+    # Bomba de infusión volumétrica digitalizada (pantalla LED + teclado de programación)
+    add_box(f"{bay_id}_IVPumpBody", (iv_x, iv_y, 1.34), (0.16, 0.14, 0.24), mats["white_plastic"], bevel_width=0.01)
+    add_box(f"{bay_id}_IVPumpScreen", (iv_x + 0.075, iv_y, 1.37), (0.015, 0.10, 0.08), mats["cyan_led"], bevel_width=0.002)
+    add_box(f"{bay_id}_IVPumpKeypad", (iv_x + 0.075, iv_y, 1.27), (0.015, 0.10, 0.07), mats["teal_plastic"], bevel_width=0.002)
+
+    # 6. Mesa Puente Sobrecama (Overbed Table) articulada por encima de las sábanas
+    table_x = bx - 0.20
+    table_y = by - 0.15 * dir_sign
+    add_box(f"{bay_id}_OverbedBase", (table_x - 0.40, table_y, 0.04), (0.45, 0.70, 0.05), mats["steel"], bevel_width=0.01)
+    add_cylinder(f"{bay_id}_OverbedCol", (table_x - 0.54, table_y, 0.52), 0.035, 0.95, mats["steel"])
+    add_box(f"{bay_id}_OverbedTop", (table_x, table_y, 0.98), (0.50, 0.88, 0.035), mats["teal_plastic"], bevel_width=0.01)
+
+    # 7. Consola Headwall de Gases Medicinales Completa
     wall_y = by + 3.55 * dir_sign
-    add_box(f"{bay_id}_HeadwallConsole", (bx, wall_y, 1.52), (1.75, 0.08, 0.28), mats["steel"], bevel_width=0.01)
-    add_cylinder(f"{bay_id}_GasO2", (bx - 0.38, wall_y - 0.05 * dir_sign, 1.52), 0.035, 0.04, mats["gas_o2"], rot_xyz=(math.pi / 2, 0, 0))
-    add_cylinder(f"{bay_id}_GasAir", (bx, wall_y - 0.05 * dir_sign, 1.52), 0.035, 0.04, mats["gas_air"], rot_xyz=(math.pi / 2, 0, 0))
-    add_cylinder(f"{bay_id}_GasVac", (bx + 0.38, wall_y - 0.05 * dir_sign, 1.52), 0.035, 0.04, mats["gas_vac"], rot_xyz=(math.pi / 2, 0, 0))
+    add_box(f"{bay_id}_HeadwallConsole", (bx, wall_y, 1.54), (1.95, 0.09, 0.36), mats["steel"], bevel_width=0.01)
+    # Luz indirecta de lectura superior sobre la cabecera
+    add_box(f"{bay_id}_HeadwallLamp", (bx, wall_y - 0.04 * dir_sign, 1.74), (1.60, 0.06, 0.04), mats["led_panel"], bevel_width=0.005)
 
+    # 3 Tomas de gases con instrumental real
+    # O2 (Verde): Flujómetro de columna transparente + frasco humidificador
+    o2_x = bx - 0.45
+    add_cylinder(f"{bay_id}_GasO2_Outlet", (o2_x, wall_y - 0.05 * dir_sign, 1.54), 0.035, 0.04, mats["gas_o2"], rot_xyz=(math.pi / 2, 0, 0))
+    add_cylinder(f"{bay_id}_GasO2_Rotameter", (o2_x, wall_y - 0.10 * dir_sign, 1.62), 0.018, 0.14, mats["clear_glass"])
+    add_cylinder(f"{bay_id}_GasO2_Humidifier", (o2_x, wall_y - 0.10 * dir_sign, 1.44), 0.038, 0.12, mats["clear_glass"])
+
+    # Aire medicinal (Amarillo)
+    add_cylinder(f"{bay_id}_GasAir_Outlet", (bx, wall_y - 0.05 * dir_sign, 1.54), 0.035, 0.04, mats["gas_air"], rot_xyz=(math.pi / 2, 0, 0))
+
+    # Vacío clínico (Blanco): Regulador de succión y frasco recolector graduado
+    vac_x = bx + 0.45
+    add_cylinder(f"{bay_id}_GasVac_Outlet", (vac_x, wall_y - 0.05 * dir_sign, 1.54), 0.035, 0.04, mats["gas_vac"], rot_xyz=(math.pi / 2, 0, 0))
+    add_cylinder(f"{bay_id}_GasVac_Canister", (vac_x, wall_y - 0.11 * dir_sign, 1.45), 0.048, 0.18, mats["clear_glass"])
+
+    # Tomas eléctricas grado hospitalario (Rojas para respaldo UPS de emergencia)
+    for ex_off in [-0.75, 0.75]:
+        add_box(f"{bay_id}_ElectricOutlet_{ex_off:.2f}", (bx + ex_off, wall_y - 0.05 * dir_sign, 1.54), (0.12, 0.02, 0.12), mats["crash_red"], bevel_width=0.003)
+
+    # 8. Lámpara Cialítica Quirúrgica de Techo en Boxes de Choque (Bed 01 y Bed 02)
+    if is_shock_room:
+        c_x, c_y, c_z = bx, by + 0.20 * dir_sign, 3.65
+        add_cylinder(f"{bay_id}_SurgLamp_Mount", (c_x, c_y, c_z), 0.14, 0.08, mats["steel"])
+        add_cylinder(f"{bay_id}_SurgLamp_Arm1", (c_x, c_y - 0.35 * dir_sign, c_z - 0.18), 0.035, 0.75, mats["steel"], rot_xyz=(math.pi / 4 * dir_sign, 0, 0))
+        # Cúpula cialítica multiled orientada hacia la cama
+        add_cylinder(f"{bay_id}_SurgLamp_Dome", (c_x, c_y - 0.65 * dir_sign, c_z - 0.42), 0.32, 0.10, mats["white_plastic"], rot_xyz=(-math.pi / 8 * dir_sign, 0, 0))
+        add_cylinder(f"{bay_id}_SurgLamp_LED", (c_x, c_y - 0.65 * dir_sign, c_z - 0.47), 0.28, 0.02, mats["led_panel"], rot_xyz=(-math.pi / 8 * dir_sign, 0, 0))
+
+
+# ===========================================================================
+# 4. AMBULANCIA SVA MODELADA CON PERFIL AERODINÁMICO Y CARACTERIZACIÓN
+# ===========================================================================
 
 def build_emergency_ambulance(ax, ay, mats):
-    """Construye una Ambulancia de Soporte Vital Avanzado (SVA) estacionada en la bahía de urgencias."""
-    # Orientada a lo largo del eje Y (frente mirando hacia +Y / Centro de la plaza)
-    # 1. Módulo Sanitario Trasero (Caja clínica)
-    add_box("Amb_BoxBody", (ax, ay - 0.65, 1.48), (2.25, 4.10, 2.15), mats["facade_white"], bevel_width=0.04)
-    add_box("Amb_StripeRed", (ax, ay - 0.65, 1.12), (2.27, 4.12, 0.24), mats["crash_red"], bevel_width=0.01)
-    add_box("Amb_StripeBlue", (ax, ay - 0.65, 1.85), (2.27, 4.12, 0.16), mats["facade_blue"], bevel_width=0.01)
+    """Construye Ambulancia de Soporte Vital Avanzado (SVA) con frente perfilado y equipamiento exterior."""
+    # 1. Carrocería Sanitaria Principal (Caja clínica modulada)
+    add_box("Amb_BoxBody", (ax, ay - 0.65, 1.52), (2.35, 4.25, 2.18), mats["facade_white"], bevel_width=0.035)
+    # Franjas institucionales perimetrales
+    add_box("Amb_StripeRed", (ax, ay - 0.65, 1.15), (2.37, 4.27, 0.26), mats["crash_red"], bevel_width=0.01)
+    add_box("Amb_StripeBlue", (ax, ay - 0.65, 1.90), (2.37, 4.27, 0.16), mats["facade_blue"], bevel_width=0.01)
 
-    # Cruces médicas laterales en la ambulancia
-    for side_x in [-1.14, 1.14]:
-        add_box(f"Amb_CrossV_{side_x}", (ax + side_x, ay - 0.85, 1.50), (0.02, 0.18, 0.52), mats["crash_red"], bevel_width=0.005)
-        add_box(f"Amb_CrossH_{side_x}", (ax + side_x, ay - 0.85, 1.50), (0.02, 0.52, 0.18), mats["crash_red"], bevel_width=0.005)
+    # Cruces médicas y estrella de la vida en laterales
+    for side_x in [-1.19, 1.19]:
+        add_box(f"Amb_CrossV_{side_x:.2f}", (ax + side_x, ay - 0.85, 1.54), (0.02, 0.18, 0.54), mats["crash_red"], bevel_width=0.005)
+        add_box(f"Amb_CrossH_{side_x:.2f}", (ax + side_x, ay - 0.85, 1.54), (0.02, 0.54, 0.18), mats["crash_red"], bevel_width=0.005)
 
-    # Ventana lateral polarizada del módulo médico
-    add_box("Amb_SideWindow", (ax - 1.14, ay + 0.35, 1.65), (0.02, 1.10, 0.58), mats["curtain_glass"], bevel_width=0.005)
+    # Puertas dobles traseras de acceso a camilla con lunetas y manetas de apertura
+    add_box("Amb_RearDoor_L", (ax - 0.56, ay - 2.78, 1.48), (1.08, 0.04, 2.05), mats["facade_white"], bevel_width=0.02)
+    add_box("Amb_RearDoor_R", (ax + 0.56, ay - 2.78, 1.48), (1.08, 0.04, 2.05), mats["facade_white"], bevel_width=0.02)
+    add_box("Amb_RearWindow_L", (ax - 0.56, ay - 2.80, 1.82), (0.75, 0.02, 0.65), mats["curtain_glass"], bevel_width=0.005)
+    add_box("Amb_RearWindow_R", (ax + 0.56, ay - 2.80, 1.82), (0.75, 0.02, 0.65), mats["curtain_glass"], bevel_width=0.005)
 
-    # 2. Cabina del Conductor mirando hacia +Y
-    add_box("Amb_Cabin", (ax, ay + 2.15, 1.18), (2.12, 1.65, 1.55), mats["facade_white"], bevel_width=0.05)
-    add_box("Amb_Hood", (ax, ay + 3.30, 0.82), (2.06, 0.95, 0.82), mats["facade_white"], bevel_width=0.05)
-    add_box("Amb_Windshield", (ax, ay + 2.75, 1.42), (1.88, 0.55, 0.68), mats["curtain_glass"], bevel_width=0.02)
-    add_box("Amb_Grille", (ax, ay + 3.78, 0.74), (1.35, 0.06, 0.42), mats["dark_metal"], bevel_width=0.01)
-    add_box("Amb_BumperFront", (ax, ay + 3.82, 0.42), (2.14, 0.18, 0.22), mats["dark_metal"], bevel_width=0.02)
-    add_box("Amb_BumperRear", (ax, ay - 2.74, 0.42), (2.28, 0.16, 0.22), mats["dark_metal"], bevel_width=0.02)
+    # 2. Cabina Aerodinámica con Parabrisas Inclinado hacia +Y
+    add_box("Amb_Cabin", (ax, ay + 2.15, 1.24), (2.18, 1.68, 1.62), mats["facade_white"], bevel_width=0.04)
+    # Parabrisas inclinado a 48°
+    add_box("Amb_Windshield", (ax, ay + 2.72, 1.46), (1.95, 0.58, 0.72), mats["curtain_glass"], bevel_width=0.015, rot_x=math.radians(-38))
+    # Capó en pendiente suave
+    add_box("Amb_Hood", (ax, ay + 3.32, 0.86), (2.12, 0.98, 0.84), mats["facade_white"], bevel_width=0.04, rot_x=math.radians(-6))
 
-    for lx in [-0.76, 0.76]:
-        add_box(f"Amb_Headlight_{lx}", (ax + lx, ay + 3.78, 0.82), (0.32, 0.06, 0.18), mats["led_panel"], bevel_width=0.01)
+    # Espejos retrovisores exteriores de alta visibilidad
+    for mx_sign, mx_val in [("L", -1.18), ("R", 1.18)]:
+        add_cylinder(f"Amb_MirrorArm_{mx_sign}", (ax + mx_val, ay + 2.45, 1.42), 0.016, 0.22, mats["dark_metal"], rot_xyz=(0, math.pi / 2, 0))
+        add_box(f"Amb_MirrorHead_{mx_sign}", (ax + mx_val + (0.12 if mx_val > 0 else -0.12), ay + 2.45, 1.42), (0.04, 0.14, 0.28), mats["dark_metal"], bevel_width=0.01)
+        add_box(f"Amb_MirrorGlass_{mx_sign}", (ax + mx_val + (0.10 if mx_val > 0 else -0.10), ay + 2.44, 1.42), (0.01, 0.12, 0.26), mats["steel"], bevel_width=0.003)
 
-    # Torreta de Emergencia LED Bicolor (Rojo / Azul) en el techo
-    add_box("Amb_LightbarBase", (ax, ay + 1.25, 2.60), (1.45, 0.28, 0.08), mats["steel"], bevel_width=0.01)
-    add_box("Amb_SirenRed", (ax - 0.38, ay + 1.25, 2.68), (0.55, 0.22, 0.12), mats["red_alarm"], bevel_width=0.02)
-    add_box("Amb_SirenBlue", (ax + 0.38, ay + 1.25, 2.68), (0.55, 0.22, 0.12), mats["cyan_led"], bevel_width=0.02)
+    # Parachoques reforzado y rejilla frontal de ventilación
+    add_box("Amb_Grille", (ax, ay + 3.82, 0.76), (1.45, 0.06, 0.44), mats["dark_metal"], bevel_width=0.01)
+    add_box("Amb_BumperFront", (ax, ay + 3.86, 0.44), (2.22, 0.18, 0.24), mats["dark_metal"], bevel_width=0.02)
+    add_box("Amb_BumperRear", (ax, ay - 2.82, 0.44), (2.36, 0.16, 0.24), mats["dark_metal"], bevel_width=0.02)
 
-    # 3. Ruedas con Neumáticos y Llantas de Acero
-    for wx in [-1.02, 1.02]:
+    # Faros LED frontales de alta potencia
+    for lx in [-0.82, 0.82]:
+        add_box(f"Amb_Headlight_{lx:.2f}", (ax + lx, ay + 3.84, 0.84), (0.34, 0.06, 0.20), mats["led_panel"], bevel_width=0.01)
+
+    # Barra Estroboscópica LED de Perfil Bajo en el Techo (Bicolor Rojo/Azul)
+    add_box("Amb_LightbarBase", (ax, ay + 1.25, 2.65), (1.55, 0.26, 0.06), mats["steel"], bevel_width=0.008)
+    add_box("Amb_SirenRed", (ax - 0.40, ay + 1.25, 2.71), (0.62, 0.22, 0.09), mats["red_alarm"], bevel_width=0.015)
+    add_box("Amb_SirenBlue", (ax + 0.40, ay + 1.25, 2.71), (0.62, 0.22, 0.09), mats["cyan_led"], bevel_width=0.015)
+
+    # 4 Ruedas de gran diámetro con neumáticos de caucho y llantas de acero
+    for wx in [-1.06, 1.06]:
         for wy in [ay + 2.65, ay - 1.45]:
-            add_cylinder(
-                f"Amb_Tire_{wx}_{wy}",
-                (ax + wx, wy, 0.42),
-                0.42, 0.28, mats["rubber"],
-                rot_xyz=(0.0, math.pi / 2, 0.0),
-                vertices=24
-            )
-            add_cylinder(
-                f"Amb_Rim_{wx}_{wy}",
-                (ax + wx + (0.02 if wx > 0 else -0.02), wy, 0.42),
-                0.24, 0.29, mats["steel"],
-                rot_xyz=(0.0, math.pi / 2, 0.0),
-                vertices=16
-            )
+            add_cylinder(f"Amb_Tire_{wx:.2f}_{wy:.2f}", (ax + wx, wy, 0.44), 0.44, 0.28, mats["rubber"], rot_xyz=(0.0, math.pi / 2, 0.0), vertices=24)
+            add_cylinder(f"Amb_Rim_{wx:.2f}_{wy:.2f}", (ax + wx + (0.02 if wx > 0 else -0.02), wy, 0.44), 0.26, 0.29, mats["steel"], rot_xyz=(0.0, math.pi / 2, 0.0), vertices=16)
 
+
+# ===========================================================================
+# 5. CONSTRUCCIÓN DE LA FACHADA HOSPITALARIA, ACCESO Y ENTORNO URBANO
+# ===========================================================================
 
 def build_hospital_exterior_and_plaza(RX, RY, RZ, mats):
-    """
-    Construye toda la arquitectura exterior del Complejo Hospitalario Universitario Ateneo+
-    y su explanada urbana de acceso con puertas abiertas hacia el Pabellón de Urgencias.
-    """
-    west_x = -RX / 2.0  # X = -12.0 (Plano de fachada principal de entrada)
+    west_x = -RX / 2.0  # X = -12.0
 
-    # =========================================================================
-    # A. MURO OESTE DE PLANTA BAJA CON PORTAL REAL ABIERTO Y VENTANALES
-    # =========================================================================
-    # 1. Dintel superior continuo sobre toda la fachada Oeste de planta baja (Z = 2.75 a 3.80)
+    # Dintel superior continuo de fachada Oeste
     add_box("Wall_West_Lintel", (west_x, 0.0, 3.275), (0.28, RY, 1.05), mats["facade_white"], bevel_width=0.01)
 
-    # 2. Pilares esquineros Norte y Sur (Y en [-9.0, -7.8] y [7.8, 9.0], altura Z = 0 a 2.75)
+    # Pilares esquineros
     for side_tag, y_c in [("South", -8.40), ("North", 8.40)]:
         add_box(f"Wall_West_CornerWainscot_{side_tag}", (west_x, y_c, 0.55), (0.28, 1.20, 1.10), mats["wall_wainscot"], bevel_width=0.01)
         add_box(f"Wall_West_CornerUpper_{side_tag}", (west_x, y_c, 1.925), (0.28, 1.20, 1.65), mats["facade_white"], bevel_width=0.01)
 
-    # 3. Antepechos inferiores bajo los ventanales de planta baja (Y en [-7.8, -3.45] y [3.45, 7.8], Z = 0 a 1.10)
+    # Antepechos bajo ventanales de planta baja
     for side_tag, y_c in [("South", -5.625), ("North", 5.625)]:
         add_box(f"Wall_West_WindowSill_{side_tag}", (west_x, y_c, 0.55), (0.28, 4.35, 1.10), mats["wall_wainscot"], bevel_width=0.01)
         add_box(f"Baseboard_West_{side_tag}", (west_x + 0.15, y_c, 0.08), (0.04, 4.35, 0.16), mats["baseboard"], bevel_width=0.005)
         add_box(f"BumperRail_West_{side_tag}", (west_x + 0.16, y_c, 0.92), (0.04, 4.20, 0.14), mats["steel"], bevel_width=0.01)
 
-    # 4. Pilares intermedios entre ventanales y el portal de puertas automáticas (Y = -3.625 y +3.625)
+    # Pilares intermedios del portal
     for side_tag, y_c in [("South", -3.625), ("North", 3.625)]:
         add_box(f"Wall_West_MidPier_{side_tag}", (west_x, y_c, 1.925), (0.30, 0.35, 1.65), mats["facade_white"], bevel_width=0.01)
 
-    # 5. Ventanales traslúcidos reales en Planta Baja (permiten ver el interior desde afuera)
+    # Ventanales de planta baja
     for side_tag, y_c in [("South", -5.80), ("North", 5.80)]:
         add_box(f"GroundWin_FrameTop_{side_tag}", (west_x, y_c, 2.72), (0.16, 3.95, 0.06), mats["steel"], bevel_width=0.005)
         add_box(f"GroundWin_FrameBot_{side_tag}", (west_x, y_c, 1.12), (0.16, 3.95, 0.06), mats["steel"], bevel_width=0.005)
@@ -561,48 +863,36 @@ def build_hospital_exterior_and_plaza(RX, RY, RZ, mats):
         for mul_y in [y_c - 1.30, y_c, y_c + 1.30]:
             add_box(f"GroundWin_Mullion_{side_tag}_{mul_y:.1f}", (west_x, mul_y, 1.92), (0.10, 0.05, 1.58), mats["steel"], bevel_width=0.005)
 
-    # 6. SISTEMA DE PUERTAS AUTOMÁTICAS DE ADMISION DE URGENCIAS (ABIERTAS DE PAR EN PAR)
+    # Puertas automáticas corredizas abiertas
     add_box("AutoDoor_HeaderBox", (west_x - 0.06, 0.0, 2.70), (0.24, 7.00, 0.18), mats["steel"], bevel_width=0.01)
     for side_tag, jy in [("Left", -1.80), ("Right", 1.80)]:
         add_box(f"AutoDoor_Jamb_{side_tag}", (west_x, jy, 1.35), (0.28, 0.08, 2.70), mats["steel"], bevel_width=0.01)
 
-    # Hojas fijas laterales de cristal templado
     for side_tag, fy in [("Left", -2.65), ("Right", 2.65)]:
         add_box(f"AutoDoor_FixedGlass_{side_tag}", (west_x, fy, 1.32), (0.04, 1.60, 2.60), mats["clear_glass"], bevel_width=0.0)
         add_box(f"AutoDoor_FixedRailBot_{side_tag}", (west_x, fy, 0.06), (0.08, 1.62, 0.12), mats["steel"], bevel_width=0.005)
 
-    # Hojas corredizas automáticas DESLIZADAS EN POSICIÓN ABIERTA (en Y = -2.55 y Y = +2.55)
     for side_tag, oy in [("OpenLeft", -2.55), ("OpenRight", 2.55)]:
         dx = west_x - 0.10
         add_box(f"AutoDoor_SlidingGlass_{side_tag}", (dx, oy, 1.32), (0.04, 1.65, 2.56), mats["clear_glass"], bevel_width=0.0)
         add_box(f"AutoDoor_SlidingFrameTop_{side_tag}", (dx, oy, 2.58), (0.07, 1.68, 0.08), mats["steel"], bevel_width=0.005)
         add_box(f"AutoDoor_SlidingFrameBot_{side_tag}", (dx, oy, 0.08), (0.07, 1.68, 0.14), mats["steel"], bevel_width=0.005)
-        add_box(f"AutoDoor_SlidingStileIn_{side_tag}", (dx, oy + (0.81 if oy < 0 else -0.81), 1.32), (0.07, 0.06, 2.56), mats["steel"], bevel_width=0.005)
-        add_box(f"AutoDoor_SlidingStileOut_{side_tag}", (dx, oy + (-0.81 if oy < 0 else 0.81), 1.32), (0.07, 0.06, 2.56), mats["steel"], bevel_width=0.005)
         add_box(f"AutoDoor_SafetyBar_{side_tag}", (dx - 0.03, oy, 1.05), (0.03, 1.45, 0.05), mats["steel"], bevel_width=0.005)
 
-    # =========================================================================
-    # B. EDIFICIO HOSPITALARIO MULTINIVEL (ALAS LATERALES, PISOS 2 Y 3, CORONA)
-    # =========================================================================
-    # Alas laterales de Planta Baja (amplían la fachada principal a 28m de ancho: Y en [-14.0, 14.0])
+    # Alas laterales de Planta Baja (28m de ancho total)
     for wing_tag, wy_c in [("SouthWing", -11.5), ("NorthWing", 11.5)]:
         add_box(f"Hospital_GroundWing_{wing_tag}", (-2.0, wy_c, 2.0), (20.0, 5.0, 4.0), mats["facade_white"], bevel_width=0.02)
         add_box(f"Hospital_WingPlinth_{wing_tag}", (-2.05, wy_c, 0.55), (20.1, 5.05, 1.10), mats["wall_wainscot"], bevel_width=0.01)
         add_box(f"Hospital_WingWindow_{wing_tag}", (west_x - 0.04, wy_c, 2.05), (0.12, 3.20, 1.55), mats["curtain_glass"], bevel_width=0.01)
-        add_box(f"Hospital_WingFrame_{wing_tag}", (west_x - 0.06, wy_c, 2.05), (0.14, 3.30, 0.08), mats["steel"], bevel_width=0.005)
 
-    # Volumen Superior del Hospital (Pisos 2 y 3: Z = 4.0 a 10.6, ancho Y = 28.0m, fondo X = 24.0m)
+    # Volumen Superior del Hospital y Muro Cortina
     add_box("Hospital_UpperCore", (0.0, 0.0, 7.30), (23.8, 27.6, 6.60), mats["facade_white"], bevel_width=0.02)
-
-    # Muro Cortina de Cristal Reflectante Luminoso en la Fachada Oeste (Pisos 2 y 3)
     add_box("Hospital_CurtainWall_West", (west_x - 0.06, 0.0, 7.30), (0.12, 26.4, 6.10), mats["curtain_glass"], bevel_width=0.0)
 
-    # Franjas Arquitectónicas Horizontales (Forjados entre plantas en Z = 4.0, 7.3 y Cornisa en Z = 10.55)
     for f_idx, fz in enumerate([4.02, 7.30, 10.55]):
         add_box(f"Hospital_SlabBand_{f_idx}", (west_x - 0.22, 0.0, fz), (0.55, 28.2, 0.48), mats["facade_white"], bevel_width=0.02)
         add_box(f"Hospital_SlabAccent_{f_idx}", (west_x - 0.48, 0.0, fz), (0.08, 28.25, 0.14), mats["facade_blue"], bevel_width=0.01)
 
-    # Columnas Estructurales Verticales Blancas y Montantes de Aluminio en la Fachada
     for col_y in [-13.6, -9.0, -4.4, 4.4, 9.0, 13.6]:
         add_box(f"Hospital_FacadeColumn_{col_y}", (west_x - 0.22, col_y, 5.35), (0.48, 0.56, 10.70), mats["facade_white"], bevel_width=0.02)
         add_box(f"Hospital_ColumnFin_{col_y}", (west_x - 0.48, col_y, 7.30), (0.08, 0.16, 6.40), mats["facade_blue"], bevel_width=0.01)
@@ -610,130 +900,67 @@ def build_hospital_exterior_and_plaza(RX, RY, RZ, mats):
     for mul_y in np.linspace(-12.4, 12.4, 15):
         add_box(f"Hospital_CurtainMullion_{mul_y:.1f}", (west_x - 0.14, float(mul_y), 7.30), (0.06, 0.05, 6.20), mats["steel"], bevel_width=0.005)
 
-    # Frontis Central Superior (Coronamiento Institucional: Z = 10.6 a 12.6, Y en [-7.5, 7.5])
+    # Frontis Superior y Tipografía Vectorial 3D "HOSPITAL ATENEO+"
     add_box("Hospital_CrownTower", (west_x - 0.18, 0.0, 11.65), (2.20, 15.2, 1.90), mats["facade_white"], bevel_width=0.02)
     add_box("Hospital_CrownCap", (west_x - 0.28, 0.0, 12.68), (2.45, 15.5, 0.22), mats["facade_blue"], bevel_width=0.01)
     add_box("Hospital_CrownSignBoard", (west_x - 1.30, 0.0, 11.65), (0.10, 11.4, 1.35), mats["facade_blue"], bevel_width=0.02)
 
-    # Tipografía Vectorial 3D Extruida en el Frontis Superior: "HOSPITAL ATENEO+"
-    add_3d_text(
-        "Hospital_Crown3DText",
-        "HOSPITAL ATENEO+",
-        (west_x - 1.36, 0.0, 11.65),
-        size=0.82,
-        extrude=0.05,
-        mat=mats["led_panel"]
-    )
+    add_3d_text("Hospital_Crown3DText", "HOSPITAL ATENEO+", (west_x - 1.36, 0.0, 11.65), size=0.82, extrude=0.05, mat=mats["led_panel"])
 
-    # Cruces Médicas Luminosas 3D a ambos lados del Frontis Superior (Y = -6.45 y +6.45)
     for cy_cross in [-6.45, 6.45]:
         add_box(f"Hospital_CrownCrossV_{cy_cross}", (west_x - 1.34, cy_cross, 11.65), (0.12, 0.30, 1.02), mats["cyan_led"], bevel_width=0.01)
         add_box(f"Hospital_CrownCrossH_{cy_cross}", (west_x - 1.34, cy_cross, 11.65), (0.12, 1.02, 0.30), mats["cyan_led"], bevel_width=0.01)
 
-    # =========================================================================
-    # C. MARQUESINA DE ADMISION DE URGENCIAS (PORTE-COCHÈRE: X = -18.2 a -12.0)
-    # =========================================================================
+    # Marquesina de Urgencias (Porte-Cochère)
     canopy_x = -15.10
     add_box("Canopy_RoofDeck", (canopy_x, 0.0, 3.62), (6.40, 11.2, 0.34), mats["facade_white"], bevel_width=0.02)
     add_box("Canopy_UpperTrim", (canopy_x, 0.0, 3.83), (6.50, 11.4, 0.10), mats["facade_blue"], bevel_width=0.01)
 
-    # Letrero Arquitectónico 3D en la Marquesina: "URGENCIAS 24H" con letras vectoriales extruidas reales
     add_box("Canopy_SignFrame", (-18.32, 0.0, 3.68), (0.12, 6.80, 0.76), mats["facade_white"], bevel_width=0.015)
     add_box("Canopy_SignRedBoard", (-18.36, 0.0, 3.68), (0.10, 6.60, 0.62), mats["crash_red"], bevel_width=0.01)
-    add_3d_text(
-        "Canopy_Urgencias3DText",
-        "URGENCIAS 24H",
-        (-18.42, 0.0, 3.68),
-        size=0.46,
-        extrude=0.04,
-        mat=mats["led_panel"]
-    )
+    add_3d_text("Canopy_Urgencias3DText", "URGENCIAS 24H", (-18.42, 0.0, 3.68), size=0.46, extrude=0.04, mat=mats["led_panel"])
+
     for cy_u in [-2.75, 2.75]:
         add_box(f"Canopy_UrgCrossV_{cy_u}", (-18.42, cy_u, 3.68), (0.06, 0.12, 0.38), mats["led_panel"], bevel_width=0.005)
         add_box(f"Canopy_UrgCrossH_{cy_u}", (-18.42, cy_u, 3.68), (0.06, 0.38, 0.12), mats["led_panel"], bevel_width=0.005)
 
-    # Columnas estructurales cilíndricas de acero satinado luminoso
     for cx_col in [-17.6, -14.2]:
         for cy_col in [-4.8, 4.8]:
             add_cylinder(f"Canopy_Column_{cx_col}_{cy_col}", (cx_col, cy_col, 1.75), 0.20, 3.50, mats["satin_pillar"], vertices=24)
             add_cylinder(f"Canopy_ColBase_{cx_col}_{cy_col}", (cx_col, cy_col, 0.18), 0.26, 0.36, mats["facade_blue"], vertices=24)
 
-    # Plafones LED bajo la marquesina iluminando la entrada abierta
     for lx_c in [-17.0, -15.0, -13.2]:
         for ly_c in [-2.4, 0.0, 2.4]:
             add_box(f"Canopy_Downlight_{lx_c}_{ly_c}", (lx_c, ly_c, 3.44), (0.65, 0.65, 0.03), mats["led_panel"], bevel_width=0.005)
 
-    # =========================================================================
-    # D. EXPLANADA EXTERIOR, CALZADA ASFÁLTICA, PARTERRES DE CÉSPED Y NUBES 3D
-    # =========================================================================
-    # 1. Acera Peatonal y Plaza de Entrada a Nivel Cero (Z = 0.0, continua con el piso del pabellón)
+    # Explanada Urbana y Calzada Asfáltica
     add_box("Exterior_SidewalkPlaza", (-15.5, 0.0, -0.10), (7.0, 20.0, 0.20), mats["floor"], bevel_width=0.0, uv_scale=(6.0, 14.0))
-
-    # Franja guía azul exterior que conecta el paso de cebra con el corredor interior
     add_box("Exterior_GuideCarpet", (-15.5, 0.0, 0.003), (7.0, 2.20, 0.004), mats["corridor_stripe"], bevel_width=0.0)
     add_box("Exterior_GuideBorderN", (-15.5, 1.15, 0.004), (7.0, 0.08, 0.004), mats["corridor_border"], bevel_width=0.0)
     add_box("Exterior_GuideBorderS", (-15.5, -1.15, 0.004), (7.0, 0.08, 0.004), mats["corridor_border"], bevel_width=0.0)
 
-    # 2. Calzada Asfáltica de Ambulancias y Vía Central (X = -46.0 a -19.0)
     add_box("Exterior_AsphaltRoad", (-32.5, 0.0, -0.11), (27.0, 19.2, 0.20), mats["asphalt"], bevel_width=0.0, uv_scale=(14.0, 10.0))
 
-    # Paso de Cebra Peatonal (Rayas blancas desde X = -29.0 hasta X = -19.5 frente a la entrada)
+    # Paso de Cebra
     for zebra_y in np.linspace(-2.1, 2.1, 7):
         add_box(f"Road_Crosswalk_{zebra_y:.2f}", (-24.2, float(zebra_y), 0.002), (7.5, 0.36, 0.004), mats["corridor_border"], bevel_width=0.0)
 
-    # Isla / Paseo Peatonal Central de Inicio (X = -38.0 a -28.6, Y = -4.2 a +4.2, donde inicia el médico)
     add_box("Exterior_ArrivalPlaza", (-33.3, 0.0, -0.095), (9.4, 8.4, 0.20), mats["floor"], bevel_width=0.0, uv_scale=(6.0, 6.0))
 
-    # 3. Parterres Laterales de Césped Natural PBR y Bordillos de Hormigón Blanco (Izquierda +Y y Derecha -Y)
-    # 3A. Praderas Laterales en el Primer Plano y Medio Plano (X = -46.0 a -25.4, ambos costados simétricos)
+    # Parterres de Césped del Campus
     add_box("Campus_Lawn_FrontLeft", (-35.7, 21.2, -0.04), (20.6, 34.0, 0.22), mats["grass"], bevel_width=0.0, uv_scale=(11.0, 18.0))
     add_box("Campus_Curb_FrontLeft", (-35.7, 4.18, 0.06), (20.6, 0.24, 0.14), mats["facade_white"], bevel_width=0.01)
-    add_box("Campus_Curb_MidLeft", (-25.4, 6.85, 0.06), (0.24, 5.50, 0.14), mats["facade_white"], bevel_width=0.01)
 
     add_box("Campus_Lawn_FrontRight", (-35.7, -21.2, -0.04), (20.6, 34.0, 0.22), mats["grass"], bevel_width=0.0, uv_scale=(11.0, 18.0))
     add_box("Campus_Curb_FrontRight", (-35.7, -4.18, 0.06), (20.6, 0.24, 0.14), mats["facade_white"], bevel_width=0.01)
-    add_box("Campus_Curb_MidRight", (-25.4, -6.85, 0.06), (0.24, 5.50, 0.14), mats["facade_white"], bevel_width=0.01)
 
-    # 3B. Grandes Praderas Laterales que flanquean la Calzada y las Alas del Hospital (X = -25.4 a +14.0)
     add_box("Campus_Lawn_MainLeft", (-5.7, 23.8, -0.04), (39.4, 28.4, 0.22), mats["grass"], bevel_width=0.0, uv_scale=(20.0, 15.0))
-    add_box("Campus_Curb_MainLeft", (-17.2, 9.52, 0.06), (16.4, 0.24, 0.14), mats["facade_white"], bevel_width=0.01)
-
     add_box("Campus_Lawn_MainRight", (-5.7, -23.8, -0.04), (39.4, 28.4, 0.22), mats["grass"], bevel_width=0.0, uv_scale=(20.0, 15.0))
-    add_box("Campus_Curb_MainRight", (-17.2, -9.52, 0.06), (16.4, 0.24, 0.14), mats["facade_white"], bevel_width=0.01)
 
-    # 3C. Isla Verde Ajardinada continua bajo el Tótem Institucional (Izquierda: X = -25.4 a -19.4, Y = +4.2 a +9.6)
-    add_box("Campus_Lawn_TotemIsland", (-22.4, 6.9, -0.04), (6.0, 5.4, 0.22), mats["grass"], bevel_width=0.0, uv_scale=(4.0, 3.5))
-    add_box("Campus_Curb_TotemIslandS", (-22.4, 4.18, 0.06), (6.1, 0.24, 0.14), mats["facade_white"], bevel_width=0.01)
-    add_box("Campus_Curb_TotemIslandE", (-19.4, 6.9, 0.06), (0.24, 5.5, 0.14), mats["facade_white"], bevel_width=0.01)
-
-    # Setos Ornamentales Verdes (Hedges) bordeando los parterres laterales a ambos lados
-    hedge_segments = [
-        ("Hedge_FL", (-29.8, 5.2, 0.36), (5.6, 0.75, 0.62)),
-        ("Hedge_FR", (-29.8, -5.2, 0.36), (5.6, 0.75, 0.62)),
-        ("Hedge_ML", (-16.2, 10.4, 0.40), (6.0, 0.85, 0.70)),
-        ("Hedge_MR", (-16.2, -10.4, 0.40), (6.0, 0.85, 0.70)),
-    ]
-    for h_name, h_loc, h_dim in hedge_segments:
-        add_box(h_name, h_loc, h_dim, mats["hedge"], bevel_width=0.08)
-
-    # Arbustos Esféricos Orgánicos distribuidos sobre el césped en ambos costados
-    bush_coords = [
-        (-27.2, 5.8, 0.52), (-29.2, 7.6, 0.65), (-24.5, 8.6, 0.58),
-        (-27.2, -5.8, 0.52), (-29.2, -7.6, 0.65), (-25.2, -10.2, 0.62),
-        (-19.8, 11.2, 0.65), (-19.8, -11.2, 0.65),
-    ]
-    for b_idx, (bx_b, by_b, br_b) in enumerate(bush_coords):
-        add_sphere(f"Campus_Bush_{b_idx}", (bx_b, by_b, br_b * 0.65), br_b, (1.15, 1.15, 0.82), mats["foliage"])
-
-    # Bolardos de Acero Satinado con Anillo Luminoso Cyan protegiendo la acera
-    for bol_y in [-8.5, -6.2, -3.4, 3.4, 6.2, 8.5]:
-        add_cylinder(f"Plaza_Bollard_{bol_y}", (-18.7, bol_y, 0.45), 0.09, 0.90, mats["satin_pillar"], vertices=16)
-        add_cylinder(f"Plaza_BollardLight_{bol_y}", (-18.7, bol_y, 0.78), 0.095, 0.06, mats["cyan_led"], vertices=16)
-
-    # 4. Ambulancia 3D Estacionada en la Bahía Derecha del Encuadre (X = -21.8, Y = -6.8)
+    # Ambulancia SVA en la bahía
     build_emergency_ambulance(-21.8, -6.8, mats)
 
-    # 5. Tótem Institucional Luminoso a la Izquierda del Encuadre sobre su Isla de Césped (X = -22.5, Y = +5.8)
+    # Tótem Institucional
     add_box("Totem_Base", (-22.5, 5.8, 0.22), (0.65, 1.45, 0.40), mats["dark_metal"], bevel_width=0.02)
     add_box("Totem_Body", (-22.5, 5.8, 1.85), (0.32, 1.25, 2.90), mats["facade_blue"], bevel_width=0.02)
     add_box("Totem_WhiteAccent", (-22.5, 5.8, 1.85), (0.34, 1.05, 2.60), mats["facade_white"], bevel_width=0.01)
@@ -741,7 +968,7 @@ def build_hospital_exterior_and_plaza(RX, RY, RZ, mats):
     add_box("Totem_CrossH", (-22.68, 5.8, 2.45), (0.04, 0.52, 0.16), mats["crash_red"], bevel_width=0.005)
     add_3d_text("Totem_Text", "ATENEO+", (-22.69, 5.8, 1.65), size=0.22, extrude=0.02, mat=mats["facade_blue"])
 
-    # 6. Arboleda Ornamental del Campus sobre los Parterres de Césped (Izquierda y Derecha)
+    # Arboleda del Campus y Farolas LED
     tree_positions = [
         (-28.8, -6.8, 1.05), (-28.8, 6.8, 1.05),
         (-24.8, -11.2, 1.15), (-24.8, 10.6, 1.15),
@@ -753,41 +980,15 @@ def build_hospital_exterior_and_plaza(RX, RY, RZ, mats):
         add_cylinder(f"Tree_Trunk_{idx}", (tx, ty, 1.45 * t_scale), 0.16 * t_scale, 2.70 * t_scale, mats["wood_trunk"], vertices=12)
         add_sphere(f"Tree_CanopyMain_{idx}", (tx, ty, 3.15 * t_scale), 1.42 * t_scale, (1.05, 1.05, 0.90), mats["foliage"])
         add_sphere(f"Tree_CanopyTop_{idx}", (tx + 0.28, ty - 0.22, 3.98 * t_scale), 1.02 * t_scale, (1.0, 1.0, 0.86), mats["foliage"])
-        add_sphere(f"Tree_CanopySide_{idx}", (tx - 0.35, ty + 0.30, 2.85 * t_scale), 0.95 * t_scale, (1.0, 1.0, 0.85), mats["foliage"])
 
-    # 7. Farolas LED de Iluminación Exterior del Campus (Separadas de las nubes superiores)
     for idx, (lx, ly) in enumerate([(-26.2, -4.5), (-26.2, 4.5), (-19.2, -9.8), (-19.2, 9.8)]):
         add_cylinder(f"StreetLight_Pole_{idx}", (lx, ly, 2.15), 0.065, 4.30, mats["satin_pillar"], vertices=12)
         add_box(f"StreetLight_Arm_{idx}", (lx + 0.40, ly, 4.25), (0.95, 0.15, 0.09), mats["satin_pillar"], bevel_width=0.01)
         add_box(f"StreetLight_Lamp_{idx}", (lx + 0.65, ly, 4.19), (0.44, 0.22, 0.04), mats["led_panel"], bevel_width=0.005)
 
-    # 8. Pocas Nubes Cúmulo Volumétricas Suaves en el Cielo (Flotando en el cielo abierto sobre el edificio)
-    cloud_clusters = [
-        ("SkyCloud_Left", (-8.0, 14.2, 16.0), 0.95),
-        ("SkyCloud_UpperLeft", (-2.0, 7.8, 18.8), 1.05),
-        ("SkyCloud_UpperRight", (-2.0, -8.2, 18.5), 1.00),
-        ("SkyCloud_Right", (-8.5, -14.5, 15.8), 0.92),
-    ]
-    puff_offsets = [
-        (0.0, 0.0, 0.15, 1.35, (1.0, 1.30, 0.72)),
-        (0.20, 1.35, -0.15, 1.05, (1.0, 1.15, 0.65)),
-        (-0.15, -1.30, -0.18, 1.00, (1.0, 1.15, 0.62)),
-        (0.10, 0.55, 0.68, 0.98, (1.0, 1.05, 0.78)),
-        (-0.12, -0.50, 0.58, 0.90, (1.0, 1.00, 0.74)),
-    ]
-    for c_name, (cx_c, cy_c, cz_c), c_scale in cloud_clusters:
-        for p_idx, (ox, oy, oz, p_rad, p_shape) in enumerate(puff_offsets):
-            add_sphere(
-                f"{c_name}_Puff_{p_idx}",
-                (cx_c + ox * c_scale, cy_c + oy * c_scale, cz_c + oz * c_scale),
-                p_rad * c_scale,
-                p_shape,
-                mats["cloud"]
-            )
-
 
 # ===========================================================================
-# 4. CONSTRUCCIÓN GENERAL DEL COMPLEJO HOSPITALARIO (INTERIOR + EXTERIOR)
+# 6. CONSTRUCCIÓN GENERAL DEL PABELLÓN CLÍNICO E INTEGRACIÓN
 # ===========================================================================
 
 def build_master_hospital(tex_dir: Path):
@@ -797,8 +998,6 @@ def build_master_hospital(tex_dir: Path):
         "floor": make_textured_material("Mat_FloorVinyl", tex_dir / "floor_basecolor.png", tex_dir / "floor_roughness.png"),
         "asphalt": make_textured_material("Mat_AsphaltRoad", tex_dir / "asphalt_basecolor.png"),
         "grass": make_textured_material("Mat_CampusGrass", tex_dir / "grass_basecolor.png", tex_dir / "grass_roughness.png", emissive=True, emission_strength=0.14),
-        "hedge": make_material("Mat_OrnamentalHedge", (0.16, 0.44, 0.20), metallic=0.0, roughness=0.82, emission=(0.12, 0.36, 0.15), emission_strength=0.15),
-        "cloud": make_material("Mat_SoftCloud", (0.99, 0.995, 1.0), metallic=0.0, roughness=0.90, emission=(0.98, 0.99, 1.0), emission_strength=1.10),
         "corridor_stripe": make_material("Mat_CorridorStripe", (0.14, 0.44, 0.68), metallic=0.05, roughness=0.25),
         "corridor_border": make_material("Mat_CorridorBorder", (0.95, 0.97, 0.99), metallic=0.0, roughness=0.25),
         "wall_upper": make_material("Mat_WallUpper", (0.94, 0.95, 0.96), metallic=0.0, roughness=0.55),
@@ -819,11 +1018,11 @@ def build_master_hospital(tex_dir: Path):
         "sheet": make_material("Mat_SheetWhite", (0.97, 0.98, 0.99), metallic=0.0, roughness=0.75),
         "blanket": make_material("Mat_BlanketBlue", (0.62, 0.80, 0.92), metallic=0.0, roughness=0.70),
         "curtain": make_material("Mat_PrivacyCurtain", (0.68, 0.84, 0.86), metallic=0.0, roughness=0.80),
-        "skin": make_material("Mat_PatientSkin", (0.92, 0.78, 0.70), metallic=0.0, roughness=0.55),
-        "hair": make_material("Mat_PatientHair", (0.18, 0.15, 0.14), metallic=0.0, roughness=0.80),
+        "skin": make_material("Mat_PatientSkin", (0.89, 0.73, 0.63), metallic=0.0, roughness=0.50),
+        "hair": make_material("Mat_PatientHair", (0.17, 0.12, 0.09), metallic=0.0, roughness=0.75),
         "gown": make_material("Mat_HospitalGown", (0.52, 0.76, 0.90), metallic=0.0, roughness=0.72),
         "rubber": make_material("Mat_RubberCaster", (0.10, 0.11, 0.13), metallic=0.05, roughness=0.70),
-        "ecg_screen": make_textured_material("Mat_ECGMonitor", tex_dir / "ecg_screen.png", emissive=True, emission_strength=2.0),
+        "ecg_screen": make_textured_material("Mat_ECGMonitor", tex_dir / "ecg_screen.png", emissive=True, emission_strength=2.2),
         "red_alarm": make_material("Mat_RedAlarm", (0.95, 0.12, 0.12), emission=(1.0, 0.15, 0.15), emission_strength=3.5),
         "cyan_led": make_material("Mat_CyanStatus", (0.10, 0.75, 0.95), emission=(0.10, 0.82, 1.0), emission_strength=2.8),
         "exit_green": make_material("Mat_ExitSign", (0.08, 0.78, 0.32), emission=(0.10, 0.90, 0.38), emission_strength=2.8),
@@ -842,17 +1041,14 @@ def build_master_hospital(tex_dir: Path):
     RY = 18.0
     RZ = 3.8
 
-    # 1. SUELO INTERIOR DEL PABELLÓN CON BALDOSAS A ESCALA MÉTRICA
+    # 1. Suelo Interior con baldosas métricas
     add_box("Ward_Floor", (0, 0, -0.10), (RX, RY, 0.20), mats["floor"], bevel_width=0.0, uv_scale=(16.0, 12.0))
-
-    # Franja de circulación central despejada desde la puerta abierta hasta la central de enfermería
     add_box("Corridor_CenterStripe", (-0.5, 0, 0.003), (RX - 1.0, 2.2, 0.004), mats["corridor_stripe"], bevel_width=0.0)
     add_box("Corridor_BorderNorth", (-0.5, 1.15, 0.004), (RX - 1.0, 0.08, 0.004), mats["corridor_border"], bevel_width=0.0)
     add_box("Corridor_BorderSouth", (-0.5, -1.15, 0.004), (RX - 1.0, 0.08, 0.004), mats["corridor_border"], bevel_width=0.0)
 
-    # 2. TECHO ACÚSTICO Y PANELES LED EMPOTRADOS
+    # 2. Techo Acústico y Plafones LED
     add_box("Ward_Ceiling", (0, 0, RZ + 0.10), (RX, RY, 0.20), mats["ceiling"], bevel_width=0.0)
-
     for lx in [-7.5, -2.5, 2.5, 7.5]:
         for ly in [-5.0, 0.0, 5.0]:
             add_box(f"Troffer_Frame_{lx}_{ly}", (lx, ly, RZ - 0.01), (1.6, 0.8, 0.03), mats["steel"], bevel_width=0.005)
@@ -861,7 +1057,7 @@ def build_master_hospital(tex_dir: Path):
     for bx_beam in [-3.5, 3.5]:
         add_box(f"Ceiling_Beam_{bx_beam}", (bx_beam, 0, RZ - 0.08), (0.28, RY, 0.16), mats["wall_upper"], bevel_width=0.01)
 
-    # 3. MUROS NORTE, SUR Y ESTE
+    # 3. Muros Perimetrales
     for side, y_pos, in_sign in [("North", RY / 2, -1.0), ("South", -RY / 2, 1.0)]:
         add_box(f"Baseboard_{side}", (0, y_pos + 0.13 * in_sign, 0.08), (RX, 0.04, 0.16), mats["baseboard"], bevel_width=0.005)
         add_box(f"Wall_Wainscot_{side}", (0, y_pos, 0.65), (RX, 0.24, 1.30), mats["wall_wainscot"], bevel_width=0.01)
@@ -880,17 +1076,17 @@ def build_master_hospital(tex_dir: Path):
     for d_idx, dy in enumerate([-0.58, 0.58]):
         add_box(f"DoorLeaf_East_{d_idx}", (door_east_x + 0.01 * in_east, dy, 1.22), (0.05, 1.12, 2.40), mats["teal_plastic"], bevel_width=0.01)
         add_box(f"DoorWindow_East_{d_idx}", (door_east_x + 0.035 * in_east, dy, 1.62), (0.02, 0.36, 0.55), mats["glass_window"], bevel_width=0.005)
-        add_box(f"DoorKickplate_East_{d_idx}", (door_east_x + 0.035 * in_east, dy, 0.22), (0.02, 1.06, 0.36), mats["steel"], bevel_width=0.005)
         add_box(f"DoorPushBar_East_{d_idx}", (door_east_x + 0.05 * in_east, dy, 1.02), (0.04, 0.85, 0.04), mats["steel"], bevel_width=0.008)
     add_box("ExitSign_East", (door_east_x + 0.03 * in_east, 0, 2.68), (0.06, 0.85, 0.22), mats["exit_green"], bevel_width=0.005)
+
     for wy in [-5.2, 5.2]:
         add_box(f"WindowFrame_East_{wy}", (door_east_x, wy, 2.25), (0.08, 2.8, 1.45), mats["steel"], bevel_width=0.01)
         add_box(f"WindowGlass_East_{wy}", (door_east_x + 0.035 * in_east, wy, 2.25), (0.02, 2.65, 1.30), mats["glass_window"], bevel_width=0.0)
 
-    # 4. CONSTRUCCIÓN DE LA FACHADA HOSPITALARIA EXTERIOR, PUERTAS ABIERTAS Y EXPLANADA URBANA
+    # 4. Construcción de Fachada Exterior, Puertas Abiertas y Plaza
     build_hospital_exterior_and_plaza(RX, RY, RZ, mats)
 
-    # 5. CONSTRUCCIÓN DE LAS 6 BAHÍAS DE PACIENTES EN EL INTERIOR
+    # 5. Construcción de las 6 Bahías Clínicas en Posición Semi-Fowler
     bays = [
         ("Bed_01", -7.0, 5.2, True),
         ("Bed_02", -7.0, -5.2, False),
@@ -902,14 +1098,14 @@ def build_master_hospital(tex_dir: Path):
     for bay_id, bx, by, is_north in bays:
         build_complete_patient_bay(bay_id, bx, by, is_north, mats)
 
-    # 6. CORTINAS DIVISORIAS DE PRIVACIDAD ENTRE CUBÍCULOS
+    # 6. Cortinas Divisorias de Privacidad entre Cubículos
     for div_x in [-3.5, 3.5]:
         add_box(f"CurtainRail_North_{div_x}", (div_x, 5.5, RZ - 0.18), (0.04, 6.2, 0.04), mats["steel"], bevel_width=0.005)
         add_box(f"CurtainRail_South_{div_x}", (div_x, -5.5, RZ - 0.18), (0.04, 6.2, 0.04), mats["steel"], bevel_width=0.005)
         create_pleated_curtain(f"Curtain_North_{div_x}", div_x, 4.4, 8.6, 0.35, RZ - 0.20, mats["curtain"])
         create_pleated_curtain(f"Curtain_South_{div_x}", div_x, -8.6, -4.4, 0.35, RZ - 0.20, mats["curtain"])
 
-    # 7. ESTACIÓN DE CONTROL Y TRIAJE DE ENFERMERÍA (Al fondo Este del corredor: X = +9.8, Y = 0)
+    # 7. Estación de Control y Triaje de Enfermería Ampliada
     st_x, st_y = 9.8, 0.0
     add_box("NurseStation_Body", (st_x, st_y, 0.52), (1.3, 3.4, 1.04), mats["white_plastic"], bevel_width=0.02)
     add_box("NurseStation_FrontPanel", (st_x - 0.66, st_y, 0.50), (0.04, 3.2, 0.85), mats["teal_plastic"], bevel_width=0.01)
@@ -924,75 +1120,27 @@ def build_master_hospital(tex_dir: Path):
             mats["ecg_screen"],
             rot_z=-math.pi / 2
         )
+        # Silla ergonómica giratoria con respaldo de malla
+        s_y = st_y + m_dy
+        add_cylinder(f"NurseChair_Base_{m_dy}", (st_x + 0.42, s_y, 0.06), 0.28, 0.05, mats["dark_metal"])
+        add_cylinder(f"NurseChair_Stem_{m_dy}", (st_x + 0.42, s_y, 0.26), 0.03, 0.36, mats["steel"])
+        add_box(f"NurseChair_Seat_{m_dy}", (st_x + 0.42, s_y, 0.46), (0.45, 0.45, 0.08), mats["dark_metal"], bevel_width=0.015)
+        add_box(f"NurseChair_Back_{m_dy}", (st_x + 0.62, s_y, 0.74), (0.06, 0.42, 0.48), mats["teal_plastic"], bevel_width=0.015)
 
-    # 8. CARROS DE PARO CARDIORRESPIRATORIO (ACLS CRASH CARTS)
+    # 8. Carros de Paro Cardiorrespiratorio (ACLS Crash Carts)
     for cart_idx, (cx, cy) in enumerate([(-3.9, 7.8), (3.9, 7.8)]):
         add_box(f"CrashCart_Body_{cart_idx}", (cx, cy, 0.52), (0.72, 0.56, 0.88), mats["crash_red"], bevel_width=0.015)
         add_box(f"CrashCart_Top_{cart_idx}", (cx, cy, 0.98), (0.76, 0.60, 0.04), mats["steel"], bevel_width=0.01)
-        add_box(f"CrashCart_Defib_{cart_idx}", (cx, cy, 1.14), (0.34, 0.28, 0.26), mats["dark_metal"], bevel_width=0.01)
+        # Desfibrilador bifásico con paletas
+        add_box(f"CrashCart_Defib_{cart_idx}", (cx, cy, 1.14), (0.36, 0.30, 0.26), mats["dark_metal"], bevel_width=0.01)
+        add_box(f"CrashCart_DefibScreen_{cart_idx}", (cx - 0.12, cy, 1.15), (0.02, 0.18, 0.14), mats["cyan_led"], bevel_width=0.002)
         add_cylinder(f"CrashCart_O2_{cart_idx}", (cx + 0.42, cy, 0.55), 0.07, 0.68, mats["gas_o2"])
 
 
-def render_verification_preview(preview_path: Path):
-    scene = bpy.context.scene
-
-    # Mundo con Cielo Diurno Clínico Luminoso para el Render de Verificación
-    world = bpy.data.worlds.new("HospitalWorld")
-    scene.world = world
-    world.use_nodes = True
-    bg_node = world.node_tree.nodes.get("Background")
-    if bg_node:
-        bg_node.inputs[0].default_value = (0.48, 0.72, 0.96, 1.0)
-        bg_node.inputs[1].default_value = 1.0
-
-    # Sol frontal desde el Oeste iluminando directamente la fachada del hospital
-    sun_data = bpy.data.lights.new(name="PreviewSun", type='SUN')
-    sun_data.energy = 3.2
-    sun_obj = bpy.data.objects.new(name="PreviewSun", object_data=sun_data)
-    bpy.context.collection.objects.link(sun_obj)
-    sun_obj.location = (-40.0, -10.0, 28.0)
-    sun_obj.rotation_euler = (math.radians(52.0), math.radians(48.0), math.radians(-15.0))
-
-    for lx in [-16.0, -7.0, 0.0, 7.0]:
-        for ly in [-3.5, 0.0, 3.5]:
-            light_data = bpy.data.lights.new(name=f"PreviewLight_{lx}_{ly}", type='POINT')
-            light_data.energy = 380.0
-            light_data.shadow_soft_size = 0.8
-            light_obj = bpy.data.objects.new(name=f"PreviewLight_{lx}_{ly}", object_data=light_data)
-            bpy.context.collection.objects.link(light_obj)
-            light_obj.location = (lx, ly, 3.4)
-
-    # Cámara en la posición inicial exterior del jugador (-33.5, 0, 1.62) viendo todo el edificio y puertas abiertas
-    cam_data = bpy.data.cameras.new(name="VerificationCam")
-    cam_data.lens = 19.0
-    cam_obj = bpy.data.objects.new(name="VerificationCam", object_data=cam_data)
-    bpy.context.collection.objects.link(cam_obj)
-    cam_obj.location = (-33.5, 0.0, 1.62)
-    cam_obj.rotation_euler = (math.radians(95.5), 0.0, math.radians(-90.0))
-    scene.camera = cam_obj
-
-    scene.render.engine = 'BLENDER_EEVEE_NEXT' if 'BLENDER_EEVEE_NEXT' in bpy.types.RenderSettings.bl_rna.properties['engine'].enum_items.keys() else 'BLENDER_EEVEE'
-    scene.render.resolution_x = 1280
-    scene.render.resolution_y = 720
-    scene.render.filepath = str(preview_path)
-    bpy.ops.render.render(write_still=True)
-    print(f"Render de verificación guardado en: {preview_path}")
-
-    bpy.data.objects.remove(cam_obj, do_unlink=True)
-    bpy.data.objects.remove(sun_obj, do_unlink=True)
-    for obj in list(bpy.data.objects):
-        if obj.name.startswith("PreviewLight_"):
-            bpy.data.objects.remove(obj, do_unlink=True)
-
-
-def export_all(blend_path: Path, glb_path: Path, preview_path: Path):
+def export_all(blend_path: Path, glb_path: Path):
     os.makedirs(os.path.dirname(blend_path), exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
-
-    try:
-        render_verification_preview(preview_path)
-    except Exception as e:
-        print(f"Aviso en render preview: {e}")
+    print(f"Archivo .blend guardado en: {blend_path}")
 
     os.makedirs(os.path.dirname(glb_path), exist_ok=True)
     bpy.ops.export_scene.gltf(
@@ -1002,7 +1150,7 @@ def export_all(blend_path: Path, glb_path: Path, preview_path: Path):
         export_apply=True,
         export_yup=True
     )
-    print(f"GLB final exportado a: {glb_path}")
+    print(f"GLB final exportado exitosamente a: {glb_path}")
 
 
 if __name__ == "__main__":
@@ -1010,8 +1158,7 @@ if __name__ == "__main__":
     tex_dir = root / "assets_src" / "textures"
     blend_out = root / "assets_src" / "blender" / "hospital_ward.blend"
     glb_out = root / "frontend" / "public" / "models" / "hospital_ward.glb"
-    preview_out = root / "assets_src" / "blender" / "preview_render.png"
 
     generate_all_textures(tex_dir)
     build_master_hospital(tex_dir)
-    export_all(blend_out, glb_out, preview_out)
+    export_all(blend_out, glb_out)

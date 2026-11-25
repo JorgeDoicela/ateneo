@@ -4,6 +4,30 @@ import * as THREE from 'three';
 import { useSpatialStore } from '../store/useSpatialStore';
 import DoctorCharacter from './DoctorCharacter';
 
+interface CollisionBox {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+}
+
+// Cajas de colisión AABB para mobiliario clínico, camas articuladas, central de enfermería y ambulancia
+const HOSPITAL_OBSTACLES: CollisionBox[] = [
+  // Camas clínicas (6 cubículos de pacientes: cama + velador + mesa puente + portasueros)
+  { minX: -8.1, maxX: -5.9, minZ: 3.8, maxZ: 7.8 },   // Box de Choque 2
+  { minX: -8.1, maxX: -5.9, minZ: -7.8, maxZ: -3.8 },  // Box de Choque 1
+  { minX: -1.1, maxX: 1.1, minZ: 3.8, maxZ: 7.8 },    // Cama 4
+  { minX: -1.1, maxX: 1.1, minZ: -7.8, maxZ: -3.8 },   // Cama 3
+  { minX: 5.9, maxX: 8.1, minZ: 3.8, maxZ: 7.8 },     // Cama 6 (Pediatría)
+  { minX: 5.9, maxX: 8.1, minZ: -7.8, maxZ: -3.8 },    // Cama 5
+
+  // Central de enfermería y triaje
+  { minX: 9.0, maxX: 10.6, minZ: -1.9, maxZ: 1.9 },
+
+  // Ambulancia SVA exterior estacionada en la bahía
+  { minX: -23.4, maxX: -20.2, minZ: 4.6, maxZ: 10.8 },
+];
+
 export const CharacterController: React.FC = () => {
   const { camera, gl } = useThree();
 
@@ -194,8 +218,8 @@ export const CharacterController: React.FC = () => {
       if (positionRef.current.x < -35.0) {
         positionRef.current.x = -35.0;
         velocityRef.current.x = 0;
-      } else if (positionRef.current.x > 10.5) {
-        positionRef.current.x = 10.5;
+      } else if (positionRef.current.x > 11.2) {
+        positionRef.current.x = 11.2;
         velocityRef.current.x = 0;
       }
 
@@ -224,17 +248,31 @@ export const CharacterController: React.FC = () => {
           positionRef.current.z = Math.max(-16.0, Math.min(16.0, positionRef.current.z));
           velocityRef.current.z = 0;
         }
+      }
 
-        // Colisión con la Ambulancia SVA estacionada en la bahía exterior (X en [-23.4, -20.2], Z en [4.6, 10.8])
+      // 2D. Resolución AABB para mobiliario clínico, camas y central de enfermería con deslizamiento
+      for (const box of HOSPITAL_OBSTACLES) {
         if (
-          positionRef.current.x > -23.4 &&
-          positionRef.current.x < -20.2 &&
-          positionRef.current.z > 4.6 &&
-          positionRef.current.z < 10.8
+          positionRef.current.x >= box.minX &&
+          positionRef.current.x <= box.maxX &&
+          positionRef.current.z >= box.minZ &&
+          positionRef.current.z <= box.maxZ
         ) {
-          positionRef.current.x = prevX;
-          positionRef.current.z = prevZ;
-          velocityRef.current.set(0, 0, 0);
+          const overlapLeft = positionRef.current.x - box.minX;
+          const overlapRight = box.maxX - positionRef.current.x;
+          const overlapBottom = positionRef.current.z - box.minZ;
+          const overlapTop = box.maxZ - positionRef.current.z;
+
+          const minOverlapX = Math.min(overlapLeft, overlapRight);
+          const minOverlapZ = Math.min(overlapBottom, overlapTop);
+
+          if (minOverlapX < minOverlapZ) {
+            positionRef.current.x = prevX;
+            velocityRef.current.x = 0;
+          } else {
+            positionRef.current.z = prevZ;
+            velocityRef.current.z = 0;
+          }
         }
       }
     }
