@@ -44,26 +44,30 @@ Este documento detalla el estado actual del simulador hospitalario tridimensiona
 ### 2.3 Reconstrucción del Complejo Hospitalario (`hospital_ward`)
 * **Pabellón Interior UCI:**
   - **Camas Clínicas Semi-Fowler:** 6 camas articuladas a 32° de elevación en cabecera, con bastidores tubulares metálicos, pistones de elevación, ruedas de grado médico con freno y barandillas abatibles ergonómicas.
-  - **Diferenciación Anatómica de Pacientes:** Pacientes en reposo clínico con sábana clínica con pliegues orgánicos y adaptación antropométrica pediátrica para la Cama 6.
+  - **Diferenciación Anatómica de Pacientes:** Pacientes con tonos de piel y cabello diferenciados por cubículo, cuello y hombros modelados, sábana con volumen anatómico en rodillas/pies, mascarilla de oxígeno transparente en Boxes de Choque y adaptación antropométrica pediátrica en la Cama 6.
   - **Monitor Multiparamétrico de Alta Resolución:** Textura médica procedural a 1024x1024 (`ecg_screen.png`) con trazados reales en tiempo real (ECG DII 84 bpm, SpO2 98%, curva pletismográfica, frecuencia respiratoria 16 rpm, PANI 120/80 y temperatura 36.8 °C).
-  - **Consolas Murales de Cabecera (Headwall):** Flujómetros transparentes de O2, frascos de aspiración graduados, manómetros y tomas de gases medicinales.
-  - **Soporte Vital y Medicación:** Portasueros con bomba de infusión volumétrica digital con teclado numérico y cámara de goteo transparente.
+  - **Consolas Murales de Cabecera (Headwall) y Bioseguridad:** Flujómetros transparentes de O2, frascos de aspiración graduados, manómetros, tomas eléctricas de respaldo, señalética 3D por cubículo (`CHOQUE 1`, `CHOQUE 2`, `BOX 3`-`BOX 6`), dispensadores murales de gel hidroalcohólico y contenedores rojos de residuos biológicos.
+  - **Soporte Vital y Medicación:** Portasueros con bomba de infusión volumétrica digital, cámara de goteo y línea de venoclisis IV continua (curva NURBS 3D) conectada al brazo del paciente.
+  - **Mesa Puente Sobrecama Equipada:** Expediente clínico con hojas, riñonera quirúrgica de acero inoxidable y vaso clínico.
   - **Carros de Paro Cardiorrespiratorio (ACLS):** Gabinete rojo de choque con cajones identificados, desfibrilador bifásico superior con paletas, pantalla y cilindro de oxígeno con regulador.
-  - **Central de Enfermería y Triaje:** Mostrador curvo con encimera de acero, paneles teal institucionales, 2 estaciones de monitoreo telemétrico y sillas ergonómicas giratorias con base de cinco radios.
-  - **Lámparas Cialíticas Quirúrgicas:** Cúpulas de iluminación focalizada en Box de Choque 1 y 2 con brazos articulados.
-  - **Cortinas Divisorias y Techo Acústico:** Rieles superiores con cortinas de privacidad plisadas y plafones modulares LED de iluminación estéril difusa.
+  - **Central de Enfermería y Triaje:** Mostrador curvo con encimera de acero, paneles teal institucionales, 2 estaciones de monitoreo telemétrico, sillas ergonómicas giratorias y señalética mural superior.
+  - **Lámparas Cialíticas Quirúrgicas:** Cúpulas de iluminación focalizada en Box de Choque 1 y 2 con brazos articulados y focos dinámicos dedicados.
+  - **Techo Acústico Modular y HVAC:** Textura procedural de placas acústicas 60x60 cm (`ceiling_basecolor.png`), plafones LED y rejillas difusoras HVAC de flujo laminar.
 * **Fachada Exterior y Explanada Hospitalaria:**
-  - **Ambulancia de Soporte Vital Avanzado (SVA):** Vehículo con cabina inclinada, capó aerodinámico, retrovisores laterales, neumáticos con llantas de aleación, rotulación perimetral, franja de alta visibilidad y barra de luces estroboscópicas de emergencia.
-  - **Marquesina de Urgencias:** Voladizo estructural exterior de hormigón arquitectónico con señalética institucional y luminarias empotradas.
-  - **Entorno Urbano y Paisajismo:** Explanada peatonal, paso de cebra termoplástico, bordillos biselados, arbolado de copas cónicas y farolas viales.
+  - **Materiales PBR Reales:** Eliminación de auto-emisión artificial en sólidos y generación de textura de paneles arquitectónicos Alucobond (`facade_basecolor.png`) para recepción fotorrealista de luz y sombras.
+  - **Ambulancia de Soporte Vital Avanzado (SVA):** Vehículo con cabina inclinada, capó aerodinámico, retrovisores laterales, neumáticos con llantas de aleación, rotulación perimetral y barra de luces estroboscópicas de emergencia animada en tiempo real.
+  - **Marquesina de Urgencias:** Voladizo estructural exterior con señalética 3D extruida y luminarias empotradas.
+  - **Entorno Urbano y Paisajismo:** Explanada peatonal, paso de cebra termoplástico, bolardos de acero con anillo LED cyan, bancos modernos de espera exterior y arboleda multicapa con ramificación y doble matiz de follaje.
 * **Artefactos Exportados:**
   - Archivo fuente editable: [hospital_ward.blend](file:///c:/Users/jorge/Desktop/Proyectos/clinical_rag/assets_src/blender/hospital_ward.blend).
   - Modelo optimizado de producción: [hospital_ward.glb](file:///c:/Users/jorge/Desktop/Proyectos/clinical_rag/frontend/public/models/hospital_ward.glb).
 
-### 2.4 Sistema de Colisiones Físicas con Deslizamiento (`CharacterController.tsx`)
-* **Detección AABB Deslizante:** Configuración de cajas de colisión para las 6 camas clínicas, la estación central de enfermería, los carros de choque y la ambulancia exterior.
-* **Desplazamiento Elástico:** Cálculo de penetración mínima entre ejes (X vs Z) que permite al usuario deslizarse por el perímetro de los objetos sin quedar bloqueado.
-* **Confinamiento de Seguridad:** Muro de fachada exterior con vano de entrada restringido a las puertas automáticas y límites perimetrales del campus hospitalario.
+### 2.4 Iluminación PBR, Sombras Reales, Animaciones y Colisiones (`HospitalWardScene.tsx`, `Hospital3DPage.tsx`, `CharacterController.tsx`)
+* **Renderizado Cinematográfico ACES Filmic:** Tone mapping `ACESFilmicToneMapping`, niebla atmosférica lejana y recalibración de intensidad solar e interior para evitar sobreexposición y resaltar reflejos metálicos.
+* **Proyección y Recepción de Sombras PBR:** Activación automática de `castShadow` y `receiveShadow` sobre arquitectura y mobiliario con corrección de `shadow-bias` y `shadow-normalBias`.
+* **Animaciones Diegéticas en Vivo (`useFrame`):** Doble destello estroboscópico alterno (rojo/azul) en las balizas y luces dinámicas de la ambulancia SVA, y pulso rítmico en las alarmas de Código Rojo de los Boxes de Choque 1 y 2.
+* **Detección AABB Deslizante:** Cajas de colisión para las 6 camas clínicas, central de enfermería, ambulancia SVA y bancos de espera exteriores con deslizamiento elástico en ejes X/Z.
+* **Telemetría en HUD:** Indicador sobrio de zona activa (`Explanada Exterior` / `Pabellón de Urgencias`) y progreso de casos evaluados (`X/6 Evaluados`).
 
 ---
 

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Environment, ContactShadows, Sky } from '@react-three/drei';
+import * as THREE from 'three';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -102,6 +103,8 @@ export const Hospital3DPage: React.FC = () => {
   };
 
   const hoveredBed = beds.find((b) => b.id === hoveredBedId);
+  const solvedCount = beds.filter((b) => b.isSolved).length;
+  const currentZoneLabel = isInsideOrAtThreshold ? 'Pabellón de Urgencias' : 'Explanada Exterior';
 
   return (
     <div
@@ -110,34 +113,44 @@ export const Hospital3DPage: React.FC = () => {
         isFullscreen ? 'h-screen w-screen fixed inset-0 z-50 bg-[#f0f4f9]' : 'relative h-full w-full bg-[#f0f4f9]'
       }`}
     >
-      {/* 1. Canvas WebGL/WebGPU Tridimensional con Iluminación PBR */}
+      {/* 1. Canvas WebGL/WebGPU Tridimensional con Iluminación PBR y ACES Filmic Tone Mapping */}
       <Canvas
         shadows="percentage"
-        camera={{ position: [-33.5, 1.62, 0], fov: 64, near: 0.05, far: 150 }}
+        dpr={[1, 2]}
+        gl={{
+          antialias: true,
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.04,
+        }}
+        camera={{ position: [-33.5, 1.62, 0], fov: 64, near: 0.05, far: 160 }}
         className="w-full h-full cursor-crosshair"
       >
-        <color attach="background" args={['#7ec0ee']} />
-        <Sky sunPosition={[-45, 32, -15]} turbidity={0.18} rayleigh={0.85} />
+        <color attach="background" args={['#8cc8f2']} />
+        <fog attach="fog" args={['#d8ebf8', 48, 125]} />
+        <Sky sunPosition={[-48, 34, -18]} turbidity={0.22} rayleigh={0.82} />
 
-        {/* Iluminación Global Solar y Reflejos Fotorrealistas */}
-        <ambientLight intensity={1.15} color="#ffffff" />
-        <hemisphereLight args={['#f8fafc', '#cbd5e1', 0.75]} />
+        {/* Iluminación Global Solar Balanceada y Sombras Arquitectónicas Nítidas */}
+        <ambientLight intensity={0.48} color="#f8fafc" />
+        <hemisphereLight args={['#e0f2fe', '#94a3b8', 0.55]} />
         <directionalLight
-          position={[-28, 26, -12]}
-          intensity={1.35}
+          position={[-30, 28, -14]}
+          intensity={1.85}
+          color="#fffaf0"
           castShadow
           shadow-mapSize-width={2048}
           shadow-mapSize-height={2048}
+          shadow-bias={-0.0004}
+          shadow-normalBias={0.03}
           shadow-camera-near={0.5}
-          shadow-camera-far={80}
-          shadow-camera-left={-36}
-          shadow-camera-right={18}
-          shadow-camera-top={24}
-          shadow-camera-bottom={-24}
+          shadow-camera-far={90}
+          shadow-camera-left={-38}
+          shadow-camera-right={20}
+          shadow-camera-top={26}
+          shadow-camera-bottom={-26}
         />
 
         {/* Mapa de Entorno Interior/Exterior para Reflejos Metálicos y Muro Cortina */}
-        <Environment preset="city" />
+        <Environment preset="city" environmentIntensity={0.65} />
 
         {/* Sombras de Contacto Suaves sobre el Suelo del Campus y Pabellón */}
         <ContactShadows
@@ -184,15 +197,19 @@ export const Hospital3DPage: React.FC = () => {
           </button>
         </div>
 
-        {/* Centro Superior: Cápsula Institucional de Bienvenida a Ateneo+ */}
+        {/* Centro Superior: Cápsula Institucional con Zona Activa y Progreso Clínico */}
         <div className="hidden md:flex items-center space-x-2.5 px-4 py-2 bg-white/90 text-slate-800 rounded-full border border-slate-200/80 shadow-xs backdrop-blur-md pointer-events-auto select-none">
           <span className="w-2 h-2 rounded-full bg-cyan-500 animate-pulse shrink-0" />
           <span className="text-xs font-bold text-slate-900 tracking-tight">
-            Bienvenido a Ateneo+
+            Ateneo+ 3D
           </span>
           <span className="text-slate-300">•</span>
           <span className="text-[11px] text-slate-600 font-medium">
-            Simulador Clínico 3D
+            {currentZoneLabel}
+          </span>
+          <span className="text-slate-300">•</span>
+          <span className="text-[11px] font-semibold text-[#0b57d0]">
+            {solvedCount}/{beds.length} Evaluados
           </span>
         </div>
 

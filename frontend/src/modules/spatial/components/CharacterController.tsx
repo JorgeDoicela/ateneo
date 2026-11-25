@@ -26,6 +26,10 @@ const HOSPITAL_OBSTACLES: CollisionBox[] = [
 
   // Ambulancia SVA exterior estacionada en la bahía
   { minX: -23.4, maxX: -20.2, minZ: 4.6, maxZ: 10.8 },
+
+  // Bancos de espera exteriores en la plaza de llegada
+  { minX: -32.6, maxX: -30.4, minZ: -3.9, maxZ: -2.9 },
+  { minX: -32.6, maxX: -30.4, minZ: 2.9, maxZ: 3.9 },
 ];
 
 export const CharacterController: React.FC = () => {
