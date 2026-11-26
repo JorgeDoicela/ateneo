@@ -25,20 +25,24 @@ Los activos tridimensionales no dependen de modelos genéricos descargados de la
 ```text
 assets_src/
 ├── blender/
-│   ├── hospital_ward.blend            # Archivo maestro editable con colecciones, modificadores y luces
-│   └── (hospital_ward_render.png)     # Render de verificación óptica generado con EEVEE Next
+│   ├── doctor_character.blend         # Avatar médico editable con pivotes biomecánicos
+│   ├── hospital_ward.blend            # Complejo hospitalario maestro en 8 colecciones canónicas
+│   └── preview_render.png             # Render de verificación óptica (1280x720 Cycles)
 ├── scripts/
-│   └── build_master_hospital.py       # Script determinista de construcción, texturizado y exportación
-└── textures/                          # 9 mapas de texturas PBR generados proceduralmente (PNG 1024x1024)
-    ├── curtain_basecolor.png          # Difuso de microfibra de cortina clínica
-    ├── curtain_normal.png             # Relieve normal de pliegues textiles
-    ├── ecg_screen.png                 # Trazado de telemetría médica (curvas ECG, SatO2, pulso)
-    ├── floor_basecolor.png            # Baldosas de vinilo hospitalario con juntas biseladas
-    ├── floor_normal.png               # Mapa normal de ranuras de juntas
-    ├── floor_roughness.png            # Mapa de rugosidad y brillo especular
-    ├── wall_basecolor.png             # Muro sanitario bicolor con friso azul acero y guardacamillas
-    ├── wall_normal.png                # Mapa normal de riel protector de acero
-    └── wall_roughness.png             # Rugosidad superficial de pintura epóxica
+│   ├── build_doctor_character.py      # Generador procedural del avatar médico (bmesh + Catmull-Clark)
+│   ├── build_master_hospital.py       # Orquestador CLI de texturas PBR, escena y exportación glTF 2.0
+│   └── hospital_builder/              # Paquete modular O(1) en bmesh (estándar doctor_character)
+│       ├── mesh_kit.py                # Lofting, lathe, extrusión biselada, tubos Catmull-Rom y texto 3D optimizado
+│       ├── materials.py               # Principled BSDF por tipo + NormalMap (Non-Color) + Roughness
+│       ├── collections.py             # Clasificador en 8 colecciones (01_Architecture..08_Signage)
+│       ├── patients.py                # 6 pacientes anatómicos, almohadas acolchadas y mantas drapeadas
+│       ├── beds.py                    # 6 camas UCI Semi-Fowler (32°) con colchón continuo y barandales
+│       ├── clinical_equipment.py      # Monitores, portasueros, mesas, headwalls, cialíticas y carros ACLS
+│       ├── nursing_station.py         # Central de enfermería, sillas ergonómicas, cortinas y HVAC
+│       ├── ambulance.py               # Ambulancia SVA automotriz (8,014 caras) con rines de 5 radios
+│       ├── exterior.py                # Fachada, marquesina, tótem, farolas, bancos y árboles orgánicos
+│       └── render_verify.py           # Utilidad de renders de verificación Cycles CPU (presets session1..7)
+└── textures/                          # 15 mapas de texturas PBR procedurales (PNG)
 ```
 
 ### 2.2 Transformación de Coordenadas: Estándar Z-Up a Three.js Y-Up
@@ -46,7 +50,7 @@ assets_src/
 > [!IMPORTANT]
 > **Causa Raíz de Desalineación Geométrica:** Blender utiliza un sistema de coordenadas de mano derecha donde el eje `Z` es vertical (Z-Up). El formato glTF 2.0 y Three.js utilizan `Y` como vertical (Y-Up). Al exportar con `export_yup=True`, Blender realiza internamente la transformación:
 > $$\begin{pmatrix} X_{\text{three}} \\ Y_{\text{three}} \\ Z_{\text{three}} \end{pmatrix} = \begin{pmatrix} X_{\text{blender}} \\ Z_{\text{blender}} \\ -Y_{\text{blender}} \end{pmatrix}$$
-> Cualquier objeto que se modele utilizando `Y` como altura en Blender quedará rotado 90° de costado en el motor WebGL. Por tanto, [`build_master_hospital.py`](file:///C:/Users/jorge/Desktop/Proyectos/clinical_rag/assets_src/scripts/build_master_hospital.py) construye la totalidad de geometrías en coordenadas Z-Up nativas.
+> Cualquier objeto que se modele utilizando `Y` como altura en Blender quedará rotado 90° de costado en el motor WebGL. Por tanto, [`build_master_hospital.py`](../../assets_src/scripts/build_master_hospital.py) construye la totalidad de geometrías en coordenadas Z-Up nativas.
 
 #### Matriz de Correspondencia Espacial
 
@@ -68,7 +72,7 @@ assets_src/
 
 ## 3. Generación Procedural de Texturas PBR y Mapeo UV
 
-Las texturas se sintetizan deterministamente en [`assets_src/scripts/build_master_hospital.py`](file:///C:/Users/jorge/Desktop/Proyectos/clinical_rag/assets_src/scripts/build_master_hospital.py) mediante `numpy` y `PIL.Image`, evitando dependencias de red:
+Las texturas se sintetizan deterministamente en [`assets_src/scripts/build_master_hospital.py`](../../assets_src/scripts/build_master_hospital.py) mediante `numpy` y Blender Image API, evitando dependencias de red:
 
 ```mermaid
 flowchart LR
@@ -236,7 +240,7 @@ export interface BedSpatialData {
 
 ### 6.1 Suite Automatizada de Pruebas Unitarias
 
-La suite [`frontend/src/__tests__/SpatialHospitalMaster.test.tsx`](file:///C:/Users/jorge/Desktop/Proyectos/clinical_rag/frontend/src/__tests__/SpatialHospitalMaster.test.tsx) valida la integridad funcional del simulador:
+La suite [`frontend/src/__tests__/SpatialHospitalMaster.test.tsx`](../../frontend/src/__tests__/SpatialHospitalMaster.test.tsx) valida la integridad funcional del simulador:
 1. **Inicialización Canónica:** Comprueba que el pabellón contenga 6 camas reglamentarias y detecte los Códigos Rojos prioritarios.
 2. **Sincronización Dinámica con Casos:** Valida la actualización de títulos y clasificación de severidad cuando se cargan casos normativos desde la API.
 3. **Persistencia de Resolución Formativa:** Certifica que al marcar una cama como evaluada, se registre la bandera `isSolved` y el puntaje obtenido.
@@ -245,7 +249,7 @@ La suite [`frontend/src/__tests__/SpatialHospitalMaster.test.tsx`](file:///C:/Us
 
 ### 6.2 Métricas de Rendimiento en Producción
 
-* **Tamaño del Activo Compilado:** `hospital_ward.glb` optimizado en $3.06\,\text{MB}$ mediante Draco/Meshopt.
-* **Carga de Memoria:** Menos de $120\,\text{MB}$ de memoria VRAM dedicada en GPU.
+* **Tamaño del Activo Compilado:** `hospital_ward.glb` en $11.73\,\text{MB}$ (glTF 2.0 estándar sin dependencia de decoder Draco en CDN externo para garantizar operación PWA offline) y `doctor_character.glb` en $1.19\,\text{MB}$.
+* **Presupuesto Poligonal Verificado:** 1,587 objetos organizados en 8 colecciones canónicas (`167,604` caras totales; textos 3D reducidos de 51,377 a 3,116 caras).
 * **Tasa de Refresco:** 60 FPS estables en navegadores compatibles con WebGL 2.0 en hardware estándar y dispositivos móviles modernos.
 * **Compilación de Producción:** Precacheado automático en Service Worker de la PWA (`dist/sw.js`) para disponibilidad instantánea.

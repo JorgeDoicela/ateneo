@@ -28,4 +28,6 @@ Este archivo define el stack tecnológico y las normas de diseño exclusivas de 
 * **Tareas de UI/UX, Componentes, Vistas o Estilos:**
   1. Activar skill global `desarrollo-frontend`.
   2. Activar skill local `ateneo-design-system`.
+* **Tareas de Modelado 3D en Blender y Simulador Espacial (`/hospital-3d`):**
+  1. Activar skill local `ateneo-blender-3d`.
 * **Tareas de Documentación:** Activar skill global `documentacion`.

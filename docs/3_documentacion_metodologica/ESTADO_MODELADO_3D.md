@@ -1,6 +1,6 @@
 # Estado Técnico del Entorno 3D, Avances Consolidados y Hoja de Ruta
 
-Este documento detalla el estado actual del simulador hospitalario tridimensional de Ateneo+ (React 18 + Three.js / WebGL + Blender 5.2 CLI), registrando las tareas completadas, las especificaciones arquitectónicas y los pasos de validación ejecutados sin soluciones provisionales.
+Este documento detalla el estado actual del simulador hospitalario tridimensional de Ateneo+ (React 18 + Three.js / WebGL + Blender 5.3 CLI), registrando las tareas completadas, las especificaciones arquitectónicas y los pasos de validación ejecutados sin soluciones provisionales.
 
 ---
 
@@ -38,8 +38,8 @@ Este documento detalla el estado actual del simulador hospitalario tridimensiona
   - Balanceo de brazos con flexión coordinada de codos hacia adelante.
   - Postura de reposo clínica con respiración sutil y retorno amortiguado.
 * **Artefactos Exportados:**
-  - Archivo fuente editable: [doctor_character.blend](file:///c:/Users/jorge/Desktop/Proyectos/clinical_rag/assets_src/blender/doctor_character.blend).
-  - Modelo optimizado de producción: [doctor_character.glb](file:///c:/Users/jorge/Desktop/Proyectos/clinical_rag/frontend/public/models/doctor_character.glb).
+  - Archivo fuente editable: [doctor_character.blend](../../assets_src/blender/doctor_character.blend).
+  - Modelo optimizado de producción: [doctor_character.glb](../../frontend/public/models/doctor_character.glb).
 
 ### 2.3 Reconstrucción del Complejo Hospitalario (`hospital_ward`)
 * **Pabellón Interior UCI:**
@@ -58,9 +58,13 @@ Este documento detalla el estado actual del simulador hospitalario tridimensiona
   - **Ambulancia de Soporte Vital Avanzado (SVA):** Vehículo con cabina inclinada, capó aerodinámico, retrovisores laterales, neumáticos con llantas de aleación, rotulación perimetral y barra de luces estroboscópicas de emergencia animada en tiempo real.
   - **Marquesina de Urgencias:** Voladizo estructural exterior con señalética 3D extruida y luminarias empotradas.
   - **Entorno Urbano y Paisajismo:** Explanada peatonal, paso de cebra termoplástico, bolardos de acero con anillo LED cyan, bancos modernos de espera exterior y arboleda multicapa con ramificación y doble matiz de follaje.
-* **Artefactos Exportados:**
-  - Archivo fuente editable: [hospital_ward.blend](file:///c:/Users/jorge/Desktop/Proyectos/clinical_rag/assets_src/blender/hospital_ward.blend).
-  - Modelo optimizado de producción: [hospital_ward.glb](file:///c:/Users/jorge/Desktop/Proyectos/clinical_rag/frontend/public/models/hospital_ward.glb).
+* **Artefactos Exportados y Pipeline Modular (`assets_src/scripts/hospital_builder/`):**
+  - Pipeline refactorizado en 7 módulos especializados con primitivas `bmesh` O(1) (estándar `doctor_character`): `mesh_kit.py`, `materials.py` (con `ShaderNodeNormalMap` activo en `Mat_FloorVinyl` y `Mat_PrivacyCurtain`), `collections.py` (8 colecciones canónicas), `patients.py` (6 pacientes orgánicos con mantas drapeadas continuas y almohadas acolchadas), `beds.py` (6 camas Semi-Fowler con colchón continuo, barandales tubulares y ruedas Tente), `clinical_equipment.py` (monitores de 5 patas con cable ECG, portasueros con bolsa orgánica, mesas con riñonera torneada, headwalls, cialíticas parabólicas y carros ACLS con 5 cajones/desfibrilador/tanque O2), `nursing_station.py` (mostrador de doble altura con LED indirecto, sillas ergonómicas de 5 patas y difusores HVAC), `ambulance.py` (ambulancia SVA automotriz de 8,014 caras con rines de 5 radios y cruz sin z-fighting) y `exterior.py` (fachada, tótem, farolas curvas, bancos de listones y árboles orgánicos ramificados).
+  - Optimización de tipografía 3D extruida: reducción de 51,377 a 3,116 caras (-93.9%) y corrección de orientación espejada en letreros murales `CHOQUE`/`BOX`.
+  - Conteo verificado en Blender 5.3 CLI: **1,587 objetos** en **8 colecciones** (167,604 caras balanceadas) y 11/11 contratos Three.js validados (`Amb_SirenRed`, `Amb_SirenBlue`, `Amb_Windshield`, `Bed_01/02_AlarmLamp`, `MonitorScreenPlane`, `Rotameter`, `Canister`, `WaterCup`, `O2Mask`).
+  - Archivo fuente editable: [hospital_ward.blend](../../assets_src/blender/hospital_ward.blend) (4.27 MB).
+  - Modelo optimizado de producción: [hospital_ward.glb](../../frontend/public/models/hospital_ward.glb) (11.73 MB, glTF 2.0 estándar compatible con PWA offline).
+  - Render oficial actualizado: [preview_render.png](../../assets_src/blender/preview_render.png) (1280x720 Cycles).
 
 ### 2.4 Iluminación PBR, Sombras Reales, Animaciones y Colisiones (`HospitalWardScene.tsx`, `Hospital3DPage.tsx`, `CharacterController.tsx`)
 * **Renderizado Cinematográfico ACES Filmic:** Tone mapping `ACESFilmicToneMapping`, niebla atmosférica lejana y recalibración de intensidad solar e interior para evitar sobreexposición y resaltar reflejos metálicos.
