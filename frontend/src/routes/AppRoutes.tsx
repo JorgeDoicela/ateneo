@@ -21,6 +21,7 @@ const TeacherAnalyticsPage = lazy(() => import('../modules/teacher/pages/Teacher
 const ScientificBenchmarkView = lazy(() => import('../modules/analytics/components/ScientificBenchmarkView'));
 const StudentAnalyticsPage = lazy(() => import('../modules/analytics/pages/StudentAnalyticsPage'));
 const Hospital3DPage = lazy(() => import('../modules/spatial/pages/Hospital3DPage'));
+const AnatomyStudioPage = lazy(() => import('../modules/anatomy/pages/AnatomyStudioPage'));
 
 function RouteLoader() {
   return (
@@ -103,6 +104,24 @@ export default function AppRoutes() {
             element={
               <ProtectedRoute>
                 <Hospital3DPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/anatomy"
+            element={
+              <ProtectedRoute>
+                <Navigate to="/anatomy/heart" replace />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/anatomy/:organId"
+            element={
+              <ProtectedRoute>
+                <AnatomyStudioPage />
               </ProtectedRoute>
             }
           />

@@ -36,10 +36,11 @@ export default function MobileBottomNav({ onOpenJoinRoom }: MobileBottomNavProps
 
   if (!user) return null;
 
-  // Ocultar en resolución activa de casos clínicos y en vistas de analítica para maximizar el área de gráficos
+  // Ocultar en resolución activa de casos clínicos, anatomía 3D y en vistas de analítica
   const isCaseSolveRoute = location.pathname.startsWith('/cases/') && location.pathname !== '/cases';
   const isAnalyticsRoute = location.pathname.startsWith('/analytics') || location.pathname.startsWith('/teacher/analytics');
-  if (isCaseSolveRoute || isAnalyticsRoute) return null;
+  const isAnatomyRoute = location.pathname.startsWith('/anatomy');
+  if (isCaseSolveRoute || isAnalyticsRoute || isAnatomyRoute) return null;
 
   return (
     <>

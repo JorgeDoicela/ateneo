@@ -112,6 +112,7 @@ def init_database() -> None:
     )
     from modules.assessments.models import DiagnosticAssessmentModel, DiagnosticItemModel
     from modules.study_plans.models import PrescriptiveStudyPlanModel, StudyPlanTaskModel
+    from modules.anatomy.models import AnatomySpatialEventModel
 
     Base.metadata.create_all(bind=engine)
 

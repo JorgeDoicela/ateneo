@@ -1,0 +1,317 @@
+"""
+Base de conocimiento anatómico curada para grounding determinístico del Tutor IA.
+Garantiza precisión anatómica y correlación clínica con GPC Ecuador sin alucinaciones.
+"""
+
+from typing import Dict, List, Any
+
+HEART_STRUCTURES: List[Dict[str, Any]] = [
+    {
+        "id": "Heart_LV",
+        "name": "Ventrículo Izquierdo",
+        "latin_name": "Ventriculus sinister",
+        "layer": "chambers",
+        "summary": "Cavidad de paredes gruesas (10-15 mm) que forma el ápex cardíaco y bombea sangre oxigenada a la circulación sistémica a través de la válvula aórtica.",
+        "hemodynamics": "Presión sistólica fisiológica 100-140 mmHg; fracción de eyección normal >= 55%.",
+        "blood_supply": "Arteria descendente anterior (cara anterior y ápex) y arteria circunfleja (pared lateral).",
+        "clinical_correlation": "Sufre hipertrofia concéntrica en la hipertensión arterial crónica (GPC HTA Ecuador) y disfunción sistólica en el IAM de cara anterior.",
+    },
+    {
+        "id": "Heart_RV",
+        "name": "Ventrículo Derecho",
+        "latin_name": "Ventriculus dexter",
+        "layer": "chambers",
+        "summary": "Cavidad semilunar de pared delgada (3-5 mm) que ocupa la mayor parte de la cara esternocostal e impulsa sangre venosa hacia la arteria pulmonar.",
+        "hemodynamics": "Sistema de baja presión (15-30 / 2-8 mmHg), altamente sensible a aumentos agudos de poscarga pulmonar.",
+        "blood_supply": "Principalmente ramas marginales agudas de la arteria coronaria derecha (ACD).",
+        "clinical_correlation": "Puede infartarse en oclusiones proximales de la ACD (contraindica nitratos por dependencia de precarga) o dilatarse en tromboembolia pulmonar.",
+    },
+    {
+        "id": "Heart_LA",
+        "name": "Aurícula Izquierda",
+        "latin_name": "Atrium sinistrum",
+        "layer": "chambers",
+        "summary": "Cavidad posterior que recibe sangre oxigenada de las cuatro venas pulmonares y la transfiere al ventrículo izquierdo mediante la válvula mitral.",
+        "hemodynamics": "Presión media 6-12 mmHg; su contracción aporta 20-30% del llenado ventricular (patada auricular).",
+        "blood_supply": "Ramas auriculares de la arteria circunfleja.",
+        "clinical_correlation": "Su dilatación crónica predispone a fibrilación auricular y formación de trombos en la orejuela izquierda con riesgo de ACV cardioembólico.",
+    },
+    {
+        "id": "Heart_RA",
+        "name": "Aurícula Derecha",
+        "latin_name": "Atrium dextrum",
+        "layer": "chambers",
+        "summary": "Cavidad que recibe el retorno venoso sistémico (venas cavas superior e inferior y seno coronario) y aloja al nodo sinoauricular.",
+        "hemodynamics": "Presión venosa central (PVC) fisiológica 2-8 mmHg.",
+        "blood_supply": "Rama del nodo sinusal y ramas auriculares de la arteria coronaria derecha.",
+        "clinical_correlation": "La ingurgitación yugular refleja elevación de la presión auricular derecha en insuficiencia cardíaca derecha o taponamiento cardíaco.",
+    },
+    {
+        "id": "Heart_Septum",
+        "name": "Tabique Interventricular",
+        "latin_name": "Septum interventriculare",
+        "layer": "chambers",
+        "summary": "Pared fibromuscular que separa ambos ventrículos (porción membranosa superior y muscular inferior) y conduce las ramas del haz de His.",
+        "hemodynamics": "Contribuye de forma sinérgica a la contracción ventricular izquierda y mantiene el aislamiento de presiones sistémica/pulmonar.",
+        "blood_supply": "2/3 anteriores por ramas septales de la ADA; 1/3 posterior por la arteria descendente posterior.",
+        "clinical_correlation": "La ruptura septal post-IAM es una complicación mecánica letal que produce soplo holosistólico nuevo y choque cardiogénico.",
+    },
+    {
+        "id": "Heart_Aorta",
+        "name": "Arteria Aorta y Cayado Aórtico",
+        "latin_name": "Aorta ascendens et arcus aortae",
+        "layer": "vessels",
+        "summary": "Principal arteria elástica del organismo; nace del ventrículo izquierdo, origina las arterias coronarias en los senos de Valsalva y los troncos supraaórticos.",
+        "hemodynamics": "Efecto Windkessel: distensión sistólica y retroceso elástico diastólico que sostiene el flujo coronario.",
+        "blood_supply": "Vasa vasorum en la túnica adventicia.",
+        "clinical_correlation": "La hipertensión arterial no controlada es el principal factor de riesgo para disección aórtica aguda (dolor torácico desgarrador irradiado a espalda).",
+    },
+    {
+        "id": "Heart_PulmonaryArtery",
+        "name": "Tronco y Arteria Pulmonar",
+        "latin_name": "Truncus pulmonalis",
+        "layer": "vessels",
+        "summary": "Emerge del infundíbulo del ventrículo derecho y se bifurca en arterias pulmonares derecha e izquierda llevando sangre desoxigenada a los pulmones.",
+        "hemodynamics": "Presión media pulmonar normal 12-16 mmHg (hipertensión pulmonar si >= 20 mmHg).",
+        "blood_supply": "Vasa vasorum desde ramas coronarias y bronquiales.",
+        "clinical_correlation": "Sitio de impactación de émbolos en tromboembolia pulmonar masiva, causando sobrecarga aguda del ventrículo derecho.",
+    },
+    {
+        "id": "Heart_VenaCavaSup",
+        "name": "Vena Cava Superior",
+        "latin_name": "Vena cava superior",
+        "layer": "vessels",
+        "summary": "Gran vaso venoso formado por la unión de las venas braquiocefálicas que drena cabeza, cuello, extremidades superiores y tórax hacia la aurícula derecha.",
+        "hemodynamics": "Flujo venoso de baja presión regulado por la presión intratorácica negativa durante la inspiración.",
+        "blood_supply": "Vasa vasorum venosos.",
+        "clinical_correlation": "Referencia anatómica clave para posicionamiento de catéter venoso central (unión cavoatrial) y síndrome de vena cava superior.",
+    },
+    {
+        "id": "Heart_VenaCavaInf",
+        "name": "Vena Cava Inferior",
+        "latin_name": "Vena cava inferior",
+        "layer": "vessels",
+        "summary": "Conduce el retorno venoso de abdomen, pelvis y miembros inferiores hacia la porción posteroinferior de la aurícula derecha.",
+        "hemodynamics": "Su diámetro y colapsabilidad inspiratoria en ecografía a pie de cama estiman la volemia y la PVC.",
+        "blood_supply": "Vasa vasorum venosos.",
+        "clinical_correlation": "En embarazo avanzado (preeclampsia/emergencia obstétrica), la compresión aortocava en decúbito supino reduce drásticamente el gasto cardíaco.",
+    },
+    {
+        "id": "Heart_Coronary_LAD",
+        "name": "Arteria Coronaria Descendente Anterior (ADA)",
+        "latin_name": "Ramus interventricularis anterior",
+        "layer": "coronaries",
+        "summary": "Rama terminal principal de la coronaria izquierda que desciende por el surco interventricular anterior emitiendo ramas diagonales y septales perforantes.",
+        "hemodynamics": "Irriga aproximadamente el 45-55% de la masa del ventrículo izquierdo; flujo predominante en diástole.",
+        "blood_supply": "Nace del tronco coronario izquierdo (seno de Valsalva izquierdo).",
+        "clinical_correlation": "Su oclusión proximal produce IAM anterior extenso (elevación del ST en V1-V4) con alto riesgo de choque cardiogénico y arritmias ventriculares.",
+    },
+    {
+        "id": "Heart_Coronary_LCx",
+        "name": "Arteria Coronaria Circunfleja (ACx)",
+        "latin_name": "Ramus circumflexus",
+        "layer": "coronaries",
+        "summary": "Rama de la coronaria izquierda que rodea el surco auriculoventricular izquierdo emitiendo ramas obtusas marginales hacia la pared lateral.",
+        "hemodynamics": "Irriga la pared lateral del ventrículo izquierdo y la aurícula izquierda.",
+        "blood_supply": "Nace del tronco coronario izquierdo.",
+        "clinical_correlation": "Su oclusión genera isquemia/infarto lateral (derivaciones I, aVL, V5-V6) y puede afectar el músculo papilar anterolateral.",
+    },
+    {
+        "id": "Heart_Coronary_RCA",
+        "name": "Arteria Coronaria Derecha (ACD)",
+        "latin_name": "Arteria coronaria dextra",
+        "layer": "coronaries",
+        "summary": "Nace del seno de Valsalva derecho, recorre el surco auriculoventricular derecho y en el 85% de los humanos origina la arteria descendente posterior (dominancia derecha).",
+        "hemodynamics": "Irriga ventrículo derecho, pared inferior del VI, nodo sinusal (60%) y nodo AV (85-90%).",
+        "blood_supply": "Seno aórtico derecho.",
+        "clinical_correlation": "Su oclusión produce IAM inferior (II, III, aVF) frecuentemente acompañado de bradicardia sinusal o bloqueo AV.",
+    },
+    {
+        "id": "Heart_Valve_Mitral",
+        "name": "Válvula Mitral (Bicúspide)",
+        "latin_name": "Valva atrioventricularis sinistra",
+        "layer": "valves",
+        "summary": "Válvula auriculoventricular izquierda con dos valvas (anterior y posterior) ancladas por cuerdas tendinosas a dos músculos papilares.",
+        "hemodynamics": "Se abre en diástole para llenado ventricular y se cierra herméticamente en sístole generando el primer ruido cardíaco (R1).",
+        "blood_supply": "Aparato subvalvular irrigado por ADA/ACx (músculo anterolateral) y ACD (posteromedial, irrigación única y más vulnerable).",
+        "clinical_correlation": "La ruptura de músculo papilar posteromedial post-IAM ocasiona insuficiencia mitral aguda severa y edema agudo de pulmón.",
+    },
+    {
+        "id": "Heart_Valve_Aortic",
+        "name": "Válvula Aórtica",
+        "latin_name": "Valva aortae",
+        "layer": "valves",
+        "summary": "Válvula semilunar tricúspide (coronaria derecha, izquierda y no coronaria) situada entre el tracto de salida del VI y la aorta ascendente.",
+        "hemodynamics": "Se abre en sístole ventricular y se cierra al inicio de la diástole produciendo el componente A2 del segundo ruido cardíaco (R2).",
+        "blood_supply": "Valvas avasculares nutridas por difusión.",
+        "clinical_correlation": "La estenosis aórtica severa produce soplo sistólico eyectivo irradiado a carótidas y la tríada clásica: angina, síncope y disnea.",
+    },
+    {
+        "id": "Heart_Valve_Tricuspid",
+        "name": "Válvula Tricúspide",
+        "latin_name": "Valva atrioventricularis dextra",
+        "layer": "valves",
+        "summary": "Válvula auriculoventricular derecha conformada por tres valvas (anterior, posterior y septal) unidas al ventrículo derecho.",
+        "hemodynamics": "Previene la regurgitación hacia la aurícula derecha durante la sístole ventricular derecha.",
+        "blood_supply": "Músculos papilares irrigados por la arteria coronaria derecha.",
+        "clinical_correlation": "La insuficiencia tricuspídea funcional aparece por dilatación anular secundaria a hipertensión pulmonar o insuficiencia cardíaca izquierda.",
+    },
+    {
+        "id": "Heart_Valve_Pulmonary",
+        "name": "Válvula Pulmonar",
+        "latin_name": "Valva trunci pulmonalis",
+        "layer": "valves",
+        "summary": "Válvula semilunar tricúspide ubicada en el tracto de salida del ventrículo derecho hacia el tronco de la arteria pulmonar.",
+        "hemodynamics": "Su cierre origina el componente P2 del segundo ruido cardíaco (desdoblamiento fisiológico en inspiración).",
+        "blood_supply": "Avascular por difusión.",
+        "clinical_correlation": "Auscultable en el segundo espacio intercostal izquierdo; el desdoblamiento fijo de R2 orienta a comunicación interauricular.",
+    },
+    {
+        "id": "Heart_Conduction_System",
+        "name": "Sistema de Conducción Eléctrica",
+        "latin_name": "Systema conducens cordis",
+        "layer": "conduction",
+        "summary": "Red de cardiomiocitos especializados: Nodo Sinoauricular (marcapasos fisiológico, 60-100 lpm), Nodo AV (retraso fisiológico PR), Haz de His y fibras de Purkinje.",
+        "hemodynamics": "Coordina la despolarización secuencial aurícula-ventrículo garantizando sincronía electromecánica (onda P -> QRS -> T).",
+        "blood_supply": "Nodo SA y Nodo AV irrigados predominantemente por la arteria coronaria derecha.",
+        "clinical_correlation": "La isquemia nodal o degeneración fibrosa produce bloqueos auriculoventriculares y bradiarritmias sintomáticas.",
+    },
+]
+
+HEART_STRUCTURES_BY_ID: Dict[str, Dict[str, Any]] = {
+    s["id"]: s for s in HEART_STRUCTURES
+}
+
+HEART_QUIZ_BANK: List[Dict[str, Any]] = [
+    {
+        "question_id": "heart_q_01",
+        "organ_id": "heart",
+        "clinical_vignette": "Varón de 58 años hipertenso acude por dolor torácico opresivo retroesternal de 45 minutos, diaforesis y ECG con elevación del segmento ST en derivaciones V1 a V4.",
+        "prompt": "Selecciona en el modelo 3D la arteria coronaria más probablemente ocluida y explica qué territorio ventricular queda en riesgo.",
+        "expected_structure_id": "Heart_Coronary_LAD",
+        "hint": "Busca el vaso que desciende por el surco interventricular anterior irrigando la cara anterior del ventrículo izquierdo.",
+        "difficulty": "Intermedio",
+        "gpc_reference": "GPC Síndrome Coronario Agudo / Manejo Cardiovascular Ecuador",
+        "clinical_pearl": "La oclusión proximal de la ADA compromete hasta el 50% de la masa del ventrículo izquierdo y los 2/3 anteriores del tabique interventricular.",
+    },
+    {
+        "question_id": "heart_q_02",
+        "organ_id": "heart",
+        "clinical_vignette": "Mujer de 64 años con dolor epigástrico, hipotensión (85/55 mmHg), bradicardia sinusal (44 lpm) y supradesnivel del ST en derivaciones II, III y aVF.",
+        "prompt": "Identifica en el corazón 3D la arteria coronaria comprometida y justifica por qué aparece bradicardia.",
+        "expected_structure_id": "Heart_Coronary_RCA",
+        "hint": "Esta arteria recorre el surco auriculoventricular derecho e irriga los nodos sinusal y auriculoventricular en la mayoría de pacientes.",
+        "difficulty": "Intermedio",
+        "gpc_reference": "GPC Hipertensión Arterial y Riesgo Cardiovascular Ecuador",
+        "clinical_pearl": "En el 85-90% de los casos la ACD irriga el nodo AV y la pared inferior; en infarto de VD asociado, evitar nitratos por riesgo de colapso hemodinámico.",
+    },
+    {
+        "question_id": "heart_q_03",
+        "organ_id": "heart",
+        "clinical_vignette": "Paciente de 70 años con antecedente de hipertensión arterial mal controlada durante 15 años; el ecocardiograma muestra engrosamiento concéntrico de la pared miocárdica > 14 mm.",
+        "prompt": "Haz clic en la cavidad cardíaca que sufre hipertrofia concéntrica por aumento crónico de la poscarga sistémica.",
+        "expected_structure_id": "Heart_LV",
+        "hint": "Es la cavidad de pared más gruesa que conforma el ápex cardíaco.",
+        "difficulty": "Básico",
+        "gpc_reference": "GPC Hipertensión Arterial (HTA) Ecuador",
+        "clinical_pearl": "La hipertrofia ventricular izquierda (HVI) es daño de órgano blanco hipertensivo e incrementa el riesgo de insuficiencia cardíaca diastólica y arritmias.",
+    },
+    {
+        "question_id": "heart_q_04",
+        "organ_id": "heart",
+        "clinical_vignette": "Adulto mayor de 74 años consulta por síncope de esfuerzo, angina y disnea. A la auscultación presenta soplo sistólico eyectivo rudo en foco segundo espacio intercostal derecho irradiado a carótidas.",
+        "prompt": "Activa el corte o capa valvular y selecciona la válvula afectada en este cuadro clínico.",
+        "expected_structure_id": "Heart_Valve_Aortic",
+        "hint": "Válvula semilunar situada entre el tracto de salida del ventrículo izquierdo y la aorta ascendente.",
+        "difficulty": "Intermedio",
+        "gpc_reference": "Evaluación Semiológica Cardiovascular — GPC Medicina Interna",
+        "clinical_pearl": "La tríada angina-síncope-disnea en la estenosis aórtica severa marca un cambio pronóstico crítico con indicación de valoración quirúrgica/TAVI.",
+    },
+    {
+        "question_id": "heart_q_05",
+        "organ_id": "heart",
+        "clinical_vignette": "Paciente con estenosis mitral reumática de larga data desarrolla palpitaciones irregulares (fibrilación auricular) y accidente cerebrovascular isquémico cardioembólico.",
+        "prompt": "Señala en el modelo 3D la cavidad que se dilata retrógradamente y cuya orejuela constituye el principal origen de trombos.",
+        "expected_structure_id": "Heart_LA",
+        "hint": "Cavidad posterior donde desembocan las cuatro venas pulmonares.",
+        "difficulty": "Básico",
+        "gpc_reference": "GPC Prevención Cardiovascular y Anticoagulación",
+        "clinical_pearl": "La estasis sanguínea en la aurícula izquierda dilatada y su orejuela explica más del 90% de los trombos en fibrilación auricular no valvular.",
+    },
+    {
+        "question_id": "heart_q_06",
+        "organ_id": "heart",
+        "clinical_vignette": "Al monitorizar un trazado ECG DII normal, el estudiante observa un intervalo PR fisiológico de 160 ms que permite completar el llenado ventricular antes de la sístole.",
+        "prompt": "Selecciona el sistema especializado responsable de generar el impulso y producir este retraso fisiológico.",
+        "expected_structure_id": "Heart_Conduction_System",
+        "hint": "Activa la capa de Sistema de Conducción Eléctrica para visualizar el nodo SA, nodo AV y fibras de Purkinje.",
+        "difficulty": "Básico",
+        "gpc_reference": "Fundamentos de Electrocardiografía Clínica — Ateneo+",
+        "clinical_pearl": "El retraso nodal AV evita la contracción simultánea aurículo-ventricular y protege a los ventrículos de frecuencias auriculares excesivas.",
+    },
+    {
+        "question_id": "heart_q_07",
+        "organ_id": "heart",
+        "clinical_vignette": "Gestante de 34 semanas con preeclampsia severa refiere mareo e hipotensión marcada al acostarse completamente en decúbito supino durante el examen físico.",
+        "prompt": "Selecciona el gran vaso venoso cuya compresión por el útero grávido reduce drásticamente el retorno venoso.",
+        "expected_structure_id": "Heart_VenaCavaInf",
+        "hint": "Gran vaso venoso que ingresa por la cara posteroinferior de la aurícula derecha.",
+        "difficulty": "Avanzado",
+        "gpc_reference": "GPC Trastornos Hipertensivos del Embarazo Ecuador",
+        "clinical_pearl": "El decúbito lateral izquierdo libera la compresión de la vena cava inferior, restaurando la precarga cardíaca y la perfusión uteroplacentaria.",
+    },
+    {
+        "question_id": "heart_q_08",
+        "organ_id": "heart",
+        "clinical_vignette": "Al quinto día post-IAM inferior, un paciente presenta edema agudo de pulmón súbito y soplo holosistólico intenso en foco apical irradiado a la axila.",
+        "prompt": "Selecciona la válvula afectada por disfunción o ruptura del músculo papilar posteromedial.",
+        "expected_structure_id": "Heart_Valve_Mitral",
+        "hint": "Válvula auriculoventricular izquierda con dos valvas y cuerdas tendinosas.",
+        "difficulty": "Avanzado",
+        "gpc_reference": "GPC Complicaciones Mecánicas del Infarto Agudo de Miocardio",
+        "clinical_pearl": "El músculo papilar posteromedial tiene irrigación única (habitualmente por la descendente posterior), haciéndolo mucho más vulnerable a ruptura isquémica.",
+    },
+]
+
+HEART_QUIZ_BY_ID: Dict[str, Dict[str, Any]] = {
+    q["question_id"]: q for q in HEART_QUIZ_BANK
+}
+
+from modules.anatomy.knowledge_base_lungs import (
+    LUNGS_STRUCTURES,
+    LUNGS_STRUCTURES_BY_ID,
+    LUNGS_QUIZ_BANK,
+    LUNGS_QUIZ_BY_ID,
+)
+
+ORGAN_CATALOG: Dict[str, Dict[str, Any]] = {
+    "heart": {
+        "id": "heart",
+        "name": "Corazón Humano",
+        "subtitle": "Anatomía Cardiovascular 3D, Hemodinámica y Correlación Clínica GPC",
+        "model_url": "/models/anatomy_heart.glb",
+        "structures": HEART_STRUCTURES,
+    },
+    "lungs": {
+        "id": "lungs",
+        "name": "Sistema Respiratorio",
+        "subtitle": "Pulmones, Árbol Traqueobronquial, Pleura y Diafragma — Correlación NAC/TB GPC",
+        "model_url": "/models/anatomy_lungs.glb",
+        "structures": LUNGS_STRUCTURES,
+    },
+}
+
+STRUCTURES_BY_ORGAN: Dict[str, Dict[str, Dict[str, Any]]] = {
+    "heart": HEART_STRUCTURES_BY_ID,
+    "lungs": LUNGS_STRUCTURES_BY_ID,
+}
+
+QUIZ_BANK_BY_ORGAN: Dict[str, List[Dict[str, Any]]] = {
+    "heart": HEART_QUIZ_BANK,
+    "lungs": LUNGS_QUIZ_BANK,
+}
+
+QUIZ_BY_ID_ALL: Dict[str, Dict[str, Any]] = {
+    **HEART_QUIZ_BY_ID,
+    **LUNGS_QUIZ_BY_ID,
+}

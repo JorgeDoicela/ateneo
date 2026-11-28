@@ -26,6 +26,7 @@ from routers.telemetry import router as telemetry_router
 from routers.gamification import router as gamification_router
 from modules.assessments.router import router as assessments_router
 from modules.study_plans.router import router as study_plans_router
+from modules.anatomy.router import router as anatomy_router
 
 from contextlib import asynccontextmanager
 from core.config import settings
@@ -128,6 +129,7 @@ app.include_router(health_router)
 app.include_router(telemetry_router)
 app.include_router(assessments_router, prefix="/api/assessments")
 app.include_router(study_plans_router, prefix="/api/study-plans")
+app.include_router(anatomy_router, prefix="/api/anatomy")
 
 if __name__ == "__main__":
     import uvicorn

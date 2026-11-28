@@ -15,6 +15,7 @@ interface SpatialState {
   playerRotation: number;
   beds: BedSpatialData[];
   hoveredBedId: string | null;
+  hoveredStationId: string | null;
   activeBedId: string | null;
   isTabletOpen: boolean;
   selectedCase: ClinicalCase | null;
@@ -23,6 +24,7 @@ interface SpatialState {
 
   setPlayerTransform: (pos: [number, number, number], rot: number) => void;
   setHoveredBed: (bedId: string | null) => void;
+  setHoveredStation: (stationId: string | null) => void;
   openBedInspection: (bedId: string) => void;
   closeBedInspection: () => void;
   syncCasesWithBeds: (cases: ClinicalCase[]) => void;
@@ -109,6 +111,7 @@ export const useSpatialStore = create<SpatialState>((set, get) => ({
   playerRotation: -Math.PI / 2,
   beds: INITIAL_BEDS,
   hoveredBedId: null,
+  hoveredStationId: null,
   activeBedId: null,
   isTabletOpen: false,
   selectedCase: null,
@@ -126,6 +129,9 @@ export const useSpatialStore = create<SpatialState>((set, get) => ({
 
   setHoveredBed: (bedId) =>
     set({ hoveredBedId: bedId }),
+
+  setHoveredStation: (stationId) =>
+    set({ hoveredStationId: stationId }),
 
   setCameraMode: (mode) =>
     set({ cameraMode: mode }),

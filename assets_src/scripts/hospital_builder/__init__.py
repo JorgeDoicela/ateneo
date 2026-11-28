@@ -41,6 +41,7 @@ from .clinical_equipment import build_bay_clinical_equipment, build_crash_cart
 from .nursing_station import build_nursing_station, build_ward_curtains_and_hvac
 from .ambulance import build_emergency_ambulance
 from .exterior import build_hospital_exterior_and_plaza
+from .anatomy_lab import build_anatomy_station
 
 __all__ = [
     "CANONICAL_COLLECTIONS",
@@ -80,4 +81,5 @@ __all__ = [
     "build_ward_curtains_and_hvac",
     "build_emergency_ambulance",
     "build_hospital_exterior_and_plaza",
+    "build_anatomy_station",
 ]

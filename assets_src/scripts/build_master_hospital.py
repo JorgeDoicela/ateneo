@@ -55,6 +55,7 @@ from hospital_builder import (
     build_ward_curtains_and_hvac,
     build_emergency_ambulance,
     build_hospital_exterior_and_plaza,
+    build_anatomy_station,
 )
 
 
@@ -494,6 +495,9 @@ def build_master_hospital(tex_dir: Path):
     # 8. Carros de Paro Cardiorrespiratorio (ACLS Crash Carts — hospital_builder/clinical_equipment.py)
     for cart_idx, (cx, cy) in enumerate([(-3.9, 7.8), (3.9, 7.8)]):
         build_crash_cart(cart_idx, cx, cy, mats)
+
+    # 9. Estación Interactiva de Anatomía Humana 3D (zona Oeste-Sur despejada al ingresar al pabellón, sin cortinas)
+    build_anatomy_station(ax=-10.4, ay=-4.8, mats=mats)
 
     col_counts = organize_scene_collections()
     print("Colecciones organizadas:", col_counts)

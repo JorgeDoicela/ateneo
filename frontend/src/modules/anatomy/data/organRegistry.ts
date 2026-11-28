@@ -1,0 +1,101 @@
+import type { OrganId, OrganRegistryEntry } from '../types/anatomy';
+import {
+  ANATOMY_LAYER_LABELS,
+  EXPLODE_VECTORS,
+  HEART_STRUCTURES_ATLAS,
+  HEART_STRUCTURE_MAP,
+  MESH_TO_LAYER,
+  PATHOLOGY_PRESETS,
+} from './heartAtlas';
+import {
+  LUNGS_EXPLODE_VECTORS,
+  LUNGS_LAYER_LABELS,
+  LUNGS_MESH_TO_LAYER,
+  LUNGS_PATHOLOGY_PRESETS,
+  LUNGS_STRUCTURES_ATLAS,
+  LUNGS_STRUCTURE_MAP,
+} from './lungsAtlas';
+
+export const ORGAN_REGISTRY: Record<OrganId, OrganRegistryEntry> = {
+  heart: {
+    id: 'heart',
+    name: 'Corazón Humano',
+    shortName: 'Corazón',
+    subtitle: 'Anatomía Cardiovascular 3D • BodyParts3D + Correlación GPC Ecuador',
+    modelUrl: '/models/anatomy_heart.glb',
+    sourceAttribution: 'BodyParts3D (CC BY 4.0)',
+    monitorType: 'ecg',
+    rateLabel: 'FC',
+    rateUnit: 'lpm',
+    rateMin: 40,
+    rateMax: 160,
+    defaultRate: 72,
+    layerOrder: ['myocardium', 'chambers', 'vessels', 'coronaries', 'valves', 'conduction'],
+    layerLabels: ANATOMY_LAYER_LABELS,
+    defaultLayers: {
+      myocardium: true,
+      chambers: true,
+      vessels: true,
+      coronaries: true,
+      valves: true,
+      conduction: false,
+    },
+    meshToLayer: MESH_TO_LAYER,
+    explodeVectors: EXPLODE_VECTORS,
+    cutawayMeshes: ['Heart_Myocardium', 'Heart_RV', 'Heart_LV', 'Heart_RA'],
+    xrayMeshes: ['Heart_Myocardium', 'Heart_LV', 'Heart_RV', 'Heart_LA', 'Heart_RA'],
+    structures: HEART_STRUCTURES_ATLAS,
+    structureMap: HEART_STRUCTURE_MAP,
+    pathologies: PATHOLOGY_PRESETS,
+    defaultSuggestions: [
+      'Separa las secciones del corazón para ver las válvulas y el tabique interventricular',
+      '¿Qué arteria coronaria se ocluye en un IAM anterior con supra ST en V1-V4?',
+      'Muestra el sistema de conducción eléctrica y su relación con el ECG',
+    ],
+    welcomeMessage:
+      'Soy tu tutor de anatomía cardiovascular en **Ateneo+**. Haz clic sobre cualquier cavidad, arteria coronaria o válvula del modelo 3D y pregúntame sobre su anatomía, hemodinámica o correlación con las Guías de Práctica Clínica (GPC Ecuador).',
+  },
+  lungs: {
+    id: 'lungs',
+    name: 'Sistema Respiratorio',
+    shortName: 'Respiratorio',
+    subtitle: 'Pulmones, Árbol Bronquial, Pleura y Diafragma • Correlación NAC/TB GPC',
+    modelUrl: '/models/anatomy_lungs.glb',
+    sourceAttribution: 'Atlas Respiratorio 3D PBR',
+    monitorType: 'spirometry',
+    rateLabel: 'FR',
+    rateUnit: 'rpm',
+    rateMin: 8,
+    rateMax: 36,
+    defaultRate: 16,
+    layerOrder: ['right_lung', 'left_lung', 'airways', 'vessels', 'mechanics', 'pleura'],
+    layerLabels: LUNGS_LAYER_LABELS,
+    defaultLayers: {
+      right_lung: true,
+      left_lung: true,
+      airways: true,
+      vessels: true,
+      mechanics: true,
+      pleura: false,
+    },
+    meshToLayer: LUNGS_MESH_TO_LAYER,
+    explodeVectors: LUNGS_EXPLODE_VECTORS,
+    cutawayMeshes: ['Lung_RUL', 'Lung_RML', 'Lung_RLL', 'Lung_LUL', 'Lung_LLL'],
+    xrayMeshes: ['Lung_RUL', 'Lung_RML', 'Lung_RLL', 'Lung_LUL', 'Lung_LLL'],
+    structures: LUNGS_STRUCTURES_ATLAS,
+    structureMap: LUNGS_STRUCTURE_MAP,
+    pathologies: LUNGS_PATHOLOGY_PRESETS,
+    defaultSuggestions: [
+      'Separa los lóbulos pulmonares para observar la carina y los bronquios principales',
+      '¿Por qué la tuberculosis post-primaria prefiere el lóbulo superior derecho?',
+      'Explica el Signo de la Silueta en una NAC del lóbulo medio derecho',
+    ],
+    welcomeMessage:
+      'Soy tu tutor de anatomía respiratoria en **Ateneo+**. Explora los 5 lóbulos pulmonares, el árbol bronquial, la pleura y el diafragma; activa el **Despiece** o la **Auscultación** y correlaciona cada hallazgo con las GPC de NAC y Tuberculosis.',
+  },
+};
+
+export const ORGAN_LIST: OrganRegistryEntry[] = [
+  ORGAN_REGISTRY.heart,
+  ORGAN_REGISTRY.lungs,
+];

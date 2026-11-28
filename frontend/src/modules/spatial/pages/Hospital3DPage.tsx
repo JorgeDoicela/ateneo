@@ -19,6 +19,7 @@ import ClinicalBedsideTablet from '../components/ClinicalBedsideTablet';
 import MobileTouchControls from '../components/MobileTouchControls';
 import LandscapeOrientationNotice from '../components/LandscapeOrientationNotice';
 import WelcomeAerialSign from '../components/WelcomeAerialSign';
+import AnatomyStationBadge from '../components/AnatomyStationBadge';
 
 export const Hospital3DPage: React.FC = () => {
   const navigate = useNavigate();
@@ -39,10 +40,15 @@ export const Hospital3DPage: React.FC = () => {
   const playerPosition = useSpatialStore((s) => s.playerPosition);
   const syncCasesWithBeds = useSpatialStore((s) => s.syncCasesWithBeds);
   const hoveredBedId = useSpatialStore((s) => s.hoveredBedId);
+  const hoveredStationId = useSpatialStore((s) => s.hoveredStationId);
   const openBedInspection = useSpatialStore((s) => s.openBedInspection);
   const cameraMode = useSpatialStore((s) => s.cameraMode);
   const toggleCameraMode = useSpatialStore((s) => s.toggleCameraMode);
   const isInsideOrAtThreshold = playerPosition[0] >= -13.5;
+
+  const handleOpenAnatomyLab = () => {
+    navigate('/anatomy/heart?from=hospital-3d');
+  };
 
   useEffect(() => {
     if (cases && cases.length > 0) {
@@ -168,8 +174,17 @@ export const Hospital3DPage: React.FC = () => {
         {/* Letrero Aéreo Flotante de Bienvenida en la Explanada Exterior */}
         <WelcomeAerialSign />
 
-        {/* Controlador Cinemático en Primera Persona */}
-        <CharacterController />
+        {/* Controlador Cinemático en Primera/Tercera Persona */}
+        <CharacterController onOpenAnatomyLab={handleOpenAnatomyLab} />
+
+        {/* Rótulo Diegético de la Estación de Anatomía 3D */}
+        {isInsideOrAtThreshold && (
+          <AnatomyStationBadge
+            position={[-10.4, 0, 4.8]}
+            isHovered={hoveredStationId === 'anatomy_lab'}
+            onClick={handleOpenAnatomyLab}
+          />
+        )}
 
         {/* Rótulos Diegéticos HTML Flotantes sobre las Camas (visibles al cruzar el umbral interior) */}
         {isInsideOrAtThreshold &&
@@ -251,7 +266,34 @@ export const Hospital3DPage: React.FC = () => {
       </div>
 
       {/* 3. Indicador de Interacción Central en Escritorio (Prompt contextual Ateneo+) */}
-      {!isTouchDevice && hoveredBed && (
+      {!isTouchDevice && hoveredStationId === 'anatomy_lab' && (
+        <div className="absolute bottom-16 left-1/2 -translate-x-1/2 pointer-events-none animate-fadeIn z-10">
+          <div className="bg-white/95 backdrop-blur-xl text-slate-900 px-5 py-2.5 rounded-full border border-blue-300/80 shadow-xl flex items-center space-x-2.5 text-xs sm:text-sm">
+            <span className="w-2.5 h-2.5 rounded-full bg-cyan-500 animate-ping" />
+            <span>
+              <strong className="font-bold text-slate-900">Estación de Anatomía 3D:</strong>{' '}
+              <span className="text-slate-600 font-medium">Corazón y Sistema Respiratorio</span>
+            </span>
+            <span className="text-slate-300">•</span>
+            <span>
+              Presiona{' '}
+              <kbd className="bg-slate-100 px-1.5 py-0.5 rounded text-[11px] font-mono border border-slate-300 text-slate-800 font-semibold shadow-2xs">
+                E
+              </kbd>{' '}
+              o{' '}
+              <button
+                type="button"
+                onClick={handleOpenAnatomyLab}
+                className="pointer-events-auto text-[#0b57d0] underline font-semibold hover:text-blue-700 cursor-pointer"
+              >
+                estudiar
+              </button>
+            </span>
+          </div>
+        </div>
+      )}
+
+      {!isTouchDevice && hoveredStationId !== 'anatomy_lab' && hoveredBed && (
         <div className="absolute bottom-16 left-1/2 -translate-x-1/2 pointer-events-none animate-fadeIn z-10">
           <div className="bg-white/95 backdrop-blur-xl text-slate-900 px-5 py-2.5 rounded-full border border-blue-300/80 shadow-xl flex items-center space-x-2.5 text-xs sm:text-sm">
             <span className="w-2.5 h-2.5 rounded-full bg-cyan-500 animate-ping" />

@@ -24,6 +24,9 @@ const HOSPITAL_OBSTACLES: CollisionBox[] = [
   // Central de enfermería y triaje
   { minX: 9.0, maxX: 10.6, minZ: -1.9, maxZ: 1.9 },
 
+  // Estación de Anatomía Humana 3D (zona Oeste-Sur despejada al ingresar al pabellón)
+  { minX: -11.3, maxX: -9.5, minZ: 4.0, maxZ: 5.6 },
+
   // Ambulancia SVA exterior estacionada en la bahía
   { minX: -23.4, maxX: -20.2, minZ: 4.6, maxZ: 10.8 },
 
@@ -32,7 +35,15 @@ const HOSPITAL_OBSTACLES: CollisionBox[] = [
   { minX: -32.6, maxX: -30.4, minZ: 2.9, maxZ: 3.9 },
 ];
 
-export const CharacterController: React.FC = () => {
+interface CharacterControllerProps {
+  onOpenAnatomyLab?: () => void;
+}
+
+const ANATOMY_STATION_POS: [number, number, number] = [-10.4, 0, 4.8];
+
+export const CharacterController: React.FC<CharacterControllerProps> = ({
+  onOpenAnatomyLab,
+}) => {
   const { camera, gl } = useThree();
 
   const setPlayerTransform = useSpatialStore((s) => s.setPlayerTransform);
@@ -40,12 +51,18 @@ export const CharacterController: React.FC = () => {
   const beds = useSpatialStore((s) => s.beds);
   const hoveredBedId = useSpatialStore((s) => s.hoveredBedId);
   const setHoveredBed = useSpatialStore((s) => s.setHoveredBed);
+  const hoveredStationId = useSpatialStore((s) => s.hoveredStationId);
+  const setHoveredStation = useSpatialStore((s) => s.setHoveredStation);
   const openBedInspection = useSpatialStore((s) => s.openBedInspection);
   const isTabletOpen = useSpatialStore((s) => s.isTabletOpen);
 
-  // Posición y rotación cinemática inicial: Exterior del Hospital frente al portal abierto mirando al Este (+X)
-  const positionRef = useRef<THREE.Vector3>(new THREE.Vector3(-33.5, 1.62, 0));
-  const yawRef = useRef<number>(-Math.PI / 2);
+  // Restaura la última posición/rotación persistida en Zustand (p. ej. al volver de Anatomía 3D)
+  const initialPos = useSpatialStore.getState().playerPosition;
+  const initialRot = useSpatialStore.getState().playerRotation;
+  const positionRef = useRef<THREE.Vector3>(
+    new THREE.Vector3(initialPos[0], initialPos[1], initialPos[2])
+  );
+  const yawRef = useRef<number>(initialRot);
   const pitchRef = useRef<number>(0.07);
 
   // Dinámica física realista: velocidad con inercia, cadencia y bamboleo biomecánico (head bobbing)
@@ -65,8 +82,12 @@ export const CharacterController: React.FC = () => {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       keysRef.current[e.code] = true;
-      if ((e.code === 'KeyE' || e.code === 'Enter') && hoveredBedId && !isTabletOpen) {
-        openBedInspection(hoveredBedId);
+      if ((e.code === 'KeyE' || e.code === 'Enter') && !isTabletOpen) {
+        if (hoveredStationId === 'anatomy_lab' && onOpenAnatomyLab) {
+          onOpenAnatomyLab();
+        } else if (hoveredBedId) {
+          openBedInspection(hoveredBedId);
+        }
       }
     };
 
@@ -154,7 +175,7 @@ export const CharacterController: React.FC = () => {
       window.removeEventListener('touchend', handleTouchEnd);
       window.removeEventListener('touchcancel', handleTouchEnd);
     };
-  }, [hoveredBedId, isTabletOpen, openBedInspection, gl]);
+  }, [hoveredBedId, hoveredStationId, isTabletOpen, openBedInspection, onOpenAnatomyLab, gl]);
 
   useFrame((_, delta) => {
     if (isTabletOpen) return;
@@ -374,6 +395,16 @@ export const CharacterController: React.FC = () => {
 
     if (closestBedId !== hoveredBedId) {
       setHoveredBed(closestBedId);
+    }
+
+    // Detección de proximidad a la Estación de Anatomía 3D (radio de 2.8 m)
+    const anatomyDist = Math.hypot(
+      positionRef.current.x - ANATOMY_STATION_POS[0],
+      positionRef.current.z - ANATOMY_STATION_POS[2]
+    );
+    const nextStation = anatomyDist < 2.8 ? 'anatomy_lab' : null;
+    if (nextStation !== hoveredStationId) {
+      setHoveredStation(nextStation);
     }
   });
 

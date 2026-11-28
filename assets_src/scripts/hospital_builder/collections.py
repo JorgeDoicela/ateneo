@@ -67,7 +67,7 @@ def classify_object_collection(name: str) -> str:
         "CrashCart", "Monitor", "ScreenPlane", "Headwall", "GasO2", "GasVac",
         "GasAir", "Rotameter", "Canister", "IV", "Infusion", "SurgLamp",
         "AlarmLamp", "Dispenser", "Biohazard", "Table", "KidneyTray",
-        "WaterCup", "Chart", "Defib", "Oxygen",
+        "WaterCup", "Chart", "Defib", "Oxygen", "AnatomyLab_",
     )):
         if name.startswith("Desk_"):
             return "05_Nursing_Station"
