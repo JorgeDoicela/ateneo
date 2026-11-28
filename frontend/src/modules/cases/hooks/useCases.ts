@@ -114,13 +114,16 @@ export interface ExtendedClinicalCase extends ClinicalCase {
  * useCases — Hook controlador para el catálogo de casos clínicos
  * Potenciado con TanStack Query para caché instantánea y revalidación en segundo plano.
  */
+const EMPTY_RAW_CASES: ExtendedClinicalCase[] = [];
+const EMPTY_USER_HISTORY: Array<{ case_id: string; score: number }> = [];
+
 export function useCases(searchQuery: string = '') {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [classificationTab, setClassificationTab] = useState<ClassificationTab>('all');
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
 
   const {
-    data: rawCases = [],
+    data: rawCases = EMPTY_RAW_CASES,
     isLoading: loading,
     error: queryError,
     refetch: reloadCases,
@@ -143,7 +146,7 @@ export function useCases(searchQuery: string = '') {
     staleTime: 5 * 60 * 1000,
   });
 
-  const { data: userHistory = [] } = useQuery<Array<{ case_id: string; score: number }>>({
+  const { data: userHistory = EMPTY_USER_HISTORY } = useQuery<Array<{ case_id: string; score: number }>>({
     queryKey: ['user-evaluation-history'],
     queryFn: async () => {
       try {

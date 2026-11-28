@@ -50,6 +50,7 @@ const OrganModelScene: React.FC<OrganModelSceneProps> = ({ organId }) => {
   const cyclePhaseRef = useRef<number>(0);
   const smoothExplodeRef = useRef<number>(0);
   const desiredTargetRef = useRef<THREE.Vector3>(new THREE.Vector3(0, 0, 0));
+  const isAutoFocusingRef = useRef<boolean>(false);
   const [labelAnchors, setLabelAnchors] = useState<LabelAnchor[]>([]);
 
   const clipPlane = useMemo(() => new THREE.Plane(new THREE.Vector3(0, 0, -1), 0.14), []);
@@ -66,6 +67,7 @@ const OrganModelScene: React.FC<OrganModelSceneProps> = ({ organId }) => {
   const explodeAmount = useAnatomyStore((s) => s.explodeAmount);
   const isolateSelected = useAnatomyStore((s) => s.isolateSelected);
   const showExplodeLabels = useAnatomyStore((s) => s.showExplodeLabels);
+  const interactionMode = useAnatomyStore((s) => s.interactionMode);
   const pathologyMode = useAnatomyStore((s) => s.pathologyMode);
   const visibleLayers = useAnatomyStore((s) => s.visibleLayers);
   const cameraResetTrigger = useAnatomyStore((s) => s.cameraResetTrigger);
@@ -151,6 +153,9 @@ const OrganModelScene: React.FC<OrganModelSceneProps> = ({ organId }) => {
     }
 
     return () => {
+      map.forEach(({ baseMaterial }) => {
+        baseMaterial.dispose();
+      });
       linesMap.forEach(({ line, mat }) => {
         line.geometry.dispose();
         mat.dispose();
@@ -160,10 +165,26 @@ const OrganModelScene: React.FC<OrganModelSceneProps> = ({ organId }) => {
 
   useEffect(() => {
     if (cameraResetTrigger > 0 && controlsRef.current) {
+      isAutoFocusingRef.current = false;
       desiredTargetRef.current.set(0, 0, 0);
       controlsRef.current.reset();
     }
   }, [cameraResetTrigger]);
+
+  // Activar enfoque automático puntual cuando se selecciona/aísla una pieza; el usuario puede panear libremente después
+  useEffect(() => {
+    if (selectedStructureId && (isolateSelected || explodeAmount > 0.15)) {
+      const selMeta = meshMapRef.current.get(selectedStructureId);
+      if (selMeta) {
+        desiredTargetRef.current.set(
+          selMeta.mesh.position.x + selMeta.localCentroid.x,
+          selMeta.mesh.position.y + selMeta.localCentroid.y,
+          selMeta.mesh.position.z + selMeta.localCentroid.z
+        );
+        isAutoFocusingRef.current = true;
+      }
+    }
+  }, [selectedStructureId, isolateSelected, explodeAmount]);
 
   // Sincronizar capas, modo rayos X, aislamiento, corte transversal y coloración patológica
   useEffect(() => {
@@ -346,21 +367,19 @@ const OrganModelScene: React.FC<OrganModelSceneProps> = ({ organId }) => {
       }
     });
 
-    // Cámara focal suave hacia estructura seleccionada en despiece o aislamiento
+    // Cámara focal no intrusiva: solo interpola cuando se solicita enfoque y respeta el paneo libre del usuario
     if (controlsRef.current) {
-      if (selectedStructureId && (isolateSelected || k > 0.15)) {
-        const selMeta = meshMapRef.current.get(selectedStructureId);
-        if (selMeta) {
-          desiredTargetRef.current.set(
-            selMeta.mesh.position.x + selMeta.localCentroid.x,
-            selMeta.mesh.position.y + selMeta.localCentroid.y,
-            selMeta.mesh.position.z + selMeta.localCentroid.z
-          );
+      if (isAutoFocusingRef.current) {
+        controlsRef.current.target.lerp(desiredTargetRef.current, Math.min(1, dt * 6.5));
+        if (controlsRef.current.target.distanceTo(desiredTargetRef.current) < 0.015) {
+          controlsRef.current.target.copy(desiredTargetRef.current);
+          isAutoFocusingRef.current = false;
         }
-      } else {
-        desiredTargetRef.current.set(0, 0, 0);
       }
-      controlsRef.current.target.lerp(desiredTargetRef.current, Math.min(1, dt * 6.0));
+      // Confinamiento suave del paneo para que el órgano nunca se pierda fuera de vista
+      controlsRef.current.target.x = THREE.MathUtils.clamp(controlsRef.current.target.x, -2.2, 2.2);
+      controlsRef.current.target.y = THREE.MathUtils.clamp(controlsRef.current.target.y, -2.2, 2.2);
+      controlsRef.current.target.z = THREE.MathUtils.clamp(controlsRef.current.target.z, -2.2, 2.2);
       controlsRef.current.update();
     }
 
@@ -496,6 +515,8 @@ const OrganModelScene: React.FC<OrganModelSceneProps> = ({ organId }) => {
         scale={7.0}
         blur={2.4}
         far={3.8}
+        frames={1}
+        resolution={256}
         color="#0f172a"
       />
 
@@ -504,9 +525,23 @@ const OrganModelScene: React.FC<OrganModelSceneProps> = ({ organId }) => {
         makeDefault
         enableDamping
         dampingFactor={0.07}
-        minDistance={1.35}
-        maxDistance={8.0}
-        enablePan={false}
+        enablePan
+        screenSpacePanning
+        panSpeed={0.95}
+        minDistance={1.25}
+        maxDistance={9.0}
+        onStart={() => {
+          isAutoFocusingRef.current = false;
+        }}
+        mouseButtons={{
+          LEFT: interactionMode === 'pan' ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE,
+          MIDDLE: THREE.MOUSE.DOLLY,
+          RIGHT: THREE.MOUSE.PAN,
+        }}
+        touches={{
+          ONE: interactionMode === 'pan' ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE,
+          TWO: THREE.TOUCH.DOLLY_PAN,
+        }}
       />
     </>
   );
@@ -518,28 +553,32 @@ interface Organ3DCanvasProps {
 
 export const Organ3DCanvas: React.FC<Organ3DCanvasProps> = ({ organId }) => {
   const storeOrganId = useAnatomyStore((s) => s.activeOrganId);
+  const interactionMode = useAnatomyStore((s) => s.interactionMode);
   const resolvedOrgan = organId ?? storeOrganId;
 
   return (
     <Canvas
-      shadows
-      dpr={[1, 2]}
+      shadows="percentage"
+      dpr={[1, 1.5]}
       gl={{
         antialias: true,
+        powerPreference: 'high-performance',
         localClippingEnabled: true,
         toneMapping: THREE.ACESFilmicToneMapping,
         toneMappingExposure: 1.05,
       }}
-      camera={{ position: [0.35, 0.3, 3.85], fov: 42, near: 0.05, far: 45 }}
-      className="w-full h-full"
+      onCreated={({ gl }) => {
+        gl.domElement.addEventListener('webglcontextlost', (e) => {
+          e.preventDefault();
+        });
+      }}
+      camera={{ position: [0.25, 0.15, 4.15], fov: 42, near: 0.05, far: 50 }}
+      className={`w-full h-full ${interactionMode === 'pan' ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'}`}
     >
       <color attach="background" args={['#e8eff7']} />
       <OrganModelScene key={resolvedOrgan} organId={resolvedOrgan} />
     </Canvas>
   );
 };
-
-useGLTF.preload('/models/anatomy_heart.glb');
-useGLTF.preload('/models/anatomy_lungs.glb');
 
 export default Organ3DCanvas;

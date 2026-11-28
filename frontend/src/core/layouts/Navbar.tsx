@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { 
   Award, 
@@ -14,6 +14,7 @@ import {
   HeartPulse
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useSmartNavbarScroll } from '../hooks/useSmartNavbarScroll';
 import GlobalSearchBar from './components/GlobalSearchBar';
 import ConnectivityBadge from './components/ConnectivityBadge';
 import UserProfileDropdown from './components/UserProfileDropdown';
@@ -35,8 +36,14 @@ import CareerBadgeButton from '../../modules/gamification/components/CareerBadge
 export default function Navbar() {
   const { user } = useAuth();
   const location = useLocation();
+  const headerRef = useRef<HTMLElement | null>(null);
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [showMobileSearch, setShowMobileSearch] = useState(false);
+  const { isVisible, isElevated } = useSmartNavbarScroll({
+    headerRef,
+    forceVisible: showMobileSearch || showJoinModal,
+    resetKey: location.pathname,
+  });
   const isAnalyticsView = location.pathname === '/analytics' || location.pathname === '/performance';
   const isCatalogRoute = location.pathname === '/' || location.pathname === '/cases';
   const homePath = user?.rol === 'docente' 
@@ -46,7 +53,13 @@ export default function Navbar() {
       : '/';
 
   return (
-    <header className="bg-white/85 backdrop-blur-md border-b border-slate-200/60 sticky top-0 z-50 transition-colors w-full">
+    <header
+      ref={headerRef}
+      data-navbar-visible={isVisible ? 'true' : 'false'}
+      className={`bg-white/85 backdrop-blur-md border-b border-slate-200/60 sticky top-0 z-50 w-full will-change-transform transition-transform duration-300 ease-out motion-reduce:transition-none ${
+        isVisible ? 'translate-y-0' : '-translate-y-full pointer-events-none'
+      } ${isElevated && isVisible ? 'shadow-xs shadow-slate-900/5' : ''}`}
+    >
       <div className="w-full max-w-[1680px] mx-auto px-3 sm:px-8 lg:px-12 h-16 flex items-center justify-between gap-2 sm:gap-4 relative">
         
         {/* Transformación Profesional In-Place de la Cabecera en Móvil (Liquid Glassmorphism) */}

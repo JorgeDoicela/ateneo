@@ -79,10 +79,11 @@ export const SyncSpirometryStrip: React.FC<SyncSpirometryStripProps> = ({
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      ctx.fillStyle = '#0b1524';
+      // Fondo clínico claro estilo Ateneo+ (sin bloques negros)
+      ctx.fillStyle = '#f8fafc';
       ctx.fillRect(0, 0, w, h);
 
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.10)';
+      ctx.strokeStyle = 'rgba(37, 99, 235, 0.08)';
       ctx.lineWidth = 1;
       for (let x = 0; x < w; x += 16) {
         ctx.beginPath();
@@ -103,13 +104,13 @@ export const SyncSpirometryStrip: React.FC<SyncSpirometryStripProps> = ({
 
       const strokeColor =
         pattern === 'collapse'
-          ? '#ef4444'
+          ? '#dc2626'
           : pattern === 'obstructive' || pattern === 'restrictive'
-            ? '#f59e0b'
-            : '#38bdf8';
+            ? '#d97706'
+            : '#0284c7';
 
       ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.1;
       ctx.beginPath();
 
       for (let px = 0; px < w; px++) {
@@ -130,22 +131,22 @@ export const SyncSpirometryStrip: React.FC<SyncSpirometryStripProps> = ({
   }, [respiratoryRate, isPlaying, pattern]);
 
   const spo2Color =
-    spo2 < 90 ? 'text-red-400' : spo2 < 95 ? 'text-amber-400' : 'text-cyan-400';
+    spo2 < 90 ? 'text-red-600' : spo2 < 95 ? 'text-amber-600' : 'text-cyan-600';
 
   return (
-    <div className="bg-slate-950/90 backdrop-blur-md rounded-2xl border border-slate-800/80 px-3 py-2 shadow-lg flex items-center gap-3">
+    <div className="bg-white/90 backdrop-blur-xl rounded-[20px] border border-white/90 px-3.5 py-2 shadow-md flex items-center gap-3">
       <div className="flex flex-col leading-tight min-w-[78px]">
-        <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
           Ventilación
         </span>
         <div className="flex items-baseline gap-1.5">
-          <span className="text-base font-mono font-bold text-sky-400">
+          <span className="text-base font-mono font-bold text-[#0b57d0]">
             {respiratoryRate}
           </span>
-          <span className="text-[10px] text-slate-400 font-medium">rpm</span>
+          <span className="text-[10px] text-slate-500 font-medium">rpm</span>
           <span className={`text-xs font-mono font-bold ${spo2Color}`}>{spo2}%</span>
         </div>
-        <span className="text-[9px] font-semibold text-slate-300 uppercase tracking-tight">
+        <span className="text-[9px] font-semibold text-slate-600 uppercase tracking-tight">
           {PATTERN_LABELS[pattern]}
         </span>
       </div>
@@ -153,7 +154,7 @@ export const SyncSpirometryStrip: React.FC<SyncSpirometryStripProps> = ({
         ref={canvasRef}
         width={185}
         height={48}
-        className="rounded-lg border border-slate-800/90 block"
+        className="rounded-xl border border-slate-200/80 block"
         aria-label="Monitor de curva ventilatoria sincronizada"
       />
     </div>

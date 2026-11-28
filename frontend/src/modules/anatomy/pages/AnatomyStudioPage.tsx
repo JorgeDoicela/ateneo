@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -12,7 +12,10 @@ import { useAnatomyStore } from '../store/useAnatomyStore';
 import { ORGAN_LIST, ORGAN_REGISTRY } from '../data/organRegistry';
 import type { OrganId } from '../types/anatomy';
 import Organ3DCanvas from '../components/Organ3DCanvas';
-import AnatomyToolbar from '../components/AnatomyToolbar';
+import {
+  AnatomyCanvasOverlay,
+  AnatomyControlDock,
+} from '../components/AnatomyToolbar';
 import StructureInspectorCard from '../components/StructureInspectorCard';
 import AnatomyAITutorPanel from '../components/AnatomyAITutorPanel';
 import AnatomyQuizPanel from '../components/AnatomyQuizPanel';
@@ -30,6 +33,9 @@ export const AnatomyStudioPage: React.FC = () => {
   const fromHospital = searchParams.get('from') === 'hospital-3d';
 
   const resolvedOrganId = resolveOrganId(organParam);
+  const viewerSectionRef = useRef<HTMLElement | null>(null);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
   const activeOrganId = useAnatomyStore((s) => s.activeOrganId);
   const setActiveOrgan = useAnatomyStore((s) => s.setActiveOrgan);
   const activeTab = useAnatomyStore((s) => s.activeTab);
@@ -38,6 +44,25 @@ export const AnatomyStudioPage: React.FC = () => {
   const resetStudio = useAnatomyStore((s) => s.resetStudio);
 
   const { recordEvent } = useAnatomyTelemetry();
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  const handleToggleFullscreen = async () => {
+    if (!viewerSectionRef.current) return;
+    try {
+      if (!document.fullscreenElement) {
+        await viewerSectionRef.current.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // Silencioso si el navegador restringe fullscreen
+    }
+  };
 
   useEffect(() => {
     if (activeOrganId !== resolvedOrganId) {
@@ -143,23 +168,33 @@ export const AnatomyStudioPage: React.FC = () => {
 
       {/* Layout Split-Screen 50/50 Canónico de Ateneo+ */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Columna Izquierda (50% / 6 cols): Visor PBR Interactivo + Monitor Fisiológico + Controles */}
+        {/* Columna Izquierda (50% / 6 cols): Visor PBR sin obstrucciones + Dock inferior desacoplado */}
         <section
+          ref={viewerSectionRef}
           aria-label={`Visor 3D de ${organ.name}`}
-          className="lg:col-span-6 bg-white rounded-[28px] shadow-xs border border-slate-200/50 overflow-hidden relative min-h-[480px] sm:min-h-[560px] lg:min-h-[650px]"
+          className={`lg:col-span-6 bg-white shadow-xs border border-slate-200/50 overflow-hidden flex flex-col ${
+            isFullscreen ? 'rounded-none h-screen w-screen' : 'rounded-[28px] min-h-[560px] lg:min-h-[680px]'
+          }`}
         >
-          <Suspense
-            fallback={
-              <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-500">
-                <Loader2 className="w-7 h-7 text-[#0b57d0] animate-spin" />
-                <span className="text-xs">Cargando modelo anatómico 3D...</span>
-              </div>
-            }
-          >
-            <Organ3DCanvas organId={activeOrganId} />
-          </Suspense>
+          <div className="relative flex-1 min-h-[420px] sm:min-h-[490px] w-full">
+            <Suspense
+              fallback={
+                <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-500">
+                  <Loader2 className="w-7 h-7 text-[#0b57d0] animate-spin" />
+                  <span className="text-xs">Cargando modelo anatómico 3D...</span>
+                </div>
+              }
+            >
+              <Organ3DCanvas organId={activeOrganId} />
+            </Suspense>
 
-          <AnatomyToolbar />
+            <AnatomyCanvasOverlay
+              isFullscreen={isFullscreen}
+              onToggleFullscreen={handleToggleFullscreen}
+            />
+          </div>
+
+          <AnatomyControlDock />
         </section>
 
         {/* Columna Derecha (50% / 6 cols): Ficha Anatómica + Pestañas Planas (Tutor IA / Práctica 3D) */}

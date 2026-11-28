@@ -122,9 +122,10 @@ export const Hospital3DPage: React.FC = () => {
       {/* 1. Canvas WebGL/WebGPU Tridimensional con Iluminación PBR y ACES Filmic Tone Mapping */}
       <Canvas
         shadows="percentage"
-        dpr={[1, 2]}
+        dpr={[1, 1.5]}
         gl={{
           antialias: true,
+          powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.04,
         }}
@@ -158,13 +159,15 @@ export const Hospital3DPage: React.FC = () => {
         {/* Mapa de Entorno Interior/Exterior para Reflejos Metálicos y Muro Cortina */}
         <Environment preset="city" environmentIntensity={0.65} />
 
-        {/* Sombras de Contacto Suaves sobre el Suelo del Campus y Pabellón */}
+        {/* Sombras de Contacto Suaves horneadas una sola vez (frames=1 evita re-render GPU por frame) */}
         <ContactShadows
           position={[-10, 0.01, 0]}
-          opacity={0.42}
+          opacity={0.38}
           scale={56}
           blur={1.8}
           far={4.0}
+          frames={1}
+          resolution={256}
           color="#0f172a"
         />
 

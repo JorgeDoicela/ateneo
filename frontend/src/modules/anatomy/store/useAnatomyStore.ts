@@ -21,6 +21,7 @@ interface AnatomyState {
   showExplodeLabels: boolean;
   socraticMode: boolean;
   auscultationActive: boolean;
+  interactionMode: 'rotate' | 'pan';
   pathologyMode: PathologyMode;
   activeTab: AnatomyStudioTab;
   visibleLayers: Record<string, boolean>;
@@ -42,6 +43,7 @@ interface AnatomyState {
   toggleSocraticMode: () => void;
   toggleAuscultation: () => void;
   setAuscultationActive: (active: boolean) => void;
+  toggleInteractionMode: () => void;
   setPathologyMode: (mode: PathologyMode) => void;
   setActiveTab: (tab: AnatomyStudioTab) => void;
   toggleLayer: (layer: string) => void;
@@ -64,6 +66,7 @@ export const useAnatomyStore = create<AnatomyState>((set) => ({
   showExplodeLabels: false,
   socraticMode: false,
   auscultationActive: false,
+  interactionMode: 'rotate',
   pathologyMode: 'normal',
   activeTab: 'tutor',
   visibleLayers: { ...ORGAN_REGISTRY.heart.defaultLayers },
@@ -188,6 +191,11 @@ export const useAnatomyStore = create<AnatomyState>((set) => ({
     set((state) => ({ auscultationActive: !state.auscultationActive })),
 
   setAuscultationActive: (active) => set({ auscultationActive: active }),
+
+  toggleInteractionMode: () =>
+    set((state) => ({
+      interactionMode: state.interactionMode === 'rotate' ? 'pan' : 'rotate',
+    })),
 
   setPathologyMode: (mode) =>
     set((state) => {

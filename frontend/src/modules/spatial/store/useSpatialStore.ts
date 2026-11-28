@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import type { ClinicalCase } from '../../../types';
-import type { BedSpatialData } from '../types/spatial';
+import type { BedSpatialData, BedUrgency } from '../types/spatial';
 
 export interface TouchInputState {
   moveX: number; // -1 (izq) a 1 (der)
@@ -183,21 +183,31 @@ export const useSpatialStore = create<SpatialState>((set, get) => ({
 
   syncCasesWithBeds: (cases) => {
     if (!cases || cases.length === 0) return;
-    set((state) => ({
-      beds: state.beds.map((b) => {
+    set((state) => {
+      let changed = false;
+      const nextBeds = state.beds.map((b) => {
         const matchingCase = cases.find((c) => c.id === b.caseId);
         if (!matchingCase) return b;
-        return {
-          ...b,
-          label: matchingCase.titulo,
-          urgency: matchingCase.signos_alarma || matchingCase.id.includes('hemorragia') || matchingCase.id.includes('preeclampsia')
+        const nextUrgency: BedUrgency =
+          matchingCase.signos_alarma ||
+          matchingCase.id.includes('hemorragia') ||
+          matchingCase.id.includes('preeclampsia')
             ? 'codigo_rojo'
             : matchingCase.dificultad === 'Avanzado'
             ? 'urgente'
-            : 'moderado'
+            : 'moderado';
+        if (b.label === matchingCase.titulo && b.urgency === nextUrgency) {
+          return b;
+        }
+        changed = true;
+        return {
+          ...b,
+          label: matchingCase.titulo,
+          urgency: nextUrgency,
         };
-      })
-    }));
+      });
+      return changed ? { beds: nextBeds } : state;
+    });
   },
 
   markBedAsSolved: (caseId, score) =>
