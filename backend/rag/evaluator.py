@@ -5,6 +5,7 @@ from typing import Dict, Any, Optional, List, Tuple
 from google import genai
 from google.genai import types
 from config import GEMINI_API_KEY, GEMINI_MODEL
+from core.config import settings
 from services.llm_gateway import llm_gateway, AllModelsExhaustedException, FatalLLMException
 from models.schemas import EvaluationResult, ClinicalCaseSchema, CitaNormativa, PhaseEvaluationResult
 from rag.prompt_builder import SYSTEM_INSTRUCTION, build_prompt, build_phase_prompt
@@ -35,7 +36,7 @@ def call_gemini_llm(
     elif imagen_bytes:
         partes_imagenes = [(imagen_bytes, imagen_mime)]
 
-    if not GEMINI_API_KEY:
+    if settings.llm_provider == "gemini" and (not GEMINI_API_KEY or not settings.gemini_api_key):
         logger.error("GEMINI_API_KEY no configurada. Inferencia de IA clínica no disponible.", extra={"action": "gemini_api_key_missing"})
         raise InferenceUnavailableException("GEMINI_API_KEY no configurada en el servidor clínico.")
 
@@ -49,7 +50,7 @@ def call_gemini_llm(
             temperature=0.2
         )
         latency_ms = round((time.perf_counter() - t0) * 1000.0, 2)
-        model_used = getattr(result, "model_used", "gemini-3.8-flash")
+        model_used = getattr(result, "model_used", settings.gemini_primary_model)
         if return_telemetry:
             return result.text, latency_ms, model_used
         return result.text
@@ -144,7 +145,9 @@ def _anchor_cita_to_chunk(cita: CitaNormativa, chunk: Optional[Dict[str, Any]]) 
         ]
         # Si el texto es genérico, muy corto o no se encuentra en el fragmento normativo,
         # derivar el extracto textual fidedigno del chunk RAG oficial
-        if raw_texto.lower() in generic_placeholders or len(raw_texto) < 15 or raw_texto.lower() not in chunk_texto.lower():
+        norm_raw_texto = re.sub(r"\s+", " ", raw_texto).lower()
+        norm_chunk_texto = re.sub(r"\s+", " ", re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]", " ", chunk_texto)).lower()
+        if norm_raw_texto in generic_placeholders or len(norm_raw_texto) < 15 or norm_raw_texto not in norm_chunk_texto:
             # Limpiar caracteres de control, saltos de página del PDF (\x0c, \x00-\x1f) y tabulaciones sueltas
             clean_chunk = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]", " ", chunk_texto)
             clean_chunk = re.sub(r"[ \t]+", " ", clean_chunk)
@@ -201,7 +204,10 @@ def _unwrap_root_envelope(data: Any) -> Any:
     if isinstance(data, dict):
         for candidate_key in ["evaluacion", "evaluation", "resultado", "result", "dictamen"]:
             if candidate_key in data and isinstance(data[candidate_key], dict):
-                return data[candidate_key]
+                data = data[candidate_key]
+                break
+        if "retroalimentacion_fase" in data and "retroalimentacion_general" not in data:
+            data["retroalimentacion_general"] = data["retroalimentacion_fase"]
     return data
 
 def parse_and_validate_llm_json(raw_text: str) -> EvaluationResult:
@@ -417,7 +423,8 @@ def evaluate_phase_reasoning(
 
     t_start = time.perf_counter()
     latency_ms = 0.0
-    model_used = "gemini-3.8-flash"
+    model_used = settings.gemini_primary_model
+    raw_text = ""
     try:
         raw_res = call_gemini_llm(prompt, imagenes_list=multimodal_parts if multimodal_parts else None, return_telemetry=True)
         if isinstance(raw_res, tuple):
@@ -426,16 +433,16 @@ def evaluate_phase_reasoning(
             raw_text = raw_res
             latency_ms = round((time.perf_counter() - t_start) * 1000.0, 2)
         eval_base = parse_and_validate_llm_json(raw_text)
-    except Exception:
-        # Fallback defensivo si ocurre error de parseo en la fase
+    except ValueError:
+        # Fallback defensivo si ocurre error de parseo JSON en la fase
         retry_prompt = prompt + "\n\nIMPORTANTE: Devuelve exclusivamente un objeto JSON sin caracteres Markdown."
         raw_res_retry = call_gemini_llm(retry_prompt, imagenes_list=multimodal_parts if multimodal_parts else None, return_telemetry=True)
         if isinstance(raw_res_retry, tuple):
-            raw_text_retry, latency_ms, model_used = raw_res_retry
+            raw_text, latency_ms, model_used = raw_res_retry
         else:
-            raw_text_retry = raw_res_retry
+            raw_text = raw_res_retry
             latency_ms = round((time.perf_counter() - t_start) * 1000.0, 2)
-        eval_base = parse_and_validate_llm_json(raw_text_retry)
+        eval_base = parse_and_validate_llm_json(raw_text)
 
     # Construir y anclar PhaseEvaluationResult con el fragmento RAG
     cita = _anchor_cita_to_chunk(eval_base.cita_normativa, chunk)

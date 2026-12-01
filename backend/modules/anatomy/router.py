@@ -3,9 +3,11 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import StreamingResponse, PlainTextResponse
 from sqlalchemy.orm import Session
 
-from auth.security import get_optional_current_user
+from auth.security import get_optional_current_user, require_roles
 from core.database import get_db
-from models.schemas import UserResponse
+from core.rate_limiter import rate_limit_inference
+from models.schemas import UserResponse, UserRole
+from rag.security_guard import security_guard
 from modules.anatomy.dependencies import get_anatomy_tutor_service
 from modules.anatomy.service import AnatomyTutorService
 from modules.anatomy.schemas import (
@@ -47,7 +49,7 @@ async def get_organ_descriptor(
     return organ
 
 
-@router.post("/tutor/stream")
+@router.post("/tutor/stream", dependencies=[Depends(rate_limit_inference)])
 async def stream_anatomy_tutor(
     payload: AnatomyTutorRequest,
     _user: UserResponse | None = Depends(get_optional_current_user),
@@ -60,6 +62,14 @@ async def stream_anatomy_tutor(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Órgano '{payload.organ_id}' no soportado.",
         )
+
+    scan = security_guard.inspect_input(payload.question)
+    if not scan.is_safe:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Consulta rechazada por política de seguridad clínica del tutor anatómico.",
+        )
+    payload.question = scan.sanitized_text
 
     return StreamingResponse(
         service.stream_tutor_response(payload),
@@ -91,13 +101,21 @@ async def generate_anatomy_quiz(
     return question
 
 
-@router.post("/quiz/evaluate", response_model=AnatomyQuizEvaluateResponse)
+@router.post("/quiz/evaluate", response_model=AnatomyQuizEvaluateResponse, dependencies=[Depends(rate_limit_inference)])
 async def evaluate_anatomy_quiz(
     payload: AnatomyQuizEvaluateRequest,
     _user: UserResponse | None = Depends(get_optional_current_user),
     service: AnatomyTutorService = Depends(get_anatomy_tutor_service),
 ):
     """Evalúa la selección 3D del estudiante y su justificación clínica."""
+    if payload.student_explanation:
+        scan = security_guard.inspect_input(payload.student_explanation)
+        if not scan.is_safe:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Justificación rechazada por política de seguridad clínica.",
+            )
+        payload.student_explanation = scan.sanitized_text
     result = service.evaluate_quiz(payload)
     if not result:
         raise HTTPException(
@@ -126,6 +144,7 @@ async def record_spatial_telemetry(
 @router.get("/telemetry/summary", response_model=AnatomyTelemetrySummaryResponse)
 async def get_spatial_telemetry_summary(
     organ_id: Optional[str] = Query(default=None),
+    _current_user: UserResponse = Depends(require_roles([UserRole.DOCENTE, UserRole.ADMINISTRADOR])),
     db: Session = Depends(get_db),
     service: AnatomyTutorService = Depends(get_anatomy_tutor_service),
 ):
@@ -136,6 +155,7 @@ async def get_spatial_telemetry_summary(
 @router.get("/telemetry/export.csv")
 async def export_spatial_telemetry_csv(
     organ_id: Optional[str] = Query(default=None),
+    _current_user: UserResponse = Depends(require_roles([UserRole.DOCENTE, UserRole.ADMINISTRADOR])),
     db: Session = Depends(get_db),
     service: AnatomyTutorService = Depends(get_anatomy_tutor_service),
 ):

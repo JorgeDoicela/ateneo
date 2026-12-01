@@ -167,20 +167,19 @@ class RAGCacheManager:
                             self._expired_evictions += 1
                             continue
 
-                        # Medir ratio de similitud léxica
-                        ratio = difflib.SequenceMatcher(
-                            None, norm_query, entry.normalized_query
-                        ).quick_ratio()
-
-                        if ratio >= self.similarity_threshold:
-                            self._store.move_to_end(existing_key)
-                            entry.hit_count += 1
-                            self._hits += 1
-                            logger.info(
-                                "[RAGCache] Hit por similitud léxica (%.3f >= %.2f) para guía '%s'",
-                                ratio, self.similarity_threshold, clean_guia
-                            )
-                            return deepcopy(entry.data)
+                        # Medir similitud léxica real (quick_ratio como filtro rápido, ratio como verificación exacta)
+                        matcher = difflib.SequenceMatcher(None, norm_query, entry.normalized_query)
+                        if matcher.quick_ratio() >= self.similarity_threshold:
+                            ratio = matcher.ratio()
+                            if ratio >= self.similarity_threshold:
+                                self._store.move_to_end(existing_key)
+                                entry.hit_count += 1
+                                self._hits += 1
+                                logger.info(
+                                    "[RAGCache] Hit por similitud léxica (%.3f >= %.2f) para guía '%s'",
+                                    ratio, self.similarity_threshold, clean_guia
+                                )
+                                return deepcopy(entry.data)
 
             self._misses += 1
             return None

@@ -380,10 +380,10 @@ class CollaborationService:
         room1 = {
             "room_code": "ATENEO-8492",
             "case_id": "case_ehirn_01",
-            "case_title": "Recién Nacido con Sangrado Umbilical y Trastorno de Coagulación (EHIRN Clásica)",
-            "case_enunciado": "Recién nacido masculino de 3 días de vida, nacido de parto fortuito en domicilio sin profilaxis neonatal de Vitamina K al nacer. Presenta sangrado continuo en napa a nivel del muñón umbilical de 6 horas de evolución...",
-            "case_pregunta": "Analice los datos clínicos y de coagulación, clasifique el tipo de EHIRN y prescriba el esquema completo de tratamiento de urgencia según la GPC del MSP Ecuador.",
-            "guia_asociada": "gpc_ehirn2019",
+            "case_title": "Recién Nacido a Término con Encefalopatía Hipóxico-Isquémica (EHI-RN)",
+            "case_enunciado": "Recién nacido a término (39 semanas) tras parto complicado por distocia de hombros y asfixia perinatal (Apgar 2 al minuto y 5 a los 5 minutos, pH de cordón 6.95, exceso de base -16 mmol/L). A las 2 horas de vida presenta letargia, hipotonía moderada y reflejo de Moro incompleto.",
+            "case_pregunta": "Clasifique el estadio de encefalopatía según la escala de Sarnat y prescriba la terapia neuroprotectora normada según la GPC de EHI-RN (Ecuador).",
+            "guia_asociada": "gpc_ehirn2019.pdf",
             "imagen_url": None,
             "docente_id": "usr_docente_001",
             "docente_nombre": "Dr. Carlos Andrade (Docente de Medicina)",
@@ -395,24 +395,27 @@ class CollaborationService:
                     "email": "alumno@ateneo.edu.ec",
                     "nombre": "Estudiante María José Silva",
                     "rol": "alumno",
-                    "respuesta": "Sospecha de EHIRN Clásica por sangrado a los 3 días sin profilaxis. Recomiendo administración inmediata de Fitomenadiona 1 mg IM o IV lenta, monitoreo de signos vitales cada 15 min y evaluación hemodinámica continua.",
+                    "respuesta": "Diagnóstico de Encefalopatía Hipóxico-Isquémica Neonatal moderada (Sarnat Estadio II) con criterios gasométricos y clínicos de inclusión. Indico inicio inmediato de hipotermia terapéutica corporal total a 33.5°C durante 72 horas dentro de las primeras 6 horas de vida y monitorización neurológica continua.",
                     "respondido": True,
                     "respondido_en": now,
                     "resultado_evaluacion": {
                         "score": 8.5,
                         "score_max": 10,
-                        "aciertos": ["Diagnóstico preciso de EHIRN Clásica.", "Dosis adecuada de Fitomenadiona 1 mg IM."],
-                        "omisiones": ["Faltó especificar el tiempo de infusión lenta IV en caso de sangrado activo."],
+                        "aciertos": [
+                            "Clasificación precisa de EHI-RN Estadio II (Moderada) según Sarnat.",
+                            "Indicación oportuna de hipotermia terapéutica a 33.5°C por 72 horas antes de las 6 horas de vida."
+                        ],
+                        "omisiones": ["Faltó especificar la velocidad de recalentamiento progresivo (0.5°C/hora)."],
                         "competencias_deficientes": [
-                            {"eje": "tratamiento", "descripcion": "Velocidad de administración parenteral de Vitamina K1."}
+                            {"eje": "seguimiento", "descripcion": "Protocolo de recalentamiento controlado tras las 72 horas de hipotermia."}
                         ],
                         "cita_normativa": {
-                            "guia": "GPC EHIRN MSP Ecuador",
-                            "seccion": "Tratamiento de Urgencia",
-                            "pagina": 14,
-                            "texto_relevante": "Fitomenadiona 1 mg IM o IV lenta inmediata en caso de sangrado."
+                            "guia": "GPC: Encefalopatía Hipóxico-Isquémica del Recién Nacido (Ecuador)",
+                            "seccion": "Tratamiento neuroprotector",
+                            "pagina": 34,
+                            "texto_relevante": "Iniciar hipotermia terapéutica antes de las 6 horas de vida manteniendo temperatura central entre 33.5°C y 34.5°C durante 72 horas."
                         },
-                        "retroalimentacion_general": "Excelente razonamiento diagnóstico y terapéutico."
+                        "retroalimentacion_general": "Excelente razonamiento diagnóstico y terapéutico alineado a la GPC de EHI-RN."
                     }
                 }
             }

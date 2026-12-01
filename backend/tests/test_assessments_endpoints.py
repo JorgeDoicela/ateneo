@@ -253,18 +253,32 @@ def test_full_caces_stratified_cycle_with_isomorphic_battery_and_hake_gain():
         assert "###" in p_item["prompt_text"]
         assert "Área Troncal" in p_item["prompt_text"]
 
-    # 5. Enviar respuestas optimizadas con evidencia de la GPC al Post-Test
+    # 5. Enviar respuestas optimizadas con evidencia específica de cada GPC al Post-Test
     post_answers = []
     for p_it in post_items:
         prompt_low = p_it["prompt_text"].lower()
-        if "preeclampsia" in prompt_low or "hipertens" in prompt_low:
-            ans = "Preeclampsia severa. Neuroprotección con Sulfato de Magnesio esquema Zuspan e Hidralazina según GPC MSP."
-        elif "asma" in prompt_low or "respirat" in prompt_low or "salbutamol" in prompt_low:
-            ans = "Crisis asmática. Salbutamol inhalado más Corticoide sistémico y oxigenoterapia normada."
-        elif "diabet" in prompt_low or "cetoacidosis" in prompt_low:
-            ans = "Cetoacidosis diabética. Rehidratación con cristaloides e infusión continua de Insulina rápida."
+        if "preeclampsia" in prompt_low or "eclampsia" in prompt_low or "trastorno hipertensivo" in prompt_low:
+            ans = "Preeclampsia severa. Neuroprotección con Sulfato de Magnesio esquema Zuspan e Hidralazina según GPC Ecuador."
+        elif "hemorragia" in prompt_low or "atonía" in prompt_low or "código rojo" in prompt_low:
+            ans = "Activación de Código Rojo por atonía uterina: masaje uterino bimanual, Oxitocina IV y Misoprostol sublingual."
+        elif "aborto" in prompt_low:
+            ans = "Aborto incompleto: evacuación uterina mediante AMEU y profilaxis con Inmunoglobulina Anti-D."
+        elif "hipóxico" in prompt_low or "sarnat" in prompt_low or "asfixia" in prompt_low:
+            ans = "EHI-RN Sarnat II: iniciar Hipotermia Terapéutica a 33.5°C durante 72 horas antes de las 6 horas de vida."
+        elif "sepsis neonatal" in prompt_low:
+            ans = "Sepsis neonatal temprana: hemocultivos y antibioticoterapia empírica con Ampicilina + Gentamicina IV."
+        elif "neumon" in prompt_low or "curb" in prompt_low:
+            ans = "Neumonía adquirida en la comunidad: estratificación CURB-65, oxigenoterapia y Ampicilina / Ceftriaxona IV."
+        elif "tuberculosis" in prompt_low or "baciloscop" in prompt_low:
+            ans = "Tuberculosis pulmonar confirmada: esquema TAES 2HRZE/4HR en dosis fija combinada y control con baciloscopía."
+        elif "vih" in prompt_low or "cd4" in prompt_low:
+            ans = "Infección por VIH: profilaxis con Cotrimoxazol e inicio de TARV de primera línea con esquema TLD (Tenofovir, Lamivudina, Dolutegravir)."
+        elif "renal" in prompt_low or "potasio" in prompt_low or "tfg" in prompt_low:
+            ans = "Enfermedad renal crónica G3b A2: nefroprotección con IECA o ARA-II, meta < 130/80 mmHg y derivación a nefrología."
+        elif "hipertens" in prompt_low:
+            ans = "Hipertensión arterial grado 2: terapia combinada con IECA o ARA-II más calcioantagonista (Amlodipino), meta < 140/90 mmHg."
         else:
-            ans = "Manejo según GPC del MSP con Ceftriaxona o esquema antimicrobiano normado de primera línea."
+            ans = "Diagnóstico y manejo farmacológico de primera línea conforme a la GPC Ecuador con criterios de seguimiento."
 
         post_answers.append({
             "item_id": p_it["id"],

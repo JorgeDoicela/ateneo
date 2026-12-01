@@ -53,42 +53,36 @@ export const AdminUsersPage: React.FC = () => {
 
       {/* Tarjetas de Resumen de Infraestructura */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-        <div className="bg-white rounded-[24px] p-6 shadow-xs border border-slate-200/80 flex items-center justify-between">
+        <div className="bg-white rounded-[28px] p-6 shadow-xs flex items-center justify-between">
           <div>
             <span className="text-xs text-[#747775] font-medium block mb-1">Usuarios Registrados</span>
             <p className="text-3xl font-normal text-[#1f1f1f] font-heading">{users.length}</p>
             <span className="text-[11px] text-emerald-600 font-medium mt-1 inline-block">Cuentas activas en cohorte</span>
           </div>
-          <div className="w-12 h-12 rounded-full bg-purple-50 text-purple-700 flex items-center justify-center">
-            <Users className="w-6 h-6" />
-          </div>
+          <Users className="w-6 h-6 text-purple-700 shrink-0" />
         </div>
 
-        <div className="bg-white rounded-[24px] p-6 shadow-xs border border-slate-200/80 flex items-center justify-between">
+        <div className="bg-white rounded-[28px] p-6 shadow-xs flex items-center justify-between">
           <div>
             <span className="text-xs text-[#747775] font-medium block mb-1">Motor Vectorial</span>
-            <p className="text-2xl font-normal text-[#1f1f1f] font-heading">ChromaDB</p>
-            <span className="text-[11px] text-[#0b57d0] font-medium mt-1 inline-block">GPC MSP Indexadas</span>
+            <p className="text-2xl font-normal text-[#1f1f1f] font-heading">ChromaDB v2</p>
+            <span className="text-[11px] text-[#0b57d0] font-medium mt-1 inline-block">GPC Ecuador Indexadas</span>
           </div>
-          <div className="w-12 h-12 rounded-full bg-sky-50 text-[#0b57d0] flex items-center justify-center">
-            <Database className="w-6 h-6" />
-          </div>
+          <Database className="w-6 h-6 text-[#0b57d0] shrink-0" />
         </div>
 
-        <div className="bg-white rounded-[24px] p-6 shadow-xs border border-slate-200/80 flex items-center justify-between">
+        <div className="bg-white rounded-[28px] p-6 shadow-xs flex items-center justify-between">
           <div>
             <span className="text-xs text-[#747775] font-medium block mb-1">Servidor de Inferencia</span>
             <p className="text-2xl font-normal text-[#1f1f1f] font-heading">FastAPI + LLM</p>
             <span className="text-[11px] text-emerald-600 font-medium mt-1 inline-block">Conexión Segura TLS</span>
           </div>
-          <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center">
-            <Server className="w-6 h-6" />
-          </div>
+          <Server className="w-6 h-6 text-emerald-700 shrink-0" />
         </div>
       </div>
 
       {/* Tabla de Usuarios Material 3 */}
-      <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-xs border border-slate-200/80 space-y-6">
+      <div className="bg-white rounded-[28px] p-6 sm:p-8 shadow-xs space-y-6">
         <div className="flex items-center justify-between border-b border-slate-100 pb-4">
           <div>
             <h3 className="text-base font-semibold text-[#1f1f1f]">Usuarios y Roles de Acceso (RBAC)</h3>
@@ -137,7 +131,9 @@ export const AdminUsersPage: React.FC = () => {
                         </span>
                       </td>
                       <td className="px-5 py-4 text-right">
-                        <span className="text-xs text-emerald-600 font-medium">Activo</span>
+                        <span className={`text-xs font-medium ${u.activo === false ? 'text-slate-400' : 'text-emerald-600'}`}>
+                          {u.activo === false ? 'Inactivo' : 'Activo'}
+                        </span>
                       </td>
                     </tr>
                   );

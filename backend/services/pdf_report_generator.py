@@ -347,15 +347,19 @@ def generate_clinical_feedback_pdf(
     elements.append(header_table)
     elements.append(Spacer(1, 14))
 
-    # 2. Tarjeta de Metadatos del Caso y del Estudiante
+    # 2. Tarjeta de Metadatos del Caso y del Estudiante (sanitizados contra XML injection)
+    safe_student = sanitize_reportlab_xml(str(student_name or ""))
+    safe_case_title = sanitize_reportlab_xml(str(case_title or ""))
+    safe_case_id = sanitize_reportlab_xml(str(case_id or ""))
+    safe_guia = sanitize_reportlab_xml(str(guia_asociada or ""))
     meta_content = [
         [
-            Paragraph(f"<b>Estudiante:</b> {student_name}", body_style),
-            Paragraph(f"<b>Caso Clínico:</b> {case_title}", body_style)
+            Paragraph(f"<b>Estudiante:</b> {safe_student}", body_style),
+            Paragraph(f"<b>Caso Clínico:</b> {safe_case_title}", body_style)
         ],
         [
-            Paragraph(f"<b>ID de Evaluación:</b> <font face='Courier'>{case_id}</font>", body_muted),
-            Paragraph(f"<b>Norma Evaluada:</b> {guia_asociada}", body_muted)
+            Paragraph(f"<b>ID de Evaluación:</b> <font face='Courier'>{safe_case_id}</font>", body_muted),
+            Paragraph(f"<b>Norma Evaluada:</b> {safe_guia}", body_muted)
         ]
     ]
     meta_table = Table(meta_content, colWidths=[265, 265])
@@ -592,12 +596,14 @@ def generate_cohort_analytics_pdf(
     promedio = analytics_data.get("promedio_general", 0.0)
     ibf_global = analytics_data.get("ibf_global", {}).get("ibf_global_pct", 0.0)
 
+    safe_cohorte = sanitize_reportlab_xml(str(cohorte_id or ""))
+    safe_tenant = sanitize_reportlab_xml(str(tenant_name or ""))
     meta_data = [
         [
             Paragraph("<b>Identificador de Cohorte:</b>", meta_label),
-            Paragraph(str(cohorte_id), meta_val),
+            Paragraph(safe_cohorte, meta_val),
             Paragraph("<b>Institución / Red:</b>", meta_label),
-            Paragraph(str(tenant_name), meta_val),
+            Paragraph(safe_tenant, meta_val),
         ],
         [
             Paragraph("<b>Fecha de Generación:</b>", meta_label),
@@ -662,24 +668,24 @@ def generate_cohort_analytics_pdf(
 
     desglose = analytics_data.get("ibf_global", {}).get("desglose_por_ejes", [])
     if not desglose:
-        desglose = [
-            {"eje": "diagnostico", "nombre": "Diagnóstico y Sospecha Nosológica", "ibf_eje_pct": 11.0, "severidad": "LEVE / CONTROL"},
-            {"eje": "tratamiento", "nombre": "Tratamiento y Dosificación Farmacológica", "ibf_eje_pct": 23.5, "severidad": "MODERADA"},
-            {"eje": "prevencion", "nombre": "Prevención y Factores de Riesgo", "ibf_eje_pct": 11.0, "severidad": "LEVE / CONTROL"},
-            {"eje": "seguimiento", "nombre": "Seguimiento Longitudinal y Criterios de Alta", "ibf_eje_pct": 11.0, "severidad": "LEVE / CONTROL"}
-        ]
-
-    for item in desglose:
-        ibf_val = item.get("ibf_eje_pct", 0.0)
-        nombre = item.get("nombre") or item.get("eje", "").capitalize()
-        dominio_val = max(0.0, 100.0 - ibf_val)
-        severidad = item.get("severidad", "CONTROL")
         ejes_data.append([
-            Paragraph(str(nombre), cell_b),
-            Paragraph(f"<b>{ibf_val:.1f}%</b>", cell_b),
-            Paragraph(f"{dominio_val:.1f}%", cell_b),
-            Paragraph(str(severidad), cell_b)
+            Paragraph("Sin evaluaciones registradas en el periodo para desglose por ejes.", cell_b),
+            Paragraph("—", cell_b),
+            Paragraph("—", cell_b),
+            Paragraph("SIN DATOS", cell_b)
         ])
+    else:
+        for item in desglose:
+            ibf_val = float(item.get("ibf_eje_pct", 0.0) or 0.0)
+            nombre = sanitize_reportlab_xml(str(item.get("nombre") or item.get("eje", "").capitalize()))
+            dominio_val = max(0.0, 100.0 - ibf_val)
+            severidad = sanitize_reportlab_xml(str(item.get("severidad", "CONTROL")))
+            ejes_data.append([
+                Paragraph(nombre, cell_b),
+                Paragraph(f"<b>{ibf_val:.1f}%</b>", cell_b),
+                Paragraph(f"{dominio_val:.1f}%", cell_b),
+                Paragraph(severidad, cell_b)
+            ])
 
     ejes_table = Table(ejes_data, colWidths=[200, 100, 100, 140])
     ejes_table.setStyle(TableStyle([

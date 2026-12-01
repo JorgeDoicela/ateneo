@@ -311,6 +311,25 @@ class AteneoOfflineDatabase {
       return this.memoryStores.evaluations.get(caseId)?.result || null;
     }
   }
+
+  public async clearCachedResult(caseId: string): Promise<void> {
+    this.memoryStores.evaluations.delete(caseId);
+    if (!this.isIndexedDBAvailable()) {
+      return;
+    }
+    try {
+      const db = await this.getDB();
+      const tx = db.transaction('evaluations', 'readwrite');
+      const store = tx.objectStore('evaluations');
+      store.delete(caseId);
+      return new Promise((resolve, reject) => {
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    } catch {
+      // Ya limpiado en memoria
+    }
+  }
 }
 
 export const offlineDb = new AteneoOfflineDatabase();

@@ -340,7 +340,7 @@ export default function AteneoRoom() {
                       : 'bg-slate-100 text-slate-500'
                   }`}
                 >
-                  {isPassed ? '✓' : idx + 1}
+                  {isPassed ? <Check className="w-3 h-3" /> : idx + 1}
                 </span>
                 <span className={`font-medium ${isCurrent ? 'inline text-[#0b57d0]' : isPassed ? 'hidden sm:inline text-slate-800' : 'hidden sm:inline text-slate-400'}`}>
                   {step.label}
@@ -504,9 +504,7 @@ export default function AteneoRoom() {
                   </div>
 
                   <div className="py-6 text-center space-y-3">
-                    <div className="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center mx-auto text-[#0b57d0]">
-                      <Users className="w-6 h-6" />
-                    </div>
+                    <Users className="w-7 h-7 mx-auto text-[#0b57d0]" />
                     <h3 className="text-lg font-medium text-[#1f1f1f] font-heading">
                       {isDocente ? 'Esperando Conexión de Estudiantes' : 'Antesala del Ateneo Clínico'}
                     </h3>

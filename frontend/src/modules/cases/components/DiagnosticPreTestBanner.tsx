@@ -26,17 +26,14 @@ import { HakeGainBadge } from '../../assessments/components/HakeGainBadge';
 export const DiagnosticPreTestBanner: React.FC = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
+  const isAlumno = user?.rol === 'alumno';
 
-  // Exclusivo para el rol estudiante
-  if (user?.rol !== 'alumno') {
-    return null;
-  }
-
-  // Consulta del plan de estudio prescriptivo activo
+  // Consulta del plan de estudio prescriptivo activo (hooks siempre incondicionales)
   const { data: activePlan, isLoading: loadingPlan } = useQuery({
     queryKey: ['activeStudyPlan'],
     queryFn: studyPlanApi.getMyActivePlan,
     staleTime: 1000 * 60 * 2,
+    enabled: isAlumno,
   });
 
   // Consulta del historial de evaluaciones para conocer estado basal
@@ -44,7 +41,13 @@ export const DiagnosticPreTestBanner: React.FC = () => {
     queryKey: ['myAssessmentsHistory'],
     queryFn: assessmentApi.getMyHistory,
     staleTime: 1000 * 60 * 2,
+    enabled: isAlumno,
   });
+
+  // Exclusivo para el rol estudiante
+  if (!isAlumno) {
+    return null;
+  }
 
   if (loadingPlan || loadingHistory) {
     return null;

@@ -111,13 +111,13 @@ CURATED_ISOMORPHIC_CASES: Dict[str, Dict[str, Any]] = {
         ),
         "pregunta": (
             "Con base en la GPC para la Prevención, Diagnóstico y Tratamiento de la Tuberculosis del MSP Ecuador:\n"
-            "1. Confirme la categorización diagnóstica del paciente (Sintomático Respiratorio con confirmación bacteriológica).\n"
+            "1. Confirme la categorización operacional y diagnóstica del paciente.\n"
             "2. Prescriba el esquema normado de Tratamiento Antituberculoso de Fase Inicial/Intensiva en Dosis Fija Combinada (fármacos, duración y frecuencia de administración).\n"
             "3. Enuncie las medidas de control epidemiológico y seguimiento bacteriológico mensual obligatorio."
         ),
-        "guia_asociada": "MSP_Guia-de-tuberculosis-2023.pdf",
+        "guia_asociada": "GP_Tuberculosis-1.pdf",
         "competencias_evaluadas": ["semiologia_anamnesis", "diagnostico_final", "plan_terapeutico_msp"],
-        "fragmento_gpc_ideal_id": "gpc_MSP_Guia-de-tuberculosis-2023_chunk_0045",
+        "fragmento_gpc_ideal_id": "gpc_GP_Tuberculosis-1_chunk_0067",
         "variaciones_isomorficas": {
             "demografia": "42 años, trabajador de construcción (vs 38 años)",
             "cuadro_clinico": "Tos de 4 semanas con hemoptisis leve (vs 3 semanas sin hemoptisis)",
@@ -139,13 +139,13 @@ CURATED_ISOMORPHIC_CASES: Dict[str, Dict[str, Any]] = {
         ),
         "pregunta": (
             "Conforme a la GPC para la Atención Integral de Personas con VIH del MSP Ecuador:\n"
-            "1. Clasifique el estadio clínico e inmunológico de la paciente (Estadio Clínico OMS 3 / Inmunodepresión severa por CD4 < 200).\n"
+            "1. Clasifique el estadio clínico e inmunológico de la paciente.\n"
             "2. Indique la profilaxis farmacológica antimicrobiana obligatoria que debe instaurarse de inmediato (fármaco y dosis).\n"
-            "3. Prescriba el esquema preferido de Terapia Antirretroviral de Gran Actividad (TARGA) de primera línea recomendado en el protocolo ecuatoriano."
+            "3. Prescriba el esquema preferido de Terapia Antirretroviral (TARV) de primera línea recomendado en el protocolo ecuatoriano."
         ),
-        "guia_asociada": "MSP_Guia-de-VIH-SIDA-2022.pdf",
+        "guia_asociada": "gpc_VIH_acuerdo_ministerial05-07-2019.pdf",
         "competencias_evaluadas": ["diagnostico_final", "plan_terapeutico_msp"],
-        "fragmento_gpc_ideal_id": "gpc_MSP_Guia-de-VIH-SIDA-2022_chunk_0055",
+        "fragmento_gpc_ideal_id": "gpc_gpc_VIH_acuerdo_ministerial05-07-2019_chunk_0240",
         "variaciones_isomorficas": {
             "demografia": "31 años femenino (vs 27 años masculino)",
             "presentacion": "Candidiasis esofágica/orofaríngea y CD4 165 cel/uL (vs Pneumocystis)",
@@ -172,9 +172,9 @@ CURATED_ISOMORPHIC_CASES: Dict[str, Dict[str, Any]] = {
             "2. Establezca la meta tensional inicial durante la primera hora de atención en cuidados intensivos o shock.\n"
             "3. Prescriba la conducta farmacológica de elección (fármacos endovenosos titulables vs fármacos orales)."
         ),
-        "guia_asociada": "MSP_Guia-de-Hipertension-Arterial-2021.pdf",
+        "guia_asociada": "gpc_hta192019.pdf",
         "competencias_evaluadas": ["semiologia_anamnesis", "diagnostico_final", "plan_terapeutico_msp"],
-        "fragmento_gpc_ideal_id": "gpc_MSP_Guia-de-Hipertension-Arterial-2021_chunk_0038",
+        "fragmento_gpc_ideal_id": "gpc_gpc_hta192019_chunk_0089",
         "variaciones_isomorficas": {
             "demografia": "61 años con ortopnea y falla ventricular aguda (vs 54 años con compromiso neurológico aislado)",
             "cifras_tensionales": "215/125 mmHg (vs 200/120 mmHg)",
@@ -201,9 +201,9 @@ CURATED_ISOMORPHIC_CASES: Dict[str, Dict[str, Any]] = {
             "2. Prescriba de inmediato la secuencia terapéutica de emergencia en 3 pasos: estabilizador de membrana cardiaca, fármacos de redistribución intracelular y agentes de eliminación.\n"
             "3. Enuncie los criterios normados para la activación de terapia de sustitución renal (hemodiálisis de urgencia)."
         ),
-        "guia_asociada": "MSP_Guia-de-Enfermedad-Renal-Cronica-2021.pdf",
+        "guia_asociada": "guia_prevencion_diagnostico_tratamiento_enfermedad_renal_cronica_2018.pdf",
         "competencias_evaluadas": ["diagnostico_final", "plan_terapeutico_msp"],
-        "fragmento_gpc_ideal_id": "gpc_MSP_Guia-de-Enfermedad-Renal-Cronica-2021_chunk_0060",
+        "fragmento_gpc_ideal_id": "gpc_guia_prevencion_diagnostico_tratamiento_enfermedad_renal_cronica_2018_chunk_0038",
         "variaciones_isomorficas": {
             "demografia": "64 años con ingesta de AINEs detonante (vs 58 años)",
             "severidad_potasio": "7.1 mEq/L con cambios ECG avanzados (vs 6.7 mEq/L)",
@@ -224,13 +224,13 @@ CURATED_ISOMORPHIC_CASES: Dict[str, Dict[str, Any]] = {
         ),
         "pregunta": (
             "De acuerdo con la GPC de Encefalopatía Hipóxico-Isquémica en el Recién Nacido (EHI-RN) del MSP Ecuador:\n"
-            "1. Clasifique la severidad de la encefalopatía según la escala clínica de Sarnat (Estadio II - Moderada).\n"
-            "2. Determine si el paciente cumple los criterios fisiológicos y neurológicos de inclusión para Hipotermia Terapéutica corporal total.\n"
-            "3. Especifique la ventana temporal máxima recomendada para iniciar la terapia de enfriamiento y la temperatura corporal diana normada."
+            "1. Clasifique la severidad de la encefalopatía según la escala clínica de Sarnat.\n"
+            "2. Determine si el paciente cumple los criterios fisiológicos y neurológicos de inclusión para terapia neuroprotectora.\n"
+            "3. Especifique la ventana temporal máxima recomendada para iniciar la terapia y la temperatura corporal diana normada."
         ),
-        "guia_asociada": "MSP_Guia-de-Encefalopatia-Hipoxico-Isquemica-RN.pdf",
+        "guia_asociada": "gpc_ehirn2019.pdf",
         "competencias_evaluadas": ["semiologia_anamnesis", "diagnostico_final", "plan_terapeutico_msp"],
-        "fragmento_gpc_ideal_id": "gpc_MSP_Guia-de-Encefalopatia-Hipoxico-Isquemica-RN_chunk_0042",
+        "fragmento_gpc_ideal_id": "gpc_gpc_ehirn2019_chunk_0088",
         "variaciones_isomorficas": {
             "causa_asfixia": "Desprendimiento prematuro de placenta (vs prolapso de cordón)",
             "gasometria": "pH 6.98, EB -18.5 mmol/L (criterios gasométricos confirmados)",
@@ -257,9 +257,9 @@ CURATED_ISOMORPHIC_CASES: Dict[str, Dict[str, Any]] = {
             "2. Determine el ámbito clínico adecuado para el manejo del paciente (tratamiento ambulatorio vs hospitalización en sala general vs UCI).\n"
             "3. Prescriba el esquema de antibioticoterapia empírica inicial normado para este grupo de riesgo (fármacos, dosis y vías)."
         ),
-        "guia_asociada": "MSP_Guia-de-Neumonia-Adquirida-Comunidad-2021.pdf",
+        "guia_asociada": "GPC_neumonía-adquirida_2017.pdf",
         "competencias_evaluadas": ["semiologia_anamnesis", "diagnostico_final", "plan_terapeutico_msp"],
-        "fragmento_gpc_ideal_id": "gpc_MSP_Guia-de-Neumonia-Adquirida-Comunidad-2021_chunk_0030",
+        "fragmento_gpc_ideal_id": "gpc_GPC_neumonía-adquirida_2017_chunk_0045",
         "variaciones_isomorficas": {
             "demografia": "69 años con antecedente respiratorio previo (vs 64 años)",
             "curb65": "Puntuación de 3 (Urea > 42, FR >= 30, Edad >= 65) -> Hospitalización prioritaria",
@@ -282,13 +282,13 @@ CURATED_ISOMORPHIC_CASES: Dict[str, Dict[str, Any]] = {
         ),
         "pregunta": (
             "Conforme a la GPC de Prevención, Diagnóstico y Tratamiento de la Sepsis Neonatal del MSP Ecuador:\n"
-            "1. Establezca el diagnóstico sindrómico de Sepsis Neonatal Temprana identificando los factores de riesgo perinatales y los signos clínicos de alarma.\n"
+            "1. Establezca el diagnóstico sindrómico específico identificando los factores de riesgo perinatales y los signos clínicos de alarma.\n"
             "2. Enuncie los exámenes complementarios microbiológicos indispensables que deben tomarse de forma inmediata antes de la terapia antibiótica.\n"
             "3. Prescriba el esquema antimicrobiano empírico sinérgico de primera línea normado por el MSP (medicamentos, dosificación por kg de peso y vía)."
         ),
-        "guia_asociada": "MSP_Guia-de-Sepsis-Neonatal-2022.pdf",
+        "guia_asociada": "GPC-Sepsis-neonatal.pdf",
         "competencias_evaluadas": ["semiologia_anamnesis", "diagnostico_final", "plan_terapeutico_msp"],
-        "fragmento_gpc_ideal_id": "gpc_MSP_Guia-de-Sepsis-Neonatal-2022_chunk_0040",
+        "fragmento_gpc_ideal_id": "gpc_GPC-Sepsis-neonatal_chunk_0078",
         "variaciones_isomorficas": {
             "factores_riesgo": "RPM 22 horas con corioamnionitis clínica (vs RPM aislada)",
             "signos_clinicos": "Hipotermia 35.6°C y llenado capilar 4s con índice I/T > 0.20",
@@ -315,9 +315,9 @@ CURATED_ISOMORPHIC_CASES: Dict[str, Dict[str, Any]] = {
             "2. Indique el método de evacuación uterina de elección normado por el MSP según la edad gestacional y condiciones hemodinámicas (AMEU vs Legrado Instrumental).\n"
             "3. Prescriba la medida preventiva inmunológica obligatoria por el factor Rh materno (fármaco, dosis y ventana temporal de administración)."
         ),
-        "guia_asociada": "MSP_Guia-de-Manejo-del-Aborto-2021.pdf",
+        "guia_asociada": "gpc_guia_aborto_espontaneo_incompleto_19_feb_2014.pdf",
         "competencias_evaluadas": ["semiologia_anamnesis", "diagnostico_final", "plan_terapeutico_msp"],
-        "fragmento_gpc_ideal_id": "gpc_MSP_Guia-de-Manejo-del-Aborto-2021_chunk_0025",
+        "fragmento_gpc_ideal_id": "gpc_gpc_guia_aborto_espontaneo_incompleto_19_feb_2014_chunk_0035",
         "variaciones_isomorficas": {
             "demografia": "23 años, primigesta A negativo (vs 27 años O positivo)",
             "edad_gestacional": "10 semanas de amenorrea (candidata a AMEU < 12 semanas)",
@@ -392,8 +392,9 @@ class IsomorphicCaseGenerator:
         Si force_curated_only es True o no hay conectividad/API Key, utiliza el banco curado.
         Si hay API Key y no está forzado el modo curado, invoca al LLM mediante el gateway resiliente.
         """
-        # Si se solicita explícitamente el banco curado o no hay API key configurada
-        if force_curated_only or not GEMINI_API_KEY:
+        # Si se solicita explícitamente el banco curado o no hay proveedor LLM configurado
+        from core.config import settings
+        if force_curated_only or (settings.llm_provider == "gemini" and not settings.gemini_api_key.strip()):
             curated = cls.get_curated_isomorphic_case(base_case.id)
             if curated:
                 return curated

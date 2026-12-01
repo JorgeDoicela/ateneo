@@ -93,9 +93,12 @@ export const Hospital3DPage: React.FC = () => {
     try {
       if (!document.fullscreenElement) {
         await containerRef.current.requestFullscreen();
-        if (screen.orientation && 'lock' in screen.orientation) {
+        const orientation = screen.orientation as ScreenOrientation & {
+          lock?: (orientation: string) => Promise<void>;
+        };
+        if (orientation && typeof orientation.lock === 'function') {
           try {
-            await (screen.orientation as any).lock('landscape');
+            await orientation.lock('landscape');
           } catch {
             // Silencioso si el navegador móvil no permite bloqueo de orientación por software
           }

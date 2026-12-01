@@ -45,28 +45,16 @@ CASE_TRONCAL_MAP: Dict[str, str] = {
     "case_nac_01": TRONCAL_PEDIATRIA_NEONATOLOGIA,
     "case_sepsis_neonatal_01": TRONCAL_PEDIATRIA_NEONATOLOGIA,
     "case_ehirn_01": TRONCAL_PEDIATRIA_NEONATOLOGIA,
+    "case_rn_distres_01": TRONCAL_PEDIATRIA_NEONATOLOGIA,
     "case_hta_01": TRONCAL_MEDICINA_INTERNA,
     "case_erc_01": TRONCAL_MEDICINA_INTERNA,
+    "case_artritis_01": TRONCAL_MEDICINA_INTERNA,
+    "case_depresion_01": TRONCAL_MEDICINA_INTERNA,
+    "case_dolor_lumbar_01": TRONCAL_MEDICINA_INTERNA,
+    "case_anemia_embarazo_01": TRONCAL_GINECO_OBSTETRICIA,
+    "case_rpm_01": TRONCAL_GINECO_OBSTETRICIA,
     "case_tb_01": TRONCAL_INFECTOLOGIA_SALUD_PUBLICA,
     "case_vih_01": TRONCAL_INFECTOLOGIA_SALUD_PUBLICA,
-}
-
-SAMPLE_POST_TEST_ANSWERS: Dict[str, str] = {
-    "case_preeclampsia_01": (
-        "1. Diagnóstico: Preeclampsia con Criterios de Severidad (crisis hipertensiva con trombocitopenia).\n"
-        "2. Neuroprotección materna: Esquema Zuspan con Sulfato de Magnesio (impregnación 4g IV en 20 min, mantenimiento 1g/h IV continuo).\n"
-        "3. Terapia antihipertensiva inmediata: Labetalol 20 mg IV en bolo lento o Hidralazina según GPC MSP."
-    ),
-    "case_hemorragia_01": (
-        "1. Diagnóstico etiológico: Choque hemorrágico secundario a Atonía Uterina (Tono de las 4T).\n"
-        "2. Maniobra mecánica: Masaje uterino bimanual continuo y compresión aórtica externa inmediata.\n"
-        "3. Manejo farmacológico: Activación de Código Rojo Obstétrico; Oxitocina 20 UI en infusión + Misoprostol 800 mcg sublingual."
-    ),
-    "case_ehirn_01": (
-        "1. Diagnóstico: Encefalopatía Hipóxico-Isquémica Neonatal moderada a severa (Sarnat estadio II).\n"
-        "2. Neuroprotección: Hipotermia terapéutica corporal total a 33.5°C por 72 horas con servocontrol continuo.\n"
-        "3. Ventana crítica: Inicio estricto dentro de las primeras 6 horas de vida."
-    ),
 }
 
 
@@ -299,12 +287,11 @@ class AssessmentService:
                     f"{iso_case.enunciado}\n\n"
                     f"**Pregunta Formativa:**\n\n{iso_case.pregunta}"
                 )
-                sample_ans = SAMPLE_POST_TEST_ANSWERS.get(iso_case.base_case_id, "")
                 item = DiagnosticItemModel(
                     assessment_id=created_post_test.id,
                     case_id=iso_case.id,
                     prompt_text=prompt_text,
-                    student_answer=sample_ans,
+                    student_answer="",
                     score_obtained=0.0,
                     omisiones_json="[]",
                     competencias_json=json.dumps(iso_case.competencias_evaluadas)
@@ -345,15 +332,19 @@ class AssessmentService:
             total_score = 0.0
             total_omisiones_count = 0
             affected_competencies = set()
+            processed_item_ids = set()
 
             for ans in request.answers:
+                if ans.item_id in processed_item_ids:
+                    continue
                 item = items_by_id.get(ans.item_id)
                 if not item:
                     continue
+                processed_item_ids.add(ans.item_id)
 
                 item.student_answer = ans.student_answer.strip()
 
-                # Calificación diagnóstica (RAG o Heurística Defensiva)
+                # Calificación diagnóstica aislada por patología
                 eval_res = self._evaluate_item_answer(item)
                 item.score_obtained = eval_res["score"]
                 item.omisiones_json = json.dumps(eval_res["omisiones"], ensure_ascii=False)
@@ -364,8 +355,8 @@ class AssessmentService:
                 for c in eval_res["competencias"]:
                     affected_competencies.add(c if isinstance(c, str) else c.get("competencia", str(c)))
 
-            # Normalizar calificación promedio sobre 10
-            n_items = len(request.answers) or 1
+            # Normalizar calificación promedio siempre sobre el total de reactivos de la evaluación
+            n_items = len(items) or 1
             avg_score = round(total_score / n_items, 2)
             assessment.score_total = avg_score
             assessment.status = "completed"
@@ -441,93 +432,121 @@ class AssessmentService:
                 "competencias": ["plan_terapeutico_msp", "diagnostico_final"]
             }
 
-        score = 5.0
+        score = 4.0
         omisiones: List[str] = []
         competencias: List[str] = []
 
-        # Análisis de fidelidad normativa con base en palabras clave diagnósticas/terapéuticas (10 patologías canónicas)
-        norm_keywords = [
-            # Ginecología y Obstetricia
-            ("sulfato de magnesio", 2.0, "Manejo farmacológico con Sulfato de Magnesio"),
-            ("zuspan", 1.5, "Esquema normado Zuspan"),
-            ("codigo rojo", 2.0, "Activación de Código Rojo Obstétrico"),
-            ("oxitocina", 1.5, "Uso de uterotónicos normados de primera línea"),
-            ("ameu", 2.0, "Evacuación uterina por AMEU según edad gestacional"),
-            ("anti-d", 1.5, "Profilaxis con Inmunoglobulina Anti-D en madre Rh-"),
-            # Pediatría y Neonatología
-            ("salbutamol", 2.0, "Broncodilatador de acción rápida (SABA)"),
-            ("corticoide", 1.5, "Corticoide sistémico en crisis asmática"),
-            ("curb-65", 2.0, "Estratificación objetiva de CURB-65"),
-            ("ceftriaxona", 1.5, "Antibioticoterapia parenteral normada"),
-            ("hipotermia", 2.5, "Hipotermia terapéutica neonatal a 33.5°C"),
-            ("ampicilina", 1.5, "Ampicilina parenteral en sepsis neonatal"),
-            ("gentamicina", 1.5, "Gentamicina parenteral en sepsis neonatal"),
-            # Medicina Interna y Crónicos
-            ("insulina", 2.0, "Insulinoterapia en cetoacidosis diabética"),
-            ("cristaloides", 1.5, "Hidratación parenteral con solución salina / cristaloides"),
-            ("gluconato de calcio", 2.5, "Estabilizador de membrana miocárdica en hiperpotasemia"),
-            ("emergencia hipertensiva", 1.5, "Identificación de emergencia hipertensiva"),
-            # Infectología y Salud Pública
-            ("ringer lactato", 2.0, "Rehidratación vigorosa en Dengue con signos de alarma"),
-            ("rhze", 2.5, "Esquema antituberculoso de fase intensiva en DFC"),
-            ("tld", 2.0, "Esquema TARGA de primera línea Tenofovir/Lamivudina/Dolutegravir"),
-            ("cotrimoxazol", 1.5, "Profilaxis de infecciones oportunistas ante CD4 < 200")
+        # Rúbrica aislada por patología/caso: evita que keywords de otras patologías regalen puntos
+        case_key = (item.case_id or "").lower()
+        p_lower = (item.prompt_text or "").lower()
+
+        def _match_case(token: str, prompt_terms: List[str]) -> bool:
+            return token in case_key or any(t in p_lower for t in prompt_terms)
+
+        rubrics = [
+            (
+                _match_case("preeclampsia", ["preeclampsia", "eclampsia", "trastorno hipertensivo"]),
+                [("sulfato de magnesio", 2.5), ("zuspan", 1.5), ("nifedipino", 1.0), ("hidralazina", 1.0), ("labetalol", 1.0), ("preeclampsia", 1.0)],
+                lambda a: ("Omisión de neuroprotección con Sulfato de Magnesio bajo esquema Zuspan según GPC Ecuador", "plan_terapeutico_msp") if "sulfato" not in a else None,
+            ),
+            (
+                _match_case("hemorragia", ["hemorragia posparto", "atonía uterina", "codigo rojo", "código rojo"]),
+                [("codigo rojo", 2.0), ("código rojo", 2.0), ("oxitocina", 1.5), ("misoprostol", 1.0), ("masaje uterino", 1.5), ("atonia", 1.0), ("atonía", 1.0), ("bakri", 1.0)],
+                lambda a: ("Demora en activación inmediata del protocolo de Código Rojo Obstétrico", "plan_terapeutico_msp") if ("codigo rojo" not in a and "código rojo" not in a) else None,
+            ),
+            (
+                _match_case("aborto", ["aborto incompleto", "aborto espontáneo", "ameu"]),
+                [("ameu", 2.0), ("misoprostol", 1.5), ("anti-d", 1.5), ("inmunoglobulina", 1.5), ("aborto incompleto", 1.0)],
+                lambda a: ("Omisión de profilaxis con Inmunoglobulina Anti-D en paciente Rh negativo", "plan_terapeutico_msp") if ("anti-d" not in a and "inmunoglobulina" not in a and "negativo" in p_lower) else None,
+            ),
+            (
+                _match_case("sepsis_neonatal", ["sepsis neonatal", "sepsis bacteriana"]),
+                [("ampicilina", 2.0), ("gentamicina", 2.0), ("hemocultivo", 1.5), ("sepsis", 1.0)],
+                lambda a: ("Omisión del esquema antimicrobiano sinérgico empírico (Ampicilina + Gentamicina)", "plan_terapeutico_msp") if ("ampicilina" not in a and "gentamicina" not in a) else None,
+            ),
+            (
+                _match_case("ehirn", ["encefalopatía hipóxico", "ehirn", "asfixia perinatal", "sarnat"]),
+                [("hipotermia", 3.0), ("33.5", 1.0), ("72 horas", 1.0), ("6 horas", 1.0), ("sarnat", 1.0), ("fenobarbital", 1.0)],
+                lambda a: ("Omisión de indicación oportuna de Hipotermia Terapéutica dentro de la ventana de 6 horas", "plan_terapeutico_msp") if "hipotermia" not in a else None,
+            ),
+            (
+                _match_case("nac", ["neumonía adquirida", "neumonia adquirida", "neumonía"]),
+                [("ampicilina", 2.0), ("amoxicilina", 1.5), ("ceftriaxona", 1.5), ("curb", 1.5), ("oxigeno", 1.0), ("oxígeno", 1.0), ("neumon", 1.0)],
+                lambda a: ("Omisión de antibioticoterapia empírica normada para NAC según GPC Ecuador", "plan_terapeutico_msp") if not any(k in a for k in ("ampicilina", "amoxicilina", "ceftriaxona", "penicilina")) else None,
+            ),
+            (
+                _match_case("tb", ["tuberculosis", "baciloscop", "sintomático respiratorio"]),
+                [("2hrze", 2.0), ("hrze", 2.0), ("rhze", 2.0), ("4hr", 1.5), ("baciloscop", 1.0), ("genexpert", 1.0), ("isoniazida", 1.0)],
+                lambda a: ("Omisión de prescripción normada de Fase Inicial en Dosis Fija Combinada (2HRZE/4HR)", "plan_terapeutico_msp") if not any(k in a for k in ("hrze", "rhze", "isoniazida")) else None,
+            ),
+            (
+                _match_case("vih", ["vih", "tarv", "antirretroviral"]),
+                [("tld", 2.5), ("tenofovir", 1.5), ("dolutegravir", 1.5), ("lamivudina", 1.0), ("cotrimoxazol", 1.5)],
+                lambda a: ("Omisión de inicio normado de esquema TARV de primera línea (TLD)", "plan_terapeutico_msp") if not any(k in a for k in ("tld", "tenofovir", "dolutegravir", "cotrimoxazol")) else None,
+            ),
+            (
+                _match_case("hta", ["hipertensión arterial", "hipertension arterial"]),
+                [("ieca", 1.5), ("ara-ii", 1.5), ("ara ii", 1.5), ("enalapril", 1.5), ("losartan", 1.5), ("losartán", 1.5), ("amlodipino", 1.5), ("calcioantagonista", 1.5), ("tiazida", 1.0), ("140/90", 1.5)],
+                lambda a: ("Omisión de terapia antihipertensiva combinada de primera línea y meta < 140/90 mmHg según GPC HTA", "plan_terapeutico_msp") if not any(k in a for k in ("ieca", "ara", "enalapril", "losartan", "losartán", "amlodipino", "calcioantagonista", "tiazida")) else None,
+            ),
+            (
+                _match_case("erc", ["enfermedad renal crónica", "enfermedad renal cronica", "tfge"]),
+                [("g3b", 2.0), ("a2", 1.5), ("ieca", 1.5), ("ara", 1.5), ("nefrolog", 1.5), ("albuminuria", 1.0), ("130/80", 1.0)],
+                lambda a: ("Omisión de estadificación KDIGO (TFGe/albuminuria) y nefroprotección con IECA/ARA-II", "plan_terapeutico_msp") if not any(k in a for k in ("ieca", "ara", "g3b", "nefrolog")) else None,
+            ),
+            (
+                _match_case("anemia", ["anemia en el embarazo", "anemia ferropénica", "anemia ferropenica"]),
+                [("hierro", 2.0), ("sulfato ferroso", 2.0), ("ferritina", 1.5), ("acido folico", 1.0), ("ácido fólico", 1.0), ("hemoglobina", 1.0)],
+                lambda a: ("Omisión de reposición con hierro elemental oral normado en embarazo", "plan_terapeutico_msp") if not any(k in a for k in ("hierro", "ferroso", "ferritina")) else None,
+            ),
+            (
+                _match_case("rpm", ["ruptura prematura de membranas"]),
+                [("betametasona", 2.0), ("corticoide", 1.5), ("ampicilina", 1.5), ("eritromicina", 1.5), ("corioamnionitis", 1.5)],
+                lambda a: ("Omisión de maduración pulmonar fetal y profilaxis antibiótica de latencia en RPM pretérmino", "plan_terapeutico_msp") if not any(k in a for k in ("betametasona", "corticoide", "ampicilina", "eritromicina")) else None,
+            ),
+            (
+                _match_case("depresion", ["episodio depresivo", "depresión", "riesgo suicida"]),
+                [("isrs", 2.0), ("fluoxetina", 2.0), ("sertralina", 2.0), ("psicoterapia", 1.5), ("suicida", 1.5), ("phq", 1.0)],
+                lambda a: ("Omisión de tamizaje de riesgo suicida y selección de ISRS de primera línea según GPC Depresión", "plan_terapeutico_msp") if not any(k in a for k in ("isrs", "fluoxetina", "sertralina", "suicid")) else None,
+            ),
+            (
+                _match_case("artritis", ["artritis reumatoide", "fame", "metotrexato"]),
+                [("metotrexato", 2.5), ("fame", 1.5), ("acido folico", 1.0), ("ácido fólico", 1.0), ("anti-ccp", 1.5), ("factor reumatoide", 1.0)],
+                lambda a: ("Omisión de inicio precoz de FAME de primera línea (Metotrexato + ácido fólico)", "plan_terapeutico_msp") if not any(k in a for k in ("metotrexato", "fame")) else None,
+            ),
+            (
+                _match_case("dolor_lumbar", ["dolor lumbar", "lumbalgia", "banderas rojas"]),
+                [("banderas rojas", 2.0), ("cola de caballo", 2.0), ("cauda equina", 2.0), ("resonancia", 1.5), ("aine", 1.0), ("paracetamol", 1.0)],
+                lambda a: ("Omisión de evaluación de signos de alarma (banderas rojas / síndrome de cola de caballo)", "diagnostico_final") if not any(k in a for k in ("bandera", "cola de caballo", "cauda", "alarma")) else None,
+            ),
+            (
+                _match_case("rn_distres", ["dificultad para respirar", "distrés respiratorio", "surfactante", "cpap"]),
+                [("cpap", 2.5), ("surfactante", 2.5), ("silverman", 1.5), ("oxigenoterapia", 1.0), ("membrana hialina", 1.0)],
+                lambda a: ("Omisión de soporte con CPAP nasal precoz y valoración de surfactante exógeno", "plan_terapeutico_msp") if not any(k in a for k in ("cpap", "surfactante")) else None,
+            ),
         ]
 
-        for kw, pts, label in norm_keywords:
-            if kw in ans:
-                score += pts
+        matched_any_rubric = False
+        for is_match, kw_list, omission_check in rubrics:
+            if not is_match:
+                continue
+            matched_any_rubric = True
+            matched_pts = 0.0
+            for kw, pts in kw_list:
+                if kw in ans:
+                    matched_pts += pts
+            score += min(6.0, matched_pts)
+            om = omission_check(ans)
+            if om:
+                omisiones.append(om[0])
+                competencias.append(om[1])
 
-        # Penalizaciones por omisiones diagnósticas o terapéuticas críticas
-        p_lower = item.prompt_text.lower()
-
-        if "sulfato" not in ans and ("preeclampsia" in p_lower or "criterios de severidad" in p_lower):
-            omisiones.append("Omisión de neuroprotección con Sulfato de Magnesio bajo esquema Zuspan según GPC MSP")
-            competencias.append("plan_terapeutico_msp")
-
-        if "codigo rojo" not in ans and "hemorragia" in p_lower:
-            omisiones.append("Demora en activación inmediata del protocolo de Código Rojo Obstétrico")
-            competencias.append("plan_terapeutico_msp")
-
-        if "anti-d" not in ans and "inmunoglobulina" not in ans and "aborto" in p_lower and "negativo" in p_lower:
-            omisiones.append("Omisión de profilaxis con Inmunoglobulina Anti-D en paciente Rh negativo")
-            competencias.append("plan_terapeutico_msp")
-
-        if "salbutamol" not in ans and "inhalad" not in ans and "asma" in p_lower:
-            omisiones.append("Omisión de broncodilatador de acción rápida (Salbutamol) en crisis asmática")
-            competencias.append("plan_terapeutico_msp")
-
-        if "ampicilina" not in ans and "gentamicina" not in ans and "sepsis" in p_lower:
-            omisiones.append("Omisión del esquema antimicrobiano sinérgico empírico (Ampicilina + Gentamicina)")
-            competencias.append("plan_terapeutico_msp")
-
-        if "hipotermia" not in ans and ("ehirn" in p_lower or "asfixia" in p_lower or "sarnat" in p_lower):
-            omisiones.append("Omisión de indicación oportuna de Hipotermia Terapéutica dentro de la ventana de 6 horas")
-            competencias.append("plan_terapeutico_msp")
-
-        if "curb" not in ans and "neumonia" in p_lower:
-            omisiones.append("Omisión de estratificación objetiva de severidad mediante escala CURB-65")
-            competencias.append("diagnostico_final")
-
-        if "insulina" not in ans and "cetoacidosis" in p_lower:
-            omisiones.append("Omisión de infusión de insulina cristalina continua en cetoacidosis diabética")
-            competencias.append("plan_terapeutico_msp")
-
-        if "gluconato" not in ans and ("hiperpotasemia" in p_lower or "potasio" in p_lower):
-            omisiones.append("Omisión de estabilizador de membrana cardiaca (Gluconato de Calcio) ante hiperpotasemia severa")
-            competencias.append("plan_terapeutico_msp")
-
-        if "ringer" not in ans and "salina" not in ans and "dengue" in p_lower:
-            omisiones.append("Omisión de reposición hídrica parenteral inmediata con cristaloides en Dengue con signos de alarma")
-            competencias.append("plan_terapeutico_msp")
-
-        if "rhze" not in ans and "tuberculosis" in p_lower:
-            omisiones.append("Omisión de prescripción normada de Fase Inicial en Dosis Fija Combinada (RHZE)")
-            competencias.append("plan_terapeutico_msp")
-
-        if "cotrimoxazol" not in ans and "tld" not in ans and "vih" in p_lower:
-            omisiones.append("Omisión de profilaxis con Cotrimoxazol ante CD4 < 200 e inicio normado de TLD")
-            competencias.append("plan_terapeutico_msp")
+        if not matched_any_rubric:
+            if len(ans) >= 40:
+                score = 6.0
+            else:
+                omisiones.append("Argumentación clínica insuficiente frente a los criterios de la GPC Ecuador")
+                competencias.append("diagnostico_final")
 
         final_score = min(10.0, max(0.0, round(score, 1)))
         return {

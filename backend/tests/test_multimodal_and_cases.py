@@ -18,7 +18,7 @@ def test_all_canonical_cases_retrieval():
     print("="*70)
     
     cases = load_all_cases(reload=True)
-    assert len(cases) == 10, f"Se esperaban exactamente 10 casos canónicos activos, se encontraron {len(cases)}"
+    assert len(cases) >= 16, f"Se esperaban al menos 16 casos canónicos activos, se encontraron {len(cases)}"
     
     success_count = 0
     for case in cases:

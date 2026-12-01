@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X, ExternalLink, FileText, Maximize2, Minimize2, AlertCircle, Loader2, CheckCircle2 } from 'lucide-react';
 import httpClient from '../../../core/http/httpClient';
 
@@ -41,7 +42,7 @@ export default function PdfViewerModal({
     setError(null);
 
     const base = httpClient.getBaseUrl();
-    httpClient.get<PdfLocationResponse>(`/cases/pdf-location/${encodeURIComponent(guiaId)}`)
+    httpClient.get<PdfLocationResponse>(`/api/cases/pdf-location/${encodeURIComponent(guiaId)}`)
       .then(res => {
         const fullUrl = `${base}${res.data.pdf_url}#page=${pagina}`;
         setPdfUrl(fullUrl);
@@ -57,8 +58,8 @@ export default function PdfViewerModal({
 
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-fadeIn">
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-fadeIn">
       <div 
         className={`bg-white rounded-[28px] shadow-2xl border-0 flex flex-col overflow-hidden transition-all duration-300 ${
           isMaximized ? 'w-full h-full max-w-none rounded-none' : 'w-full max-w-5xl h-[85vh]'
@@ -156,6 +157,7 @@ export default function PdfViewerModal({
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -165,7 +165,6 @@ class EvaluationService:
                             if comp_id in BKT_PARAMETERS:
                                 state[comp_id] = bayesian_update(state[comp_id], is_correct, BKT_PARAMETERS[comp_id])
 
-                        set_student_knowledge_state(user_id, state)
                         uow.adaptive.save_mastery(user_id, state, commit=False)
                         existing_snapshots = uow.adaptive.get_snapshots(user_id)
                         next_session = len(existing_snapshots)
@@ -176,6 +175,7 @@ class EvaluationService:
                             state=state,
                             commit=False
                         )
+                        pending_bkt_state = state
 
                     # 3. Procesar gamificación clínica, XP e hitos en la misma transacción atómica
                     if hasattr(uow, "gamification"):
@@ -214,6 +214,8 @@ class EvaluationService:
 
                     # Confirmar toda la transacción multi-repositorio
                     uow.commit()
+                    if "pending_bkt_state" in locals() and pending_bkt_state is not None:
+                        set_student_knowledge_state(user_id, pending_bkt_state)
             except Exception as tx_err:
                 logger.warning("[EvaluationService] Error en transacción UoW de evaluación (rollback automático): %s", tx_err)
                 # El context manager uow ejecuta rollback() automáticamente
@@ -527,7 +529,7 @@ DIRECTIVAS PEDAGÓGICAS INMUTABLES:
 """
         yield f"data: {json.dumps({'event': 'start', 'guia': norma_guia, 'pagina': norma_pag})}\n\n"
 
-        if not settings.gemini_api_key.strip():
+        if settings.llm_provider == "gemini" and not settings.gemini_api_key.strip():
             fallback_tokens = [
                 "Has considerado adecuadamente la fisiopatología de base. ",
                 "Sin embargo, según la Guía de Práctica Clínica (GPC Ecuador), ",

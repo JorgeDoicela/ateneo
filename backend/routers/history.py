@@ -46,7 +46,11 @@ async def get_history(
     Retorna la lista del historial de evaluaciones del estudiante.
     """
     target_user = _resolve_history_target_user(current_user, user_id)
-    resolved_tenant = tenant_id or (current_user.tenant_id if current_user else None)
+    resolved_tenant = (
+        (tenant_id or current_user.tenant_id)
+        if (current_user and str(current_user.rol).lower() == "administrador")
+        else (current_user.tenant_id if current_user else tenant_id)
+    )
     return analytics_service.get_user_history(target_user, tenant_id=resolved_tenant)
 
 @router.get("/trends", response_model=Dict[str, Any])
@@ -64,7 +68,11 @@ async def get_trends(
     - Radar de competencias por eje clínico.
     """
     target_user = _resolve_history_target_user(current_user, user_id)
-    resolved_tenant = tenant_id or (current_user.tenant_id if current_user else None)
+    resolved_tenant = (
+        (tenant_id or current_user.tenant_id)
+        if (current_user and str(current_user.rol).lower() == "administrador")
+        else (current_user.tenant_id if current_user else tenant_id)
+    )
     return analytics_service.get_student_advanced_analytics(target_user, tenant_id=resolved_tenant)
 
 @router.get("/coordinator-analytics", response_model=Dict[str, Any])
@@ -80,7 +88,16 @@ async def get_coordinator_analytics(
     - Desglose de brechas masivas por módulo y ranking de deficiencias institucionales.
     - Aislamiento estricto por institución/facultad médica.
     """
-    resolved_tenant = tenant_id or (current_user.tenant_id if current_user else None)
+    if current_user and str(current_user.rol).lower() == "alumno":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Acceso denegado: analítica institucional restringida a docentes y administradores."
+        )
+    resolved_tenant = (
+        (tenant_id or current_user.tenant_id)
+        if (current_user and str(current_user.rol).lower() == "administrador")
+        else (current_user.tenant_id if current_user else tenant_id)
+    )
     return analytics_service.analyze_coordinator_cohort_analytics(cohorte_id=cohorte_id, tenant_id=resolved_tenant)
 
 

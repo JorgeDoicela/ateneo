@@ -80,29 +80,31 @@ export async function streamSocraticTurn(
         if (!trimmed || !trimmed.startsWith('data:')) continue;
 
         const dataStr = trimmed.replace(/^data:\s*/, '');
+        let parsed: StreamEventPayload;
         try {
-          const parsed = JSON.parse(dataStr) as StreamEventPayload;
-
-          if (parsed.event === 'start' && callbacks.onStart) {
-            callbacks.onStart({ guia: parsed.guia, pagina: parsed.pagina });
-          }
-
-          if (parsed.token) {
-            accumulatedText += parsed.token;
-            callbacks.onToken(parsed.token);
-          }
-
-          if (parsed.error) {
-            throw new Error(parsed.error);
-          }
-
-          if (parsed.done) {
-            if (parsed.cita_normativa) {
-              metadata = { cita_normativa: parsed.cita_normativa };
-            }
-          }
-        } catch (parseError) {
+          parsed = JSON.parse(dataStr) as StreamEventPayload;
+        } catch {
           // Ignorar fragmentos parciales no JSON
+          continue;
+        }
+
+        if (parsed.event === 'start' && callbacks.onStart) {
+          callbacks.onStart({ guia: parsed.guia, pagina: parsed.pagina });
+        }
+
+        if (parsed.token) {
+          accumulatedText += parsed.token;
+          callbacks.onToken(parsed.token);
+        }
+
+        if (parsed.error) {
+          throw new Error(parsed.error);
+        }
+
+        if (parsed.done) {
+          if (parsed.cita_normativa) {
+            metadata = { cita_normativa: parsed.cita_normativa };
+          }
         }
       }
     }

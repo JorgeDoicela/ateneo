@@ -115,18 +115,17 @@ class AnatomyTutorService:
             return "", None
 
         try:
-            from rag.retriever import retrieve_relevant_chunks
-            chunks = retrieve_relevant_chunks(query, top_k=2)
+            from rag.retriever import retrieve_top_k_chunks
+            chunks = retrieve_top_k_chunks(query, top_k=2)
             if not chunks:
                 return "", None
 
             snippets: List[str] = []
             primary_citation: Optional[Dict[str, Any]] = None
             for idx, ch in enumerate(chunks):
-                meta = ch.get("metadata", {}) or {}
-                guia = meta.get("guia") or meta.get("source") or "GPC Ecuador"
-                pagina = int(meta.get("pagina") or meta.get("page") or 1)
-                texto = (ch.get("text") or ch.get("document") or "").strip()[:550]
+                guia = ch.get("guia_fuente") or ch.get("gpc_id") or "GPC Ecuador"
+                pagina = int(ch.get("pagina") or 1)
+                texto = (ch.get("texto") or "").strip()[:550]
                 if texto:
                     snippets.append(f"[{guia}, p. {pagina}]: {texto}")
                     if idx == 0:
@@ -421,7 +420,7 @@ class AnatomyTutorService:
                     "retroalimentación formativa sobria (máximo 3 líneas, sin emojis). "
                     'Responde estrictamente en JSON: {"explanation_score": 0.0, "feedback": "..."}'
                 )
-                result = llm_gateway.generate_content(
+                result = llm_gateway.generate(
                     prompt=eval_prompt,
                     system_instruction="Eres un evaluador docente de anatomía clínica y fisiopatología.",
                     temperature=0.1,

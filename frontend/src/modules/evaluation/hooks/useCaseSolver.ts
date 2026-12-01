@@ -1,9 +1,10 @@
-import { useState, useCallback, useEffect, FormEvent } from 'react';
+import { useState, useCallback, useEffect, useRef, FormEvent } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import casesApi from '../../cases/api/casesApi';
 import evaluationApi from '../api/evaluationApi';
 import offlineDb from '../../../core/storage/offlineDb';
 import { useClinicalCaseSessionStore } from '../../../core/stores/useClinicalCaseSessionStore';
+import { useAuthStore } from '../../../core/stores/useAuthStore';
 import { FEATURE_FLAGS } from '../../../core/config/featureFlags';
 import type { ClinicalCase, CasePhase, EvaluationResult, PhaseEvaluationResult, NormativeCitation } from '../../../types';
 
@@ -74,9 +75,12 @@ export function useCaseSolver(caseId?: string) {
     ? caso.fases.find((f) => f.fase_numero === currentPhase) || caso.fases[0]
     : null;
 
-  // Restauración profunda de sesión al montar o cambiar caseId
+  const sessionStartedAtRef = useRef<number>(Date.now());
+
+  // Restauración profunda de sesión al montar o cambiar caseId (sin re-disparar al resetear resultado)
   useEffect(() => {
     if (!caseId) return;
+    sessionStartedAtRef.current = Date.now();
 
     const savedSession = getSession(caseId);
     if (savedSession) {
@@ -107,12 +111,16 @@ export function useCaseSolver(caseId?: string) {
     }
 
     // Fallback a caché IndexedDB si existe evaluación previa
+    let active = true;
     offlineDb.getCachedResult(caseId).then((cached) => {
-      if (cached && !resultado) {
-        setResultado(cached);
+      if (active && cached) {
+        setResultado((prev) => prev ?? cached);
       }
     });
-  }, [caseId, getSession, resultado]);
+    return () => {
+      active = false;
+    };
+  }, [caseId, getSession]);
 
   // Guardado continuo del borrador en la fase activa
   const setRespuesta = useCallback(
@@ -139,11 +147,12 @@ export function useCaseSolver(caseId?: string) {
 
       // Si el navegador está desconectado, encolar directamente en Outbox
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
+        const activeUserEmail = useAuthStore.getState().user?.email || 'estudiante@ateneo.local';
         await offlineDb.queueEvaluation({
           case_id: caseId,
           case_title: caso?.titulo || 'Caso Clínico',
           respuesta_estudiante: respuesta || 'Nota de voz clínica registrada',
-          user_email: 'estudiante@ateneo.local',
+          user_email: activeUserEmail,
           tipo: 'single_turn',
         });
 
@@ -376,6 +385,8 @@ export function useCaseSolver(caseId?: string) {
         await offlineDb.cacheEvaluationResult(caseId, finalOutcome);
 
         // 3. Persistir en el Backend relacional (ACID)
+        const elapsedSeconds = Math.max(1, Math.round((Date.now() - sessionStartedAtRef.current) / 1000));
+        const activeUserEmail = useAuthStore.getState().user?.email || 'estudiante@ateneo.local';
         try {
           await evaluationApi.saveEvaluationRecord({
             case_id: caseId,
@@ -383,14 +394,14 @@ export function useCaseSolver(caseId?: string) {
             guia_asociada: caso?.guia_asociada || 'GPC Ecuador',
             score: finalOutcome.score,
             score_max: 10,
-            faithfulness_score: 1.0,
+            faithfulness_score: finalOutcome.faithfulness_score ?? 0.85,
             aciertos: finalOutcome.aciertos,
             omisiones: finalOutcome.omisiones,
             competencias_deficientes: finalOutcome.competencias_deficientes,
             cita_normativa: finalOutcome.cita_normativa,
             citas_normativas: finalOutcome.citas_normativas,
             retroalimentacion_general: finalOutcome.retroalimentacion_general,
-            tiempo_segundos: 180,
+            tiempo_segundos: elapsedSeconds,
             modo_simulacion: 'fases',
             fases_respuestas: Object.fromEntries(
               Object.entries(phaseAnswers).map(([k, v]) => [String(k), String(v)])
@@ -402,7 +413,7 @@ export function useCaseSolver(caseId?: string) {
             case_id: caseId,
             case_title: caso?.titulo || 'Caso Clínico Formativo',
             respuesta_estudiante: JSON.stringify(phaseAnswers),
-            user_email: 'estudiante@ateneo.local',
+            user_email: activeUserEmail,
             tipo: 'single_turn',
           });
         }
@@ -429,7 +440,11 @@ export function useCaseSolver(caseId?: string) {
 
   // Reiniciar caso para reintentar desde cero conscientemente
   const resetCase = useCallback(() => {
-    if (caseId) resetCaseSession(caseId);
+    if (caseId) {
+      resetCaseSession(caseId);
+      void offlineDb.clearCachedResult(caseId);
+    }
+    sessionStartedAtRef.current = Date.now();
     setResultado(null);
     setRespuestaState('');
     setImagenes([]);

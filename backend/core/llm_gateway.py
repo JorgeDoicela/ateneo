@@ -1,6 +1,7 @@
 import time
 import json
 import base64
+import threading
 from enum import Enum
 from typing import List, Tuple, Optional, Dict, Any
 import httpx
@@ -56,8 +57,10 @@ class ResilientLLMGateway:
     y observabilidad completa de cada invocación.
     """
     def __init__(self):
+        self._lock = threading.RLock()
         self._circuit_states: Dict[str, CircuitStatus] = {}
         self._opened_until: Dict[str, float] = {}
+        self._half_open_in_flight: Dict[str, bool] = {}
         self._client: Optional[genai.Client] = None
         self._client_key: Optional[str] = None
 
@@ -65,37 +68,52 @@ class ResilientLLMGateway:
         key = settings.gemini_api_key.strip()
         if not key:
             raise FatalLLMException("GEMINI_API_KEY no está configurada en el archivo de entorno (.env).")
-        if self._client is None or self._client_key != key:
-            self._client = genai.Client(api_key=key)
-            self._client_key = key
-        return self._client
+        with self._lock:
+            if self._client is None or self._client_key != key:
+                timeout_ms = max(10000, int(getattr(settings, "custom_llm_timeout_seconds", 60)) * 1000)
+                try:
+                    self._client = genai.Client(
+                        api_key=key,
+                        http_options=types.HttpOptions(timeout=timeout_ms),
+                    )
+                except Exception:
+                    self._client = genai.Client(api_key=key)
+                self._client_key = key
+            return self._client
 
     def _is_model_available(self, model_name: str) -> bool:
-        status = self._circuit_states.get(model_name, CircuitStatus.CLOSED)
-        if status == CircuitStatus.CLOSED:
-            return True
-
-        now = time.time()
-        cooldown_until = self._opened_until.get(model_name, 0.0)
-
-        if status == CircuitStatus.OPEN:
-            if now >= cooldown_until:
-                self._circuit_states[model_name] = CircuitStatus.HALF_OPEN
-                logger.info(f"Cooldown vencido para '{model_name}'. Estado: HALF_OPEN (probando recuperación)...", extra={"action": "circuit_half_open", "model": model_name})
+        with self._lock:
+            status = self._circuit_states.get(model_name, CircuitStatus.CLOSED)
+            if status == CircuitStatus.CLOSED:
                 return True
-            return False
 
-        if status == CircuitStatus.HALF_OPEN:
+            now = time.time()
+            cooldown_until = self._opened_until.get(model_name, 0.0)
+
+            if status == CircuitStatus.OPEN:
+                if now >= cooldown_until:
+                    self._circuit_states[model_name] = CircuitStatus.HALF_OPEN
+                    self._half_open_in_flight[model_name] = True
+                    logger.info(f"Cooldown vencido para '{model_name}'. Estado: HALF_OPEN (probando recuperación)...", extra={"action": "circuit_half_open", "model": model_name})
+                    return True
+                return False
+
+            if status == CircuitStatus.HALF_OPEN:
+                if self._half_open_in_flight.get(model_name, False):
+                    return False
+                self._half_open_in_flight[model_name] = True
+                return True
+
             return True
-
-        return True
 
     def _record_success(self, model_name: str):
-        prev_status = self._circuit_states.get(model_name, CircuitStatus.CLOSED)
-        if prev_status != CircuitStatus.CLOSED:
-            logger.info(f"Modelo '{model_name}' recuperado con éxito. Circuito RESTABLECIDO a CLOSED.", extra={"action": "circuit_closed", "model": model_name})
-        self._circuit_states[model_name] = CircuitStatus.CLOSED
-        self._opened_until.pop(model_name, None)
+        with self._lock:
+            prev_status = self._circuit_states.get(model_name, CircuitStatus.CLOSED)
+            if prev_status != CircuitStatus.CLOSED:
+                logger.info(f"Modelo '{model_name}' recuperado con éxito. Circuito RESTABLECIDO a CLOSED.", extra={"action": "circuit_closed", "model": model_name})
+            self._circuit_states[model_name] = CircuitStatus.CLOSED
+            self._opened_until.pop(model_name, None)
+            self._half_open_in_flight.pop(model_name, None)
 
     def _record_failure(self, model_name: str, error: Exception):
         err_msg = str(error).lower()
@@ -104,11 +122,25 @@ class ResilientLLMGateway:
 
         # 1. Error Fatal: Credenciales inválidas o no autorizadas
         if "401" in err_msg or "403" in err_msg or "api_key_invalid" in err_msg or "permissiondenied" in err_msg:
+            with self._lock:
+                self._half_open_in_flight.pop(model_name, None)
             raise FatalLLMException(f"Error de autenticación fatal en Gemini con API Key: {error}")
 
-        # 2. Errores Transitorios / De Modelo: 404 (deprecado), 429 (cuota/rate limit), 503 (servidor saturado), timeouts
-        self._circuit_states[model_name] = CircuitStatus.OPEN
-        self._opened_until[model_name] = now + cooldown
+        # 2. Errores de payload de cliente (400 Bad Request): no abrir el circuito global del modelo
+        if ("400" in err_msg or "invalid_argument" in err_msg) and "404" not in err_msg:
+            with self._lock:
+                self._half_open_in_flight.pop(model_name, None)
+            logger.warning(
+                f"Error de payload/argumento (400) en '{model_name}'; circuito preservado: {error}",
+                extra={"action": "llm_client_error", "model": model_name},
+            )
+            return
+
+        # 3. Errores Transitorios / De Modelo: 404 (deprecado), 429 (cuota/rate limit), 503 (servidor saturado), timeouts
+        with self._lock:
+            self._circuit_states[model_name] = CircuitStatus.OPEN
+            self._opened_until[model_name] = now + cooldown
+            self._half_open_in_flight.pop(model_name, None)
 
         summary = "404 No Disponible/Deprecado" if "404" in err_msg else (
             "429 Cuota/Rate Limit" if "429" in err_msg or "resource_exhausted" in err_msg else (
@@ -483,38 +515,58 @@ class ResilientLLMGateway:
                 "stream": True
             }
 
+            client = httpx.Client(timeout=timeout_sec)
+            stream_ctx = None
             try:
-                def _stream_iterator():
-                    with httpx.Client(timeout=timeout_sec) as client:
-                        with client.stream("POST", url, json=payload, headers=headers) as resp:
-                            if resp.status_code in (401, 403):
-                                raise FatalLLMException(f"Error de autenticación fatal en endpoint {url}: HTTP {resp.status_code}")
-                            resp.raise_for_status()
-                            for line in resp.iter_lines():
-                                if not line:
-                                    continue
-                                line_str = line.strip()
-                                if line_str.startswith("data:"):
-                                    line_data = line_str[5:].strip()
-                                    if line_data == "[DONE]":
-                                        break
-                                    try:
-                                        chunk_obj = json.loads(line_data)
-                                        choices = chunk_obj.get("choices", [])
-                                        if choices:
-                                            delta = choices[0].get("delta", {})
-                                            token = delta.get("content")
-                                            if token:
-                                                yield token
-                                    except Exception:
-                                        pass
-                    self._record_success(model_name)
+                stream_ctx = client.stream("POST", url, json=payload, headers=headers)
+                resp = stream_ctx.__enter__()
+                if resp.status_code in (401, 403):
+                    stream_ctx.__exit__(None, None, None)
+                    client.close()
+                    raise FatalLLMException(f"Error de autenticación fatal en endpoint {url}: HTTP {resp.status_code}")
+                resp.raise_for_status()
+
+                def _stream_iterator(_client=client, _ctx=stream_ctx, _resp=resp, _model=model_name):
+                    try:
+                        for line in _resp.iter_lines():
+                            if not line:
+                                continue
+                            line_str = line.strip()
+                            if line_str.startswith("data:"):
+                                line_data = line_str[5:].strip()
+                                if line_data == "[DONE]":
+                                    break
+                                try:
+                                    chunk_obj = json.loads(line_data)
+                                    choices = chunk_obj.get("choices", [])
+                                    if choices:
+                                        delta = choices[0].get("delta", {})
+                                        token = delta.get("content")
+                                        if token:
+                                            yield token
+                                except Exception:
+                                    pass
+                        self._record_success(_model)
+                    except Exception as stream_err:
+                        self._record_failure(_model, stream_err)
+                        raise
+                    finally:
+                        try:
+                            _ctx.__exit__(None, None, None)
+                        finally:
+                            _client.close()
 
                 return _stream_iterator()
 
             except FatalLLMException:
                 raise
             except Exception as err:
+                if stream_ctx is not None:
+                    try:
+                        stream_ctx.__exit__(type(err), err, err.__traceback__)
+                    except Exception:
+                        pass
+                client.close()
                 self._record_failure(model_name, err)
 
         raise AllModelsExhaustedException("Todos los modelos de la cascada fallaron al iniciar streaming OpenAI-Compatible.")

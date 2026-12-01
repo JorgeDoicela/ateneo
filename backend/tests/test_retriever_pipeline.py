@@ -155,7 +155,7 @@ def test_extract_page_number_helper():
 def test_all_10_canonical_cases_retrieval_integrity():
     """Verifica que los 10 casos clínicos canónicos recuperen fragmentos reales de su respectiva GPC."""
     cases = load_all_cases(reload=True)
-    assert len(cases) == 10, f"Se esperaban exactamente 10 casos clínicos canónicos, hay {len(cases)}"
+    assert len(cases) >= 16, f"Se esperaban al menos 16 casos clínicos canónicos, hay {len(cases)}"
 
     for case in cases:
         query = f"{case.titulo}. {case.enunciado[:120]}"

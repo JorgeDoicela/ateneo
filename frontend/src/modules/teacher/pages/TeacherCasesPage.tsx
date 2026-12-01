@@ -452,7 +452,7 @@ export const TeacherCasesPage: React.FC = () => {
                     <span className={`w-4 h-4 rounded-full border flex items-center justify-center text-[10px] ${
                       modalResolutionMode === 'individual' ? 'border-[#0b57d0] bg-[#0b57d0] text-white' : 'border-slate-300'
                     }`}>
-                      {modalResolutionMode === 'individual' ? '✓' : ''}
+                      {modalResolutionMode === 'individual' ? <Check className="w-2.5 h-2.5" /> : null}
                     </span>
                   </div>
                   <div>
@@ -479,7 +479,7 @@ export const TeacherCasesPage: React.FC = () => {
                     <span className={`w-4 h-4 rounded-full border flex items-center justify-center text-[10px] ${
                       modalResolutionMode === 'grupal' ? 'border-[#0b57d0] bg-[#0b57d0] text-white' : 'border-slate-300'
                     }`}>
-                      {modalResolutionMode === 'grupal' ? '✓' : ''}
+                      {modalResolutionMode === 'grupal' ? <Check className="w-2.5 h-2.5" /> : null}
                     </span>
                   </div>
                   <div>

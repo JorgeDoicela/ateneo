@@ -29,7 +29,6 @@ export function useAnatomyTelemetry() {
   const cutawayActive = useAnatomyStore((s) => s.cutawayActive);
   const isolateSelected = useAnatomyStore((s) => s.isolateSelected);
   const pathologyMode = useAnatomyStore((s) => s.pathologyMode);
-  const socraticMode = useAnatomyStore((s) => s.socraticMode);
 
   const flush = useCallback(() => {
     if (queueRef.current.length === 0) return;
@@ -129,9 +128,14 @@ export function useAnatomyTelemetry() {
     }
   }, [pathologyMode, recordEvent]);
 
+  const prevOrganIdRef = useRef<string>(activeOrganId);
+
   useEffect(() => {
-    recordEvent('organ_switch', { metadata: { organ_id: activeOrganId, socraticMode } });
-  }, [activeOrganId, socraticMode, recordEvent]);
+    if (prevOrganIdRef.current !== activeOrganId) {
+      prevOrganIdRef.current = activeOrganId;
+      recordEvent('organ_switch', { metadata: { organ_id: activeOrganId } });
+    }
+  }, [activeOrganId, recordEvent]);
 
   return { recordEvent, flush };
 }

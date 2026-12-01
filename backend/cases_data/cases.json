@@ -6,7 +6,7 @@
       "titulo": "Gestante con Trastorno Hipertensivo y Signos de Criterio de Severidad",
       "imagen_url": "/static/images/preeclampsia_lab.jpg",
       "enunciado": "Gestante de 32 semanas por FUM, 28 años de edad, acude al servicio de urgencias por presentar cefalea holocraneana intensa de inicio reciente, fosfenos y epigastralgia en barra.\n\n**Examen físico:**\n- **Presión Arterial:** 165/110 mmHg (confirmada en dos tomas separadas por 15 minutos en decúbito lateral izquierdo).\n- **Neurológico:** Reflejos osteotendinosos exaltados (+++/++++).\n- **Examen de orina:** Proteinuria cualitativa con tirilla de +++.",
-      "pregunta": "De acuerdo con la GPC de Trastornos Hipertensivos del MSP Ecuador:\n1. Identifique el diagnóstico clínico específico.\n2. Establezca el manejo farmacológico normado de prevención de eclampsia (Sulfato de Magnesio: esquema Zuspan).\n3. Indique la conducta antihipertensiva de emergencia (fármacos de primera línea y vías de administración).",
+      "pregunta": "De acuerdo con la GPC de Trastornos Hipertensivos del Embarazo (Ecuador):\n1. Identifique el diagnóstico clínico específico y los criterios de severidad presentes.\n2. Establezca el esquema farmacológico normado para la prevención de eclampsia (fármaco, dosis de carga y mantenimiento).\n3. Indique la conducta antihipertensiva de emergencia de primera línea y la vía de administración.",
       "nivel_esperado": "pregrado_avanzado",
       "fragmento_gpc_ideal_id": "gpc_MSP_Trastornos-hipertensivos-del-embarazo-con-portada-3_chunk_0082",
       "competencias_activadas": [
@@ -35,7 +35,7 @@
             "/static/images/preeclampsia_lab.jpg"
           ],
           "datos_revelados": "**Analítica de urgencias:**\n- **Examen de orina:** Proteinuria con tirilla reactiva +++ (estimada > 300 mg/dL).\n- **Plaquetas:** 92.000 /uL (trombocitopenia moderada).\n- **Creatinina sérica:** 1.2 mg/dL (elevación respecto a niveles basales del embarazo).\n- **TGO (AST):** 96 U/L | **TGP (ALT):** 105 U/L (duplicación de enzimas hepáticas).\n- **LDH:** 680 U/L (indica hemólisis y daño tisular).",
-          "pregunta_evaluativa": "Interprete los resultados de laboratorio identificando los órganos blanco afectados (plaquetario, hepático y renal) y ratifique el diagnóstico definitivo normado por el MSP (Preeclampsia con Criterios de Severidad).",
+          "pregunta_evaluativa": "Interprete los resultados de laboratorio identificando los órganos blanco afectados y ratifique el diagnóstico definitivo conforme a la GPC Ecuador.",
           "ejes_evaluados": [
             "diagnóstico",
             "seguimiento"
@@ -46,7 +46,7 @@
           "titulo": "Fase 3: Prescripción de Neuroprotección y Conducta Obstétrica",
           "descripcion": "Confirmación de Preeclampsia con Criterios de Severidad. Requiere profilaxis de eclampsia y control tensional urgente.",
           "datos_revelados": "**Monitoreo continuo y diuresis:**\n- Sonda vesical a permanencia con bolsa recolectora: Diuresis de 35 ml/h.\n- Registro cardiotocográfico: FCF 140 lpm, variabilidad conservada, sin desaceleraciones.",
-          "pregunta_evaluativa": "Prescriba el esquema de neuroprotección con Sulfato de Magnesio normado por el MSP (Esquema Zuspan: dosis de carga y mantenimiento), el fármaco antihipertensivo de primera línea para crisis (Hidralazina / Labetalol / Nifedipino VO) y determine la conducta obstétrica de finalización del embarazo.",
+          "pregunta_evaluativa": "Prescriba el esquema de neuroprotección normado (dosis de carga y mantenimiento), el fármaco antihipertensivo de primera línea para crisis hipertensiva y determine la conducta obstétrica de finalización del embarazo.",
           "ejes_evaluados": [
             "tratamiento",
             "prevención",
@@ -75,7 +75,7 @@
           "titulo": "Fase 1: Activación de Código Rojo y Clasificación del Choque",
           "descripcion": "Paciente de 22 años, primigesta, finaliza parto vaginal hace 20 minutos tras trabajo de parto prolongado. Presenta sangrado transvaginal rutilante abundante estimado en 800 ml con descompensación hemodinámica.",
           "datos_revelados": "**Signos vitales y estado clínico:**\n- **Presión Arterial:** 85/50 mmHg\n- **Frecuencia Cardíaca:** 125 lpm\n- **Llenado capilar:** 4 segundos\n- **Sensorio:** Ansiosa, pálida, diaforética y con frialdad distal.",
-          "pregunta_evaluativa": "Active el Código Rojo obstétrico, clasifique el grado de choque hipovolémico según la tabla de severidad del MSP Ecuador (choque moderado) e indique las medidas de resucitación hemodinámica inicial (oxigenoterapia y accesos venosos).",
+          "pregunta_evaluativa": "Active el protocolo obstétrico de emergencia correspondiente, clasifique el grado de choque hipovolémico según la tabla de severidad de la GPC Ecuador e indique las medidas de resucitación hemodinámica inicial.",
           "ejes_evaluados": [
             "diagnóstico"
           ]
@@ -85,7 +85,7 @@
           "titulo": "Fase 2: Diagnóstico Etiológico y Maniobras de Contención",
           "descripcion": "Equipo multidisciplinario en sala de partos. Se realiza exploración dirigida del canal de parto y evaluación uterina.",
           "datos_revelados": "**Hallazgos exploratorios:**\n- **Palpación abdominal:** Útero flácido, por encima de la cicatriz umbilical, sin globo de seguridad de Pinard.\n- **Especuloscopía:** Cérvix y paredes vaginales íntegros, sin desgarros del canal blando.\n- **Placenta y membranas:** Revisión confirma alumbramiento íntegro de cotiledones y membranas ovulares.",
-          "pregunta_evaluativa": "Identifique la etiología del sangrado aplicando la regla de las 4T de la GPC del MSP (Tono: Atonía Uterina) e indique la maniobra física no farmacológica inmediata de compresión mientras se administran los uterotónicos.",
+          "pregunta_evaluativa": "Identifique la etiología del sangrado aplicando la regla de las 4T de la GPC Ecuador e indique la maniobra física no farmacológica inmediata de contención mientras se administran los fármacos.",
           "ejes_evaluados": [
             "diagnóstico",
             "tratamiento"
@@ -96,7 +96,7 @@
           "titulo": "Fase 3: Farmacoterapia Uterotónica Escalonada y Hemoderivados",
           "descripcion": "Se mantiene masaje uterino bimanual y reposición de cristaloides tibios a chorro. Se requiere hemostasia farmacológica rápida.",
           "datos_revelados": "**Monitorización a los 10 minutos de reanimación:**\n- Sangrado transvaginal persiste moderado.\n- Dos vías periféricas con catéter calibre 16G permeables pasando Lactato Ringer.\n- Sonda Foley instalada con orina clara.",
-          "pregunta_evaluativa": "Prescriba la secuencia farmacológica de uterotónicos de primera y segunda línea normada por el MSP (Oxitocina infusión, Metilergonovina/Ergometrina y Misoprostol sublingual/rectal), y señale la indicación de colocación de balón de taponamiento hidrostático intrauterino (Bakri).",
+          "pregunta_evaluativa": "Prescriba la secuencia farmacológica escalonada de uterotónicos de primera y segunda línea (dosis y vías) y señale la indicación de taponamiento hidrostático intrauterino.",
           "ejes_evaluados": [
             "tratamiento",
             "seguimiento"
@@ -125,7 +125,7 @@
           "titulo": "Fase 1: Identificación y Captación del Sintomático Respiratorio",
           "descripcion": "Paciente masculino de 35 años acude a consulta de medicina general por tos persistente con expectoración de 21 días, diaforesis nocturna y pérdida de peso.",
           "datos_revelados": "**Examen físico y signos vitales:**\n- **Signos vitales:** PA 115/70 mmHg, FC 82 lpm, FR 18 rpm, Temperatura 37.6 °C.\n- **Antropometría:** Talla 1.68 m, Peso 52 kg, IMC 18.4 kg/m².\n- **Auscultación:** Estertores crepitantes localizados en ápex pulmonar derecho.",
-          "pregunta_evaluativa": "Defina la condición operacional del paciente según el Programa Nacional de Control de la Tuberculosis del MSP Ecuador (Sintomático Respiratorio) e indique la prueba diagnóstica microbiológica inmediata de bajo costo en el primer nivel de atención.",
+          "pregunta_evaluativa": "Defina la condición operacional del paciente según la GPC de Tuberculosis de Ecuador e indique la prueba diagnóstica microbiológica inmediata en el primer nivel de atención.",
           "ejes_evaluados": [
             "diagnóstico",
             "prevención"
@@ -140,7 +140,7 @@
             "/static/images/tb_rx_cavitacion.jpg"
           ],
           "datos_revelados": "**Reporte microbiológico y radiológico:**\n- **Baciloscopía (Ziehl-Neelsen):** Muestra 1 (+), Muestra 2 (++).\n- **GeneXpert MTB/RIF:** Complejo Mycobacterium tuberculosis DETECTADO. Resistencia a Rifampicina: NO DETECTADA (Sensible).\n- **Radiografía de tórax:** Infiltrado cavitario apical derecho con áreas de consolidación periférica.",
-          "pregunta_evaluativa": "Interprete los resultados para clasificar el caso clínico (Tuberculosis Pulmonar Bacteriológicamente Confirmada Sensible) y detalle los tamizajes serológicos y metabólicos complementarios que deben solicitarse de rigor normado.",
+          "pregunta_evaluativa": "Interprete los resultados para clasificar el caso clínico y detalle los tamizajes serológicos y metabólicos complementarios que deben solicitarse de rigor normado.",
           "ejes_evaluados": [
             "diagnóstico",
             "examenes_complementarios"
@@ -151,7 +151,7 @@
           "titulo": "Fase 3: Prescripción del Esquema TAES/DOTS y Estudio de Contactos",
           "descripcion": "Confirmada tuberculosis pulmonar sensible en paciente de 52 kg. Se requiere iniciar terapia combinada estrictamente supervisada.",
           "datos_revelados": "**Perfil serológico y entorno familiar:**\n- Serología para VIH no reactiva. Glucemia y transaminasas basales dentro de límites normales.\n- Núcleo familiar: Convive con esposa y dos hijos de 3 y 7 años.",
-          "pregunta_evaluativa": "Formule el esquema terapéutico normado por el MSP (Fase Inicial 2HRZE y Fase de Consolidación 4HR en dosis fija combinada), defina los controles bacteriológicos mensuales y la conducta de estudio y quimioprofilaxis con Isoniazida en sus contactos intradomiciliarios.",
+          "pregunta_evaluativa": "Formule el esquema terapéutico normado (fase inicial y de consolidación en dosis fija combinada), defina los controles bacteriológicos mensuales y la conducta de estudio y profilaxis en contactos intradomiciliarios.",
           "ejes_evaluados": [
             "tratamiento",
             "prevención",
@@ -165,7 +165,7 @@
       "guia_asociada": "gpc_VIH_acuerdo_ministerial05-07-2019.pdf",
       "titulo": "Diagnóstico Nuevo de Infección por VIH y Protocolo de Inicio de TARV",
       "enunciado": "Paciente masculino de 29 años, acude con prueba rápida de screening para VIH reactiva, confirmada por ensayo inmunoabsorbente / Western Blot.\n\n**Laboratorio:**\n- **Recuento de Linfocitos CD4:** 210 células/mm³\n- **Carga Viral VIH-1:** 120,000 copias/ml\n- Sin evidencia clínica de infecciones oportunistas en sistema nervioso central o pulmonar.",
-      "pregunta": "Según el Acuerdo Ministerial del MSP Ecuador:\n1. Indique la conducta de inicio del Tratamiento Antirretroviral (TARV).\n2. Especifique el esquema preferente de primera línea en adultos (TLD).\n3. Determine la indicación de profilaxis primaria antimicrobiana para infecciones oportunistas.",
+      "pregunta": "Conforme a la GPC de Atención Integral de VIH de Ecuador:\n1. Clasifique el estadio clínico e inmunológico del paciente.\n2. Determine las pruebas basales y la profilaxis de infecciones oportunistas requeridas antes de iniciar terapia.\n3. Prescriba el esquema antirretroviral de primera línea recomendado.",
       "nivel_esperado": "pregrado_avanzado",
       "competencias_activadas": [
         "examenes_complementarios",
@@ -180,7 +180,7 @@
           "titulo": "Fase 1: Confirmación Diagnóstica y Estadificación Clínica Inicial",
           "descripcion": "Paciente masculino de 29 años acude a la Unidad de Atención Integral (UAI) con dos pruebas rápidas de tamizaje reactivas.",
           "datos_revelados": "**Evaluación clínica y confirmación:**\n- Inmunoensayo confirmatorio de 4ta generación (Ag p24 + Ac anti-VIH 1/2) REACTIVO.\n- Examen físico: Afebril, estado general conservado, sin lesiones orofaríngeas ni adenopatías periféricas palpables.\n- Auscultación cardiopulmonar sin hallazgos patológicos.",
-          "pregunta_evaluativa": "Establezca la conducta médica inicial de asesoría post-prueba, estadificación clínica OMS (Estadio Clínico 1 asintomático) y los pasos inmediatos para vinculación efectiva al programa TARV.",
+          "pregunta_evaluativa": "Clasifique el estadio clínico inicial según la OMS/GPC Ecuador e indique la batería de confirmación diagnóstica y evaluación inmunológica basal.",
           "ejes_evaluados": [
             "diagnóstico",
             "prevención"
@@ -191,7 +191,7 @@
           "titulo": "Fase 2: Evaluación Inmunovirológica y Profilaxis Antimicrobiana",
           "descripcion": "Se obtienen resultados de la analítica basal previa al inicio de los antirretrovirales.",
           "datos_revelados": "**Panel inmunológico e infeccioso:**\n- **Recuento de Linfocitos T CD4:** 210 células/mm³ (14%).\n- **Carga Viral VIH-1:** 120.000 copias/ml.\n- **Serologías:** VDRL no reactiva, AgsVHB negativo, Anti-VHC negativo.\n- **Descarte de Tuberculosis:** Baciloscopía negativa y radiografía de tórax normal.",
-          "pregunta_evaluativa": "Interprete el nivel de inmunodepresión según el recuento de CD4, determine la indicación de profilaxis antimicrobiana primaria (Cotrimoxazol para Pneumocystis jirovecii) y establezca la ventana temporal para el inicio de antirretrovirales.",
+          "pregunta_evaluativa": "Interprete el recuento inmunológico y determine la profilaxis antimicrobiana obligatoria para infecciones oportunistas, así como el tamizaje de coinfecciones.",
           "ejes_evaluados": [
             "diagnóstico",
             "prevención"
@@ -202,7 +202,7 @@
           "titulo": "Fase 3: Prescripción de TARV Preferente y Seguimiento Virologico",
           "descripcion": "Sin contraindicaciones biológicas ni infecciones oportunistas activas. Paciente preparado para iniciar tratamiento de por vida.",
           "datos_revelados": "**Función orgánica basal:**\n- Creatinina sérica: 0.8 mg/dL (TFGe > 90 ml/min/1.73 m²).\n- Transaminasas y perfil lipídico dentro de rangos normales.",
-          "pregunta_evaluativa": "Prescriba el esquema de primera línea preferente en adultos normado por el Acuerdo Ministerial del MSP Ecuador (TLD: Tenofovir Disoproxil Fumarato + Lamivudina + Dolutegravir en combinación a dosis fija única diaria) y defina el monitoreo de carga viral para constatar supresión virológica indetectable.",
+          "pregunta_evaluativa": "Prescriba el esquema preferido de terapia antirretroviral (TARV) de primera línea normado en Ecuador, su posología y el plan de seguimiento de carga viral.",
           "ejes_evaluados": [
             "tratamiento",
             "seguimiento"
@@ -216,7 +216,7 @@
       "titulo": "Paciente con Hipertensión Arterial Primaria Grado 2 y Riesgo Cardiovascular",
       "imagen_url": "/static/images/hta_ecg.jpg",
       "enunciado": "Paciente femenina de 58 años, acude a consulta externa de medicina general para chequeo preventivo. Refiere cefalea occipital matutina ocasional de 2 meses de evolución.\n\n**Signos vitales (promedio de 3 tomas en días distintos):**\n- **Presión Arterial:** 155/96 mmHg\n- **Frecuencia Cardíaca:** 74 lpm\n- **IMC:** 27.8 kg/m² (sobrepeso)\n\n**Laboratorio y Paraclínicos:**\n- **Creatinina sérica:** 0.9 mg/dL\n- **Glucemia en ayunas:** 98 mg/dL\n- **Colesterol total:** 230 mg/dL\n- **Electrocardiograma (ECG):** Signos de sobrecarga ventricular izquierda (Sokolow-Lyon > 35 mm).",
-      "pregunta": "De acuerdo con la GPC de Hipertensión Arterial del MSP Ecuador:\n1. Clasifique el estadio clínico de la presión arterial (HTA Grado 2).\n2. Defina la meta terapéutica de presión arterial (< 140/90 mmHg).\n3. Fundamente el esquema farmacológico de primera línea normado (terapia combinada dual en dosis fija: IECA o ARA-II asociado a Calcioantagonista o Tiazida a dosis bajas).",
+      "pregunta": "De acuerdo con la GPC de Hipertensión Arterial de Ecuador:\n1. Clasifique el estadio hipertensivo y estratifique el riesgo cardiovascular global.\n2. Establezca la meta de presión arterial objetivo.\n3. Prescriba la terapia farmacológica inicial recomendada y las medidas no farmacológicas.",
       "nivel_esperado": "pregrado_intermedio",
       "modo_simulacion": "fases",
       "fases": [
@@ -225,7 +225,7 @@
           "titulo": "Fase 1: Anamnesis y Sospecha Diagnóstica",
           "descripcion": "Paciente femenina de 58 años con cefalea occipital matutina y PA promedio de 155/96 mmHg en tomas repetidas.",
           "datos_revelados": "**Signos vitales:**\n- **Presión Arterial:** 155/96 mmHg\n- **Frecuencia Cardíaca:** 74 lpm\n- **IMC:** 27.8 kg/m²\n- Sin focalidad neurológica ni signos de alarma agudos.",
-          "pregunta_evaluativa": "Clasifique el estadio clínico de la presión arterial según la GPC del MSP Ecuador (HTA Grado 2) y detalle su sospecha diagnóstica inicial.",
+          "pregunta_evaluativa": "Clasifique el grado de hipertensión arterial según los criterios de la GPC Ecuador e identifique los factores de riesgo cardiovascular presentes.",
           "ejes_evaluados": [
             "diagnóstico"
           ]
@@ -250,7 +250,7 @@
           "titulo": "Fase 3: Prescripción Terapéutica y Monitoreo",
           "descripcion": "Confirmación diagnóstica: HTA Grado 2 con daño de órgano blanco (HVI) y dislipidemia moderada.",
           "datos_revelados": "**Función renal y metabólica:**\n- Función renal conservada sin proteinuria.\n- Buena adherencia potencial al tratamiento no farmacológico y farmacológico.",
-          "pregunta_evaluativa": "Prescriba el esquema farmacológico de primera línea en combinación dual fija normado por el MSP (IECA/ARA-II + Calcioantagonista), defina la meta terapéutica de PA (< 140/90 mmHg) y el intervalo de control.",
+          "pregunta_evaluativa": "Formule el esquema farmacológico combinado de primera línea según la GPC Ecuador, defina la meta tensional objetivo y el intervalo de control de seguimiento.",
           "ejes_evaluados": [
             "tratamiento",
             "prevención",
@@ -271,7 +271,7 @@
       "guia_asociada": "guia_prevencion_diagnostico_tratamiento_enfermedad_renal_cronica_2018.pdf",
       "titulo": "Evaluación de Enfermedad Renal Crónica en Paciente Diabético e Hipertenso",
       "enunciado": "Paciente masculino de 64 años, con antecedente de Diabetes Mellitus Tipo 2 e Hipertensión Arterial de 10 años de evolución. Acude a control anual de rutina en medicina interna, asintomático.\n\n**Laboratorio y Función Renal:**\n- **Creatinina sérica:** 1.8 mg/dL\n- **Tasa de Filtrado Glomerular estimada (TFGe / CKD-EPI):** 38 ml/min/1.73 m²\n- **Cociente Albúmina/Creatinina en orina aislada (RAC):** 180 mg/g\n- **Hemoglobina Glicosilada (HbA1c):** 7.4%\n- **Presión Arterial:** 138/84 mmHg",
-      "pregunta": "Según la GPC de Enfermedad Renal Crónica del MSP Ecuador y criterios KDIGO:\n1. Estadifique la Enfermedad Renal Crónica combinando categoría de FG (G3b: 30-44 ml/min/1.73 m²) y categoría de albuminuria (A2: 30-300 mg/g).\n2. Estratifique el riesgo de progresión y complicaciones cardiovasculares.\n3. Describa las medidas de nefroprotección y ajuste farmacológico de primera línea (IECA o ARA-II, metas de PA y glucemia, restricción de nefrotóxicos).",
+      "pregunta": "Conforme a la GPC de Enfermedad Renal Crónica de Ecuador:\n1. Clasifique el estadio de ERC según TFGe y categoría de albuminuria (KDIGO).\n2. Indique la terapia farmacológica nefroprotectora y las metas tensionales y glucémicas.\n3. Defina los criterios normados de referencia a nefrología.",
       "nivel_esperado": "pregrado_avanzado",
       "competencias_activadas": [
         "examenes_complementarios",
@@ -297,7 +297,7 @@
           "titulo": "Fase 2: Estadificación KDIGO (TFGe y Albuminuria)",
           "descripcion": "Se reciben resultados de creatinina sérica y muestra de orina aislada matutina.",
           "datos_revelados": "**Perfil renal y metabólico:**\n- **Creatinina sérica:** 1.8 mg/dL\n- **TFGe (CKD-EPI):** 38 ml/min/1.73 m²\n- **Razón Albúmina/Creatinina en orina (RAC):** 180 mg/g (microalbuminuria persistente confirmada).\n- **HbA1c:** 7.4% | **Potasio sérico:** 4.7 mEq/L",
-          "pregunta_evaluativa": "Estadifique la Enfermedad Renal Crónica cruzando la categoría de filtrado glomerular (G3b) y la categoría de albuminuria (A2) según los criterios KDIGO/MSP, y determine el riesgo de progresión y eventos cardiovasculares.",
+          "pregunta_evaluativa": "Clasifique el estadio de Enfermedad Renal Crónica combinando tasa de filtración glomerular y albuminuria según los criterios de la GPC Ecuador.",
           "ejes_evaluados": [
             "diagnóstico",
             "seguimiento"
@@ -308,7 +308,7 @@
           "titulo": "Fase 3: Prescripción Nefroprotectora y Adecuación Terapéutica",
           "descripcion": "Confirmada ERC estadio G3bA2. Requiere reajuste de medicamentos y directrices de protección renal.",
           "datos_revelados": "**Plan de tratamiento actual:**\n- Recibe Enalapril 10 mg/día y Metformina 850 mg cada 12 horas.\n- No refiere uso reciente de AINEs ni contrastes iodados.",
-          "pregunta_evaluativa": "Prescriba las medidas de nefroprotección normadas (ajuste de IECA/ARA-II, ajuste o suspensión de antidiabéticos según TFGe < 45 ml/min), defina las metas de PA (< 130/80 mmHg), restricción proteica y criterios de interconsulta a nefrología.",
+          "pregunta_evaluativa": "Prescriba el manejo nefroprotector de primera línea, establezca las metas de control tensional y determine si el paciente cumple criterios de referencia oportuna a nefrología.",
           "ejes_evaluados": [
             "tratamiento",
             "prevención",
@@ -321,9 +321,9 @@
       "id": "case_ehirn_01",
       "guia_asociada": "gpc_ehirn2019.pdf",
       "titulo": "Recién Nacido a Término con Encefalopatía Hipóxico-Isquémica (EHI-RN)",
-      "imagen_url": "/static/images/ehirn_coagulograma.png",
+      "imagen_url": null,
       "enunciado": "Recién nacido a término (39 semanas de gestación, peso 3,200 g), producto de parto vaginal complicado por desprendimiento prematuro de placenta normoinserta y sufrimiento fetal agudo. Presenta líquido amniótico meconial espeso, apnea y bradicardia severa al nacer, requiriendo reanimación neonatal avanzada con intubación endotraqueal.\n\n**Evaluación Neonatal Inmediata:**\n- **Puntuación de APGAR:** 2 al minuto 1 | 3 a los 5 minutos\n- **Gasometría de cordón umbilical:** pH 6.95, PaCO2 58 mmHg, HCO3 12 mmol/L, Exceso de Bases (EB) -16 mmol/L\n\n**Evolución a las 2 horas de vida:**\n- Letargia marcada e hipotonía generalizada\n- Reflejos arcaicos (succión y moro) ausentes\n- Crisis convulsivas sutiles (movimientos de pedaleo y parpadeo repetitivo)",
-      "pregunta": "Conforme a la GPC oficial de Encefalopatía Hipóxico-Isquémica (EHI-RN) del MSP Ecuador:\n1. Clasifique la gravedad del cuadro clínico según la escala de Sarnat (EHI Moderada-Grave / Estadio II-III).\n2. Determine los criterios e indicación de inicio de Hipotermia Terapéutica corporal total antes de las 6 horas de vida.\n3. Establezca las directrices de neuroprotección, soporte hemodinámico y control metabólico en UCIN.",
+      "pregunta": "De acuerdo con la GPC de Encefalopatía Hipóxico-Isquémica del Recién Nacido (Ecuador):\n1. Clasifique la severidad clínica según la escala de Sarnat.\n2. Determine si el neonato cumple criterios de inclusión para terapia neuroprotectora.\n3. Especifique la ventana terapéutica, temperatura diana, duración del tratamiento y manejo de crisis convulsivas.",
       "nivel_esperado": "pregrado_avanzado",
       "competencias_activadas": [
         "semiologia_anamnesis",
@@ -347,12 +347,8 @@
           "fase_numero": 2,
           "titulo": "Fase 2: Evaluación Neurológica y Estadificación de Sarnat",
           "descripcion": "El paciente ingresa a la Unidad de Cuidados Intensivos Neonatales (UCIN) a las 2 horas de vida para examen neurológico seriado.",
-          "imagen_url": "/static/images/ehirn_coagulograma.png",
-          "estudios_adjuntos": [
-            "/static/images/ehirn_coagulograma.png"
-          ],
           "datos_revelados": "**Examen neurológico neonatal:**\n- **Sensorio:** Letárgico con respuesta mínima a estímulos dolorosos.\n- **Tono y postura:** Hipotonía generalizada con disminución de movimientos espontáneos.\n- **Reflejos arcaicos:** Reflejo de succión y reflejo de Moro completamente ausentes.\n- **Actividad paroxística:** Movimientos convulsivos sutiles de pedaleo y parpadeo repetitivo.\n- **Coagulograma paraclínico:** Plaquetas 105.000 /uL, TP e INR prolongados.",
-          "pregunta_evaluativa": "Clasifique el grado de encefalopatía hipóxico-isquémica según la escala de Sarnat (Estadio II / Moderada a Grave) e interprete los criterios de elegibilidad para neuromonitoreo y neuroprotección activa.",
+          "pregunta_evaluativa": "Integre los hallazgos gasométricos y neurológicos para clasificar el estadio de encefalopatía según Sarnat y verificar los criterios de elegibilidad terapéutica.",
           "ejes_evaluados": [
             "diagnóstico",
             "correlacion_multimodal"
@@ -363,7 +359,7 @@
           "titulo": "Fase 3: Protocolo de Hipotermia Terapéutica y Soporte en UCIN",
           "descripcion": "Neonato de 2.5 horas de vida con EHI moderada-grave confirmada, dentro de la ventana terapéutica crítica de 6 horas.",
           "datos_revelados": "**Monitorización invasiva en UCIN:**\n- Sensor de temperatura esofágica/rectal continua colocado.\n- Cateterismo venoso y arterial umbilical permeable.",
-          "pregunta_evaluativa": "Indique los parámetros de inducción y mantenimiento de Hipotermia Terapéutica corporal total normados por el MSP (temperatura diana de 33.5 °C a 34.5 °C durante 72 horas y recalentamiento a 0.5 °C/h), y prescriba el anticonvulsivante de primera línea (Fenobarbital 20 mg/kg IV).",
+          "pregunta_evaluativa": "Prescriba el protocolo de neuroprotección normado (temperatura objetivo, duración y ritmo de recalentamiento) y el anticonvulsivante de primera línea con su dosis.",
           "ejes_evaluados": [
             "tratamiento",
             "seguimiento"
@@ -375,9 +371,9 @@
       "id": "case_nac_01",
       "guia_asociada": "GPC_neumonía-adquirida_2017.pdf",
       "titulo": "Preescolar con Neumonía Adquirida en la Comunidad Grave y Criterios de Hospitalización",
-      "imagen_url": "/static/images/neumonia_rx.png",
+      "imagen_url": null,
       "enunciado": "Paciente masculino de 3 años de edad (peso 14 kg), es llevado a emergencias por presentar fiebre de 38.9 °C de 3 días de evolución, tos frecuente, decaimiento e hiporexia. Desde hace 8 horas presenta taquipnea y dificultad respiratoria progresiva.\n\n**Examen físico y signos vitales:**\n- **Frecuencia Cardíaca:** 138 lpm\n- **Frecuencia Respiratoria:** 46 rpm (taquipnea para rango de 1 a 5 años: >= 40 rpm)\n- **Saturación O2:** 89% al aire ambiente\n- **Temperatura:** 38.9 °C axilar\n- **Estado general:** Letárgico, tiraje subcostal e intercostal marcado, aleteo nasal\n- **Auscultación pulmonar:** Estertores crepitantes y disminución del murmullo vesicular en base pulmonar derecha",
-      "pregunta": "De acuerdo con la GPC de Neumonía Adquirida en la Comunidad en Pediatría del MSP Ecuador:\n1. Identifique los signos de gravedad clínica y criterios de ingreso hospitalario inmediato.\n2. Indique el manejo inicial de soporte oxigenatorio y monitoreo continuo.\n3. Prescriba el esquema antibiótico empírico parenteral de primera línea normado por el MSP (Ampicilina parenteral 150-200 mg/kg/día IV cada 6 horas).",
+      "pregunta": "Conforme a la GPC de Neumonía Adquirida en la Comunidad en pediatría (Ecuador):\n1. Identifique los signos de gravedad y determine si requiere hospitalización.\n2. Señale el agente etiológico bacteriano más frecuente en este grupo etario.\n3. Prescriba la antibioticoterapia empírica inicial (fármaco, dosis por kg/día, vía e intervalo) y medidas de soporte.",
       "nivel_esperado": "pregrado_avanzado",
       "competencias_activadas": [
         "semiologia_anamnesis",
@@ -402,12 +398,8 @@
           "fase_numero": 2,
           "titulo": "Fase 2: Correlación Radiológica y Hallazgos Auscultatorios",
           "descripcion": "Se estabiliza oxigenación mediante cánula nasal a 2 L/min y se realiza estudio radiológico de tórax.",
-          "imagen_url": "/static/images/neumonia_rx.png",
-          "estudios_adjuntos": [
-            "/static/images/neumonia_rx.png"
-          ],
           "datos_revelados": "**Auscultación y Radiografía de tórax:**\n- **Auscultación pulmonar:** Disminución focal del murmullo vesicular y estertores crepitantes inspiratorios en base derecha.\n- **Radiografía de tórax (Rx):** Opacidad de consolidación alveolar en lóbulo inferior derecho con broncograma aéreo evidente, sin evidencia de derrame pleural ni neumotórax.",
-          "pregunta_evaluativa": "Correlacione los hallazgos semiológicos con el patrón radiológico para confirmar la sospecha de neumonía bacteriana típica (Streptococcus pneumoniae) y descarte complicaciones pleuropulmonares inmediatas.",
+          "pregunta_evaluativa": "Correlacione los hallazgos clínicos y radiológicos para identificar el patógeno bacteriano predominante en preescolares y ratificar el criterio de hospitalización.",
           "ejes_evaluados": [
             "diagnóstico",
             "correlacion_multimodal"
@@ -418,7 +410,7 @@
           "titulo": "Fase 3: Prescripción de Antibioticoterapia Parenteral y Seguimiento",
           "descripcion": "Paciente hospitalizado en sala pediátrica. SatO2 corregida a 95% con oxígeno bajo flujo. Requiere tratamiento antibiótico parenteral.",
           "datos_revelados": "**Hemograma y bioquímica:**\n- Leucocitos: 18.500 /uL (Neutrófilos 78%).\n- Proteína C Reactiva (PCR): 48 mg/L.\n- Función renal y electrolitos normales. Vía periférica permeable.",
-          "pregunta_evaluativa": "Prescriba el esquema antibiótico parenteral de primera línea normado por la GPC del MSP para NAC grave hospitalizada (Ampicilina IV 150-200 mg/kg/día fraccionada cada 6 horas), y señale los criterios clínicos para evaluar mejoría en las primeras 48 a 72 horas.",
+          "pregunta_evaluativa": "Prescriba el esquema antibiótico parenteral empírico de primera línea (fármaco, dosis ponderal y frecuencia), oxigenoterapia y criterios clínicos de egreso.",
           "ejes_evaluados": [
             "tratamiento",
             "seguimiento"
@@ -431,7 +423,7 @@
       "guia_asociada": "GPC-Sepsis-neonatal.pdf",
       "titulo": "Neonato con Sospecha de Sepsis Neonatal Temprana y Factores de Riesgo Maternos",
       "enunciado": "Recién nacido a término de 18 horas de vida (38 semanas de gestación, peso 3,100 g), hijo de madre primigesta con antecedente de Ruptura Prematura de Membranas (RPM) de 22 horas de evolución sin antibioticoterapia intraparto. El personal de enfermería reporta dificultad respiratoria progresiva, rechazo al alimento y marcada letargia.\n\n**Examen físico y signos vitales:**\n- **Temperatura axilar:** 35.8 °C (hipotermia neonatal)\n- **Frecuencia Cardíaca:** 168 lpm\n- **Frecuencia Respiratoria:** 66 rpm (taquipnea neonatal: >= 60 rpm)\n- **Llenado capilar:** 3.5 segundos (perfusión tisular enlentecida)\n- **Signos respiratorios:** Quejido espiratorio audible, tiraje intercostal leve",
-      "pregunta": "En base a la GPC oficial de Sepsis Neonatal del MSP Ecuador:\n1. Identifique el diagnóstico clínico de sospecha (Sepsis Neonatal Temprana) y los factores de riesgo mayores presentes.\n2. Solicite los exámenes paraclínicos iniciales de rigor diagnóstico (hemocultivos seriados, biometría hemática con índices leucocitarios, PCR cuantitativa).\n3. Formule el esquema de antibioticoterapia empírica combinada de primera línea normado (Ampicilina 100 mg/kg/día cada 12 h IV + Gentamicina 4-5 mg/kg/día IV en dosis única diaria).",
+      "pregunta": "Según la GPC de Sepsis Neonatal de Ecuador:\n1. Clasifique el tipo de sepsis neonatal e identifique los factores de riesgo materno-perinatales.\n2. Indique los estudios diagnósticos indispensables antes de iniciar antibióticos.\n3. Prescriba el esquema antibiótico empírico de primera línea (fármacos, dosis por kg/día y vía).",
       "nivel_esperado": "pregrado_avanzado",
       "competencias_activadas": [
         "semiologia_anamnesis",
@@ -446,7 +438,7 @@
           "titulo": "Fase 1: Identificación de Factores de Riesgo y Sospecha Clínica",
           "descripcion": "Recién nacido a término de 18 horas de vida (38 semanas, 3.100 g), con antecedente de RPM materna de 22 horas sin profilaxis. Presenta rechazo al alimento, quejido y letargia.",
           "datos_revelados": "**Signos vitales neonatales:**\n- **Temperatura axilar:** 35.8 °C (hipotermia neonatal significativa).\n- **Frecuencia Respiratoria:** 66 rpm (taquipnea neonatal: >= 60 rpm).\n- **Frecuencia Cardíaca:** 168 lpm.\n- **Perfusión:** Llenado capilar de 3.5 segundos y extremidades frías con livedo reticularis leve.",
-          "pregunta_evaluativa": "Identifique el diagnóstico de sospecha (Sepsis Neonatal Temprana), reconozca los factores de riesgo mayores perinatales presentes y justifique el aislamiento y monitorización en cuidados neonatales.",
+          "pregunta_evaluativa": "Clasifique la sospecha diagnóstica según las horas de vida e identifique los factores de riesgo maternos y signos clínicos de alarma presentes.",
           "ejes_evaluados": [
             "diagnóstico"
           ]
@@ -456,7 +448,7 @@
           "titulo": "Fase 2: Interpretación Paraclínica e Índices Leucocitarios",
           "descripcion": "Neonato en incubadora de transporte hacia UCIN. Se realiza toma de hemocultivos y biometría hemática completa.",
           "datos_revelados": "**Resultados de laboratorio:**\n- **Leucocitos totales:** 5.200 /uL (leucopenia para edad neonatal).\n- **Neutrófilos inmaduros (bandas):** 22% | **Neutrófilos totales:** 45%.\n- **Índice Inmaduros/Totales (I/T):** 0.48 (marcadamente patológico > 0.20).\n- **Plaquetas:** 135.000 /uL.\n- **Proteína C Reactiva (PCR cuantitativa):** 18 mg/L (positiva).\n- Hemocultivos seriados (dos tomas) inoculados.",
-          "pregunta_evaluativa": "Interprete los índices hematológicos y reactantes de fase aguda según los criterios de sepsis neonatal del MSP Ecuador, confirmando la categoría de Sepsis Probable de transmisión vertical.",
+          "pregunta_evaluativa": "Indique la batería diagnóstica microbiológica y de laboratorio obligatoria previa al inicio de antibióticos e interprete los marcadores inflamatorios.",
           "ejes_evaluados": [
             "diagnóstico",
             "examenes_complementarios"
@@ -467,7 +459,7 @@
           "titulo": "Fase 3: Antibioticoterapia Empírica Combinada y Monitorización",
           "descripcion": "Neonato canalizado con infusión de glucosa a requerimiento basal. Requiere cobertura antibiótica empírica sin demora.",
           "datos_revelados": "**Estado actual:**\n- Peso: 3.100 g. Edad: 18 horas de vida.\n- Acceso vascular periférico permeable y diuresis presente.",
-          "pregunta_evaluativa": "Prescriba el esquema de antibioticoterapia empírica parenteral combinada de primera línea normado por la GPC del MSP (Ampicilina 100 mg/kg/día cada 12 h IV + Gentamicina 4-5 mg/kg/día cada 24 h IV), defina el tiempo de espera para resultado de hemocultivos y la conducta a las 48 horas.",
+          "pregunta_evaluativa": "Prescriba el esquema antimicrobiano empírico sinérgico de primera línea (dosis por peso y frecuencia) y el plan de reevaluación clínica y microbiológica a las 48-72 horas.",
           "ejes_evaluados": [
             "tratamiento",
             "seguimiento"
@@ -480,7 +472,7 @@
       "guia_asociada": "gpc_guia_aborto_espontaneo_incompleto_19_feb_2014.pdf",
       "titulo": "Gestante con Metrorragia de Primer Trimestre por Aborto Incompleto",
       "enunciado": "Paciente femenina de 23 años, secundigesta (G2P1A0), con amenorrea de 9 semanas por FUM confiable. Acude al servicio de urgencias por dolor cólico en hipogastrio de moderada a fuerte intensidad, acompañado de sangrado genital rojo rutilante abundante con expulsión de coágulos y restos tisulares desde hace 4 horas.\n\n**Examen físico:**\n- **Presión Arterial:** 100/65 mmHg | **Frecuencia Cardíaca:** 88 lpm | **Temperatura:** 36.7 °C\n- **Abdomen:** Blando, depresible, doloroso a la palpación profunda en hipogastrio, sin signos de irritación peritoneal\n- **Especuloscopía:** Canal vaginal con sangrado activo y presencia de restos tisulares en canal endocervical\n- **Tacto vaginal bimanual:** Orificio cervical interno (OCI) permeable, útero blando aumentado de tamaño (compatible con ~8 semanas)",
-      "pregunta": "Conforme a la GPC de Diagnóstico y Tratamiento del Aborto Espontáneo del MSP Ecuador:\n1. Establezca el diagnóstico clínico específico y diagnósticos diferenciales.\n2. Compare y elija la conducta terapéutica indicada (manejo médico con Misoprostol vs evacuación instrumental por AMEU).\n3. Indique las medidas complementarias normadas: profilaxis con Inmunoglobulina Anti-D en pacientes Rh negativas y orientación anticonceptiva post-evento obstétrico.",
+      "pregunta": "De acuerdo con la GPC de Aborto Espontáneo e Incompleto (Ecuador):\n1. Establezca el diagnóstico clínico diferencial específico.\n2. Indique las opciones terapéuticas normadas de evacuación uterina según la edad gestacional y condición hemodinámica.\n3. Determine la profilaxis inmunológica obligatoria según el grupo y factor Rh materno.",
       "nivel_esperado": "pregrado_avanzado",
       "competencias_activadas": [
         "semiologia_anamnesis",
@@ -495,7 +487,7 @@
           "titulo": "Fase 1: Anamnesis Ginecológica y Diagnóstico Clínico",
           "descripcion": "Paciente femenina de 23 años, secundigesta (G2P1A0) con amenorrea de 9 semanas. Acude a urgencias por metrorragia abundante con coágulos y dolor cólico hipogástrico.",
           "datos_revelados": "**Examen ginecológico y signos vitales:**\n- **Signos vitales:** PA 100/65 mmHg, FC 88 lpm, Temperatura 36.7 °C (hemodinámicamente estable).\n- **Abdomen:** Doloroso en hipogastrio, sin signos peritoneales ni fiebre.\n- **Especuloscopía:** Sangrado transvaginal activo rutilante con restos tisulares en el canal cervical.\n- **Tacto vaginal:** Orificio Cervical Interno (OCI) permeable, útero aumentado compatible con 8-9 semanas.",
-          "pregunta_evaluativa": "Establezca el diagnóstico clínico específico (Aborto Incompleto no complicado) y diferéncielo de otras formas de aborto (amenaza de aborto, aborto diferido o completo) según la GPC del MSP Ecuador.",
+          "pregunta_evaluativa": "Establezca el diagnóstico clínico específico dentro de las formas clínicas del aborto espontáneo y evalúe la estabilidad hemodinámica inicial.",
           "ejes_evaluados": [
             "diagnóstico"
           ]
@@ -505,7 +497,7 @@
           "titulo": "Fase 2: Confirmación Ecográfica y Determinación de Grupo Sanguíneo",
           "descripcion": "Se solicita ecografía transvaginal ginecológica y laboratorio para valoración hematológica y factor Rh.",
           "datos_revelados": "**Hallazgos ecográficos y serológicos:**\n- **Ecografía transvaginal:** Cavidad uterina con ecos heterogéneos engrosados (línea endometrial de 24 mm) compatibles con restos ovulares retenidos, sin saco gestacional viable.\n- **Hemograma:** Hemoglobina 11.2 g/dL, Hematocrito 34%.\n- **Grupo y Factor Rh:** O Negativo (Rh Negativo). Prueba de Coombs indirecta: Negativa.",
-          "pregunta_evaluativa": "Correlacione los hallazgos ecográficos para confirmar la necesidad de evacuación uterina y determine la indicación perentoria de profilaxis con Inmunoglobulina Anti-D en la paciente Rh negativa no sensibilizada.",
+          "pregunta_evaluativa": "Interprete el perfil hematológico y factor Rh materno para indicar la profilaxis inmunológica obligatoria y su ventana de administración.",
           "ejes_evaluados": [
             "diagnóstico",
             "prevención"
@@ -516,7 +508,321 @@
           "titulo": "Fase 3: Selección del Método de Evacuación y Anticoncepción",
           "descripcion": "Paciente informada del diagnóstico de aborto incompleto < 12 semanas. Requiere definición del procedimiento evacuatorio.",
           "datos_revelados": "**Condición obstétrica:**\n- Edad gestacional menor a 12 semanas, útero móvil menor a 12 cm de tamaño, cérvix permeable y paciente estable sin infección.",
-          "pregunta_evaluativa": "Compare y seleccione el método de evacuación uterina normado por el MSP (Aspiración Manual Endouterina - AMEU vs Tratamiento médico con Misoprostol), fundamentando las ventajas del AMEU sobre el legrado instrumental (LIU), y prescriba la orientación en anticoncepción post-evento obstétrico.",
+          "pregunta_evaluativa": "Compare y seleccione el método de evacuación uterina de elección conforme a la GPC Ecuador, detallando analgesia, signos de alarma y consejería anticonceptiva post-evento.",
+          "ejes_evaluados": [
+            "tratamiento",
+            "prevención",
+            "seguimiento"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case_anemia_embarazo_01",
+      "guia_asociada": "Diagnostico_y_tratamiento_de_la_anemia_en_el_embarazo.pdf",
+      "titulo": "Gestante de Segundo Trimestre con Anemia Ferropénica Moderada",
+      "imagen_url": null,
+      "enunciado": "Gestante de 24 semanas por ecografía del primer trimestre, 26 años, G2P1, residente en Quito (2,850 msnm). Acude a control prenatal refiriendo astenia progresiva, disnea de medianos esfuerzos, mareos ocasionales y palidez mucocutánea.\n\n**Examen físico:**\n- **Signos vitales:** PA 108/66 mmHg, FC 96 lpm, FR 18 rpm, IMC 22.1 kg/m².\n- **General:** Palidez conjuntival y palmar moderada, sin edemas.\n- **Obstétrico:** Altura uterina 23 cm, FCF 146 lpm.\n\n**Laboratorio:** Hemoglobina 9.4 g/dL (sin corregir por altitud), Hematocrito 28.5%, VCM 74 fL, HCM 24 pg, Ferritina sérica 10 ng/mL.",
+      "pregunta": "De acuerdo con la GPC de Diagnóstico y Tratamiento de la Anemia en el Embarazo (Ecuador):\n1. Aplique la corrección por altitud y clasifique el tipo y severidad de la anemia.\n2. Prescriba la dosis terapéutica de hierro elemental oral y cofactores normados.\n3. Defina el intervalo de control de hemoglobina para evaluar respuesta terapéutica y criterios de cambio a hierro parenteral.",
+      "nivel_esperado": "pregrado_avanzado",
+      "fragmento_gpc_ideal_id": "gpc_Diagnostico_y_tratamiento_de_la_anemia_en_el_embarazo_chunk_0040",
+      "competencias_activadas": [
+        "semiologia_anamnesis",
+        "examenes_complementarios",
+        "plan_terapeutico_msp",
+        "seguimiento_prevencion"
+      ],
+      "modo_simulacion": "fases",
+      "fases": [
+        {
+          "fase_numero": 1,
+          "titulo": "Fase 1: Evaluación Prenatal y Corrección por Altitud",
+          "descripcion": "Gestante de 24 semanas residente a 2,850 msnm consulta por fatiga, palidez mucocutánea y disnea de esfuerzo leve.",
+          "datos_revelados": "**Antropometría y clínica:**\n- PA 108/66 mmHg, FC 96 lpm, palidez conjuntival evidente.\n- FCF 146 lpm, sin dinámica uterina ni sangrado genital.",
+          "pregunta_evaluativa": "Identifique los factores de riesgo obstétricos y explique cómo influye la residencia en altitud (Andes ecuatorianos) sobre el punto de corte diagnóstico de hemoglobina en el embarazo.",
+          "ejes_evaluados": [
+            "diagnóstico",
+            "prevención"
+          ]
+        },
+        {
+          "fase_numero": 2,
+          "titulo": "Fase 2: Interpretación de Índices Hematimétricos y Ferritina",
+          "descripcion": "Se recibe biometría hemática completa y perfil de hierro solicitados en control prenatal.",
+          "datos_revelados": "**Laboratorio:**\n- **Hemoglobina:** 9.4 g/dL (altitud 2,850 msnm).\n- **VCM:** 74 fL | **HCM:** 24 pg (microcítica hipocrómica).\n- **Ferritina sérica:** 10 ng/mL.",
+          "pregunta_evaluativa": "Interprete el hemograma y la ferritina sérica para confirmar el diagnóstico etiológico y clasificar la severidad de la anemia según la GPC Ecuador.",
+          "ejes_evaluados": [
+            "diagnóstico",
+            "examenes_complementarios"
+          ]
+        },
+        {
+          "fase_numero": 3,
+          "titulo": "Fase 3: Terapia Ferroterápica y Seguimiento Normado",
+          "descripcion": "Se confirma anemia ferropénica gestacional con tolerancia a la vía oral conservada.",
+          "datos_revelados": "**Estado digestivo:** Sin intolerancia gástrica previa, sin hemorragia activa, adherencia potencial adecuada.",
+          "pregunta_evaluativa": "Prescriba la dosis diaria de hierro elemental oral y recomendaciones de absorción, establezca cuándo repetir la hemoglobina de control y señale los criterios para hierro intravenoso.",
+          "ejes_evaluados": [
+            "tratamiento",
+            "seguimiento"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case_rpm_01",
+      "guia_asociada": "GPC_ruptura_prematura_de_membranas_2015.pdf",
+      "titulo": "Gestante Pretérmino de 31 Semanas con Ruptura Prematura de Membranas",
+      "imagen_url": null,
+      "enunciado": "Gestante de 31 semanas por ecografía temprana, 25 años, G1P0, acude a urgencias obstétricas por pérdida súbita y abundante de líquido claro por genitales desde hace 4 horas, sin contracciones uterinas dolorosas.\n\n**Examen físico:**\n- **Signos vitales:** PA 112/70 mmHg, FC 84 lpm, Temperatura 36.8 °C.\n- **Especuloscopía estéril:** Salida franca de líquido amniótico claro por orificio cervical externo; sin sangrado ni prolapso de cordón.\n- **Obstétrico:** FCF 144 lpm reactiva, útero normotónico, sin sensibilidad dolorosa a la palpación.",
+      "pregunta": "Conforme a la GPC de Ruptura Prematura de Membranas (Ecuador):\n1. Confirme el diagnóstico y justifique la prohibición de tactos vaginales innecesarios.\n2. Prescriba el esquema de maduración pulmonar fetal y la profilaxis antibiótica de latencia.\n3. Defina los criterios clínicos y laboratoriales de sospecha de corioamnionitis que obligan a interrumpir el manejo expectante.",
+      "nivel_esperado": "pregrado_avanzado",
+      "fragmento_gpc_ideal_id": "gpc_GPC_ruptura_prematura_de_membranas_2015_chunk_0026",
+      "competencias_activadas": [
+        "semiologia_anamnesis",
+        "diagnostico_final",
+        "plan_terapeutico_msp",
+        "seguimiento_prevencion"
+      ],
+      "modo_simulacion": "fases",
+      "fases": [
+        {
+          "fase_numero": 1,
+          "titulo": "Fase 1: Confirmación Diagnóstica y Conducta Exploratoria",
+          "descripcion": "Gestante de 31 semanas refiere hidrorrea franca por genitales hace 4 horas, afebril y sin dinámica uterina.",
+          "datos_revelados": "**Especuloscopía estéril:** Líquido amniótico claro acumulándose en fondo de saco posterior (signo de Tarnier positivo). Temperatura 36.8 °C, FC materna 84 lpm, FCF 144 lpm.",
+          "pregunta_evaluativa": "Establezca el diagnóstico clínico y justifique las precauciones exploratorias (especuloscopía vs tacto vaginal) según la GPC Ecuador.",
+          "ejes_evaluados": [
+            "diagnóstico",
+            "prevención"
+          ]
+        },
+        {
+          "fase_numero": 2,
+          "titulo": "Fase 2: Descarte de Infección Intraamniótica y Bienestar Fetal",
+          "descripcion": "Se decide hospitalización en segundo/tercer nivel para vigilancia materno-fetal estricta.",
+          "datos_revelados": "**Paraclínicos al ingreso:**\n- **Leucocitos:** 11.200 /uL sin desviación a la izquierda, PCR negativa.\n- **Ecografía obstétrica:** Feto único cefálico, peso estimado 1,620 g, ILA disminuido (6 cm), perfil biofísico 8/8.",
+          "pregunta_evaluativa": "Interprete los hallazgos para determinar si la paciente es candidata a manejo expectante y enumere los criterios diagnósticos de corioamnionitis clínica.",
+          "ejes_evaluados": [
+            "diagnóstico",
+            "seguimiento"
+          ]
+        },
+        {
+          "fase_numero": 3,
+          "titulo": "Fase 3: Maduración Pulmonar, Neuroprotección y Profilaxis Antibiótica",
+          "descripcion": "Se confirma ausencia de infección y bienestar fetal conservado a las 31 semanas.",
+          "datos_revelados": "**Conducta en sala de alto riesgo obstétrico:** Monitorización cada 6 horas de temperatura, FC materna, FCF y características del líquido.",
+          "pregunta_evaluativa": "Prescriba el esquema completo de corticoides antenatales, la profilaxis antibiótica de latencia normada por la GPC Ecuador y la indicación de neuroprotección fetal con sulfato de magnesio si inicia parto pretérmino.",
+          "ejes_evaluados": [
+            "tratamiento",
+            "prevención",
+            "seguimiento"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case_depresion_01",
+      "guia_asociada": "gpc_episodio_depresivo_adultos.pdf",
+      "titulo": "Adulto con Episodio Depresivo Mayor Moderado-Grave y Evaluación de Riesgo Suicida",
+      "imagen_url": null,
+      "enunciado": "Paciente femenino de 34 años, docente, acude a consulta de primer nivel acompañada por su hermana por presentar tristeza persistente casi todo el día, anhedonia marcada, insomnio de mantenimiento, hiporexia con pérdida de 4 kg, fatiga extrema y dificultad para concentrarse durante las últimas 6 semanas.\n\n**Evaluación clínica:**\n- Refiere sentimientos de inutilidad y pensamientos pasivos recurrentes de muerte (\"a veces pienso que sería mejor no despertar\"), negando plan estructurado o intento previo.\n- **Examen físico y laboratorio básico:** Signos vitales normales, TSH 2.1 mUI/L, hemograma normal. Sin consumo de alcohol ni sustancias.",
+      "pregunta": "De acuerdo con la GPC de Episodio Depresivo y Trastorno Depresivo Recurrente en Adultos (Ecuador):\n1. Establezca el diagnóstico clínico, su severidad y el descarte de causas orgánicas/bipolares.\n2. Evalúe el riesgo suicida y determine el nivel de atención adecuado.\n3. Prescriba el tratamiento farmacológico de primera línea, la intervención psicoterapéutica y el plan de seguimiento inicial.",
+      "nivel_esperado": "pregrado_avanzado",
+      "fragmento_gpc_ideal_id": "gpc_gpc_episodio_depresivo_adultos_chunk_0058",
+      "competencias_activadas": [
+        "semiologia_anamnesis",
+        "diagnostico_diferencial",
+        "plan_terapeutico_msp",
+        "seguimiento_prevencion"
+      ],
+      "modo_simulacion": "fases",
+      "fases": [
+        {
+          "fase_numero": 1,
+          "titulo": "Fase 1: Entrevista Clínica y Tamizaje de Riesgo Suicida",
+          "descripcion": "Paciente de 34 años con 6 semanas de ánimo depresivo, anhedonia, insomnio, fatiga y pensamientos pasivos de muerte.",
+          "datos_revelados": "**Evaluación psicopatológica:**\n- Sin antecedentes de episodios maníacos o hipomaníacos.\n- Red de apoyo familiar presente (hermana conviviente); sin plan ni acceso a medios letales.",
+          "pregunta_evaluativa": "Identifique los criterios diagnósticos presentes, los diagnósticos diferenciales médicos/psiquiátricos obligatorios y estratifique el riesgo suicida.",
+          "ejes_evaluados": [
+            "diagnóstico",
+            "prevención"
+          ]
+        },
+        {
+          "fase_numero": 2,
+          "titulo": "Fase 2: Severidad Clínica y Criterios de Referencia",
+          "descripcion": "Se aplican escalas estandarizadas de tamizaje y se revisan exámenes básicos para descartar causas orgánicas.",
+          "datos_revelados": "**Resultados:**\n- **PHQ-9:** 18 puntos (depresión moderadamente grave).\n- **TSH y biometría hemática:** Dentro de rangos normales.\n- Deterioro funcional laboral significativo.",
+          "pregunta_evaluativa": "Clasifique la severidad del episodio depresivo y determine si requiere hospitalización inmediata o manejo ambulatorio supervisado con red de apoyo.",
+          "ejes_evaluados": [
+            "diagnóstico",
+            "seguimiento"
+          ]
+        },
+        {
+          "fase_numero": 3,
+          "titulo": "Fase 3: Selección de Antidepresivo, Psicoterapia y Seguimiento",
+          "descripcion": "Se acuerda iniciar tratamiento integral combinado con consentimiento informado de la paciente.",
+          "datos_revelados": "**Consideraciones terapéuticas:** Sin comorbilidades cardiovasculares ni embarazo actual; dispone de seguimiento cercano.",
+          "pregunta_evaluativa": "Prescriba el grupo farmacológico y fármaco de primera línea normado (dosis de inicio y tiempo esperado de respuesta), la psicoterapia recomendada y la frecuencia de vigilancia del riesgo suicida en las primeras semanas.",
+          "ejes_evaluados": [
+            "tratamiento",
+            "seguimiento"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case_artritis_01",
+      "guia_asociada": "GPC_Artitis_Reumatoide.pdf",
+      "titulo": "Poliartritis Simétrica Crónica con Sospecha de Artritis Reumatoide Temprana",
+      "imagen_url": null,
+      "enunciado": "Paciente femenino de 42 años acude por dolor e inflamación progresiva de pequeñas articulaciones de ambas manos (metacarpofalángicas e interfalángicas proximales) y muñecas de 4 meses de evolución, acompañada de rigidez matutina de 90 minutos y fatiga.\n\n**Examen físico:**\n- Sinovitis palpable bilateral en 2da y 3ra MCF, IFP y carpos; signo de compresión metacarpofalángica positivo.\n\n**Laboratorio:** VSG 48 mm/h, PCR 24 mg/L, Factor Reumatoide 96 UI/mL (positivo), Anticuerpos Anti-CCP 120 U/mL (positivo alto). Hemograma y función hepática/renal normales.",
+      "pregunta": "Conforme a la GPC de Artritis Reumatoide (Ecuador):\n1. Aplique los criterios diagnósticos ACR/EULAR 2010 y confirme el diagnóstico.\n2. Prescriba el fármaco modificador de la enfermedad (FAME) de primera línea, suplementación obligatoria y terapia puente.\n3. Defina el monitoreo de seguridad farmacológica y los criterios de derivación a reumatología.",
+      "nivel_esperado": "pregrado_avanzado",
+      "fragmento_gpc_ideal_id": "gpc_GPC_Artitis_Reumatoide_chunk_0042",
+      "competencias_activadas": [
+        "semiologia_anamnesis",
+        "examenes_complementarios",
+        "plan_terapeutico_msp",
+        "seguimiento_prevencion"
+      ],
+      "modo_simulacion": "fases",
+      "fases": [
+        {
+          "fase_numero": 1,
+          "titulo": "Fase 1: Semiología Articular Inflamatoria vs Mecánica",
+          "descripcion": "Mujer de 42 años presenta dolor articular simétrico en manos y muñecas de 4 meses con rigidez matutina de 90 minutos.",
+          "datos_revelados": "**Exploración osteoarticular:** Tumefacción blanda y dolorosa en MCF e IFP bilaterales y carpos; sin afectación de interfalángicas distales ni exantema malar.",
+          "pregunta_evaluativa": "Diferencie el patrón articular inflamatorio del mecánico e indique los estudios serológicos, reactantes de fase aguda e imagen basales a solicitar.",
+          "ejes_evaluados": [
+            "diagnóstico",
+            "examenes_complementarios"
+          ]
+        },
+        {
+          "fase_numero": 2,
+          "titulo": "Fase 2: Interpretación Inmunológica y Clasificación ACR/EULAR",
+          "descripcion": "Se reciben resultados de laboratorio inmunológico y radiografía comparativa de manos.",
+          "datos_revelados": "**Resultados:**\n- Factor Reumatoide 96 UI/mL (+) | Anti-CCP 120 U/mL (+).\n- VSG 48 mm/h | PCR 24 mg/L.\n- Radiografía de manos: Osteopenia yuxtaarticular leve sin erosiones establecidas aún.",
+          "pregunta_evaluativa": "Interprete el perfil serológico y aplique los criterios de clasificación para confirmar el diagnóstico y valorar el pronóstico articular.",
+          "ejes_evaluados": [
+            "diagnóstico",
+            "seguimiento"
+          ]
+        },
+        {
+          "fase_numero": 3,
+          "titulo": "Fase 3: Inicio Precoz de FAME, Terapia Puente y Seguridad",
+          "descripcion": "Se confirma Artritis Reumatoide temprana activa con perfil hepático, renal y serología viral basales normales.",
+          "datos_revelados": "**Descarte previo:** Prueba de embarazo negativa, serología hepatitis B/C negativa, Rx de tórax normal.",
+          "pregunta_evaluativa": "Prescriba el FAME convencional de primera línea, su suplementación protectora, la terapia puente sintomática y el plan de control de toxicidad y referencia a reumatología.",
+          "ejes_evaluados": [
+            "tratamiento",
+            "seguimiento"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case_dolor_lumbar_01",
+      "guia_asociada": "GUÍA-DOLOR-LUMBAR_16012017.pdf",
+      "titulo": "Lumbalgia Aguda con Signos de Alarma Neurológica (Banderas Rojas)",
+      "imagen_url": null,
+      "enunciado": "Paciente masculino de 56 años, chofer, consulta por lumbalgia intensa de 10 días de evolución con irradiación bilateral hacia cara posterior de muslos y piernas, que empeora en las últimas 24 horas.\n\n**Examen físico:**\n- **Neurológico:** Hipoestesia perineal (\"en silla de montar\"), debilidad bilateral en dorsiflexión de pies (3/5), reflejos aquilianos disminuidos y retención urinaria aguda con globo vesical palpable (residuo postmiccional 480 mL).\n- **Signos vitales:** PA 135/85 mmHg, FC 92 lpm, Temperatura 36.7 °C.",
+      "pregunta": "Según la GPC de Dolor Lumbar (Ecuador):\n1. Identifique los signos de alarma (banderas rojas) y el síndrome neurológico de emergencia.\n2. Determine el estudio de imagen urgente de elección y el nivel de derivación.\n3. Contraste esta conducta frente al manejo conservador normado de la lumbalgia inespecífica sin banderas rojas.",
+      "nivel_esperado": "pregrado_avanzado",
+      "fragmento_gpc_ideal_id": "gpc_GUÍA-DOLOR-LUMBAR_16012017_chunk_0029",
+      "competencias_activadas": [
+        "semiologia_anamnesis",
+        "diagnostico_final",
+        "examenes_complementarios",
+        "plan_terapeutico_msp"
+      ],
+      "modo_simulacion": "fases",
+      "fases": [
+        {
+          "fase_numero": 1,
+          "titulo": "Fase 1: Tamizaje de Banderas Rojas en Lumbalgia",
+          "descripcion": "Varón de 56 años acude por dolor lumbar irradiado bilateralmente con empeoramiento agudo en las últimas 24 horas.",
+          "datos_revelados": "**Interrogatorio dirigido:** Refiere dificultad progresiva para iniciar la micción y sensación de adormecimiento en región perineal y glútea interna.",
+          "pregunta_evaluativa": "Identifique los signos de alarma (banderas rojas) presentes y formule la sospecha sindrómica de emergencia neurológica.",
+          "ejes_evaluados": [
+            "diagnóstico",
+            "prevención"
+          ]
+        },
+        {
+          "fase_numero": 2,
+          "titulo": "Fase 2: Exploración Neurológica y Estudio de Imagen Urgente",
+          "descripcion": "Se realiza examen neurológico focalizado de miembros inferiores, periné y valoración vesical.",
+          "datos_revelados": "**Hallazgos:** Hipoestesia en silla de montar, paresia bilateral L5-S1 (3/5), tono esfinteriano disminuido y globo vesical de 480 mL.",
+          "pregunta_evaluativa": "Indique el estudio de neuroimagen de elección y justifique por qué no debe diferirse ni solicitarse radiografía simple como único estudio.",
+          "ejes_evaluados": [
+            "diagnóstico",
+            "examenes_complementarios"
+          ]
+        },
+        {
+          "fase_numero": 3,
+          "titulo": "Fase 3: Referencia Quirúrgica Urgente vs Manejo Conservador",
+          "descripcion": "Se confirma compresión radicular masiva central en L4-L5.",
+          "datos_revelados": "**Coordinación hospitalaria:** Derivación inmediata a tercer nivel con neurocirugía/traumatología de columna.",
+          "pregunta_evaluativa": "Establezca la conducta inmediata de derivación y descompresión, y resuma qué manejo farmacológico y no farmacológico correspondería si se tratara de una lumbalgia aguda inespecífica sin signos de alarma.",
+          "ejes_evaluados": [
+            "tratamiento",
+            "seguimiento"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case_rn_distres_01",
+      "guia_asociada": "GPC-RECIEN-NACIDO-CON-DIFICULTAD-PARA-RESPIRAR.pdf",
+      "titulo": "Recién Nacido Pretérmino con Síndrome de Distrés Respiratorio Neonatal",
+      "imagen_url": null,
+      "enunciado": "Recién nacido pretérmino de 31 semanas de edad gestacional, peso 1,480 g, hijo de madre sin control prenatal ni corticoides antenatales, nacido por cesárea de urgencia. A los 30 minutos de vida desarrolla taquipnea progresiva, quejido espiratorio audible, aleteo nasal marcado y tiraje intercostal y subcostal.\n\n**Examen físico:**\n- **Signos vitales:** FR 74 rpm, FC 162 lpm, SpO2 84% con aire ambiente, Temperatura 36.4 °C.\n- **Escala de Silverman-Andersen:** 6 puntos.\n- **Radiografía de tórax:** Patrón reticulogranular difuso (\"vidrio esmerilado\") con broncograma aéreo y volumen pulmonar disminuido.",
+      "pregunta": "De acuerdo con la GPC de Recién Nacido con Dificultad para Respirar (Ecuador):\n1. Establezca el diagnóstico etiológico más probable y valore la severidad clínica.\n2. Indique el soporte respiratorio no invasivo inicial y los objetivos de saturación de oxígeno.\n3. Determine los criterios para administración de surfactante exógeno y medidas generales de estabilización.",
+      "nivel_esperado": "pregrado_avanzado",
+      "fragmento_gpc_ideal_id": "gpc_GPC-RECIEN-NACIDO-CON-DIFICULTAD-PARA-RESPIRAR_chunk_0026",
+      "competencias_activadas": [
+        "semiologia_anamnesis",
+        "diagnostico_final",
+        "plan_terapeutico_msp",
+        "seguimiento_prevencion"
+      ],
+      "modo_simulacion": "fases",
+      "fases": [
+        {
+          "fase_numero": 1,
+          "titulo": "Fase 1: Evaluación Inicial del Distrés Respiratorio Neonatal",
+          "descripcion": "Neonato pretérmino de 31 semanas sin maduración pulmonar antenatal desarrolla dificultad respiratoria progresiva en la primera hora de vida.",
+          "datos_revelados": "**Clínica respiratoria:** FR 74 rpm, quejido espiratorio audible sin estetoscopio, aleteo nasal y retracción xifoidea (Silverman-Andersen 6/10), SpO2 84% al ambiente.",
+          "pregunta_evaluativa": "Formule el diagnóstico diferencial principal de dificultad respiratoria en el pretérmino e indique las medidas inmediatas de termorregulación y soporte respiratorio inicial.",
+          "ejes_evaluados": [
+            "diagnóstico",
+            "tratamiento"
+          ]
+        },
+        {
+          "fase_numero": 2,
+          "titulo": "Fase 2: Correlación Radiológica y Gasométrica",
+          "descripcion": "Se inicia presión positiva continua en la vía aérea con monitoreo oximétrico preductal.",
+          "datos_revelados": "**Estudios:**\n- **Rx de tórax:** Infiltrado reticulogranular bilateral en vidrio esmerilado con broncograma aéreo.\n- **Gasometría arterial:** pH 7.26, PaCO2 56 mmHg, PaO2 48 mmHg con FiO2 0.45.",
+          "pregunta_evaluativa": "Confirme el diagnóstico definitivo y evalúe la respuesta gasométrica y requerimiento de FiO2 para decidir escalamiento terapéutico.",
+          "ejes_evaluados": [
+            "diagnóstico",
+            "examenes_complementarios"
+          ]
+        },
+        {
+          "fase_numero": 3,
+          "titulo": "Fase 3: Terapia con Surfactante y Metas de Oxigenación",
+          "descripcion": "Persiste requerimiento de FiO2 > 0.40 con esfuerzo respiratorio moderado-severo.",
+          "datos_revelados": "**Monitoreo UCI Neonatal:** Acceso umbilical permeable, glicemia 68 mg/dL, temperatura 36.6 °C.",
+          "pregunta_evaluativa": "Indique el criterio y técnica de administración de surfactante exógeno, las metas estrictas de saturación de O2 para prevenir retinopatía del prematuro y la vigilancia de complicaciones.",
           "ejes_evaluados": [
             "tratamiento",
             "prevención",

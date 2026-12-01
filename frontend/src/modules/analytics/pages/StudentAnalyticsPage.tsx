@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Activity, ClipboardCheck, ArrowRight } from 'lucide-react';
 import ReasoningTrends from '../components/ReasoningTrends';
 import { PrescriptivePlanCard } from '../../study_plans/components/PrescriptivePlanCard';
@@ -69,6 +70,7 @@ const ASSESSMENT_SCOPES: AssessmentScopeOption[] = [
  */
 export default function StudentAnalyticsPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [activePlan, setActivePlan] = useState<PrescriptiveStudyPlan | null>(null);
@@ -101,8 +103,10 @@ export default function StudentAnalyticsPage() {
 
   const handleConfirmGpcReading = async () => {
     if (!readingGpcTask || !readingGpcTask.id) return;
-    await handleCompleteTask(readingGpcTask.id);
-    setReadingGpcTask((prev) => (prev ? { ...prev, is_completed: true } : null));
+    const ok = await handleCompleteTask(readingGpcTask.id);
+    if (ok) {
+      setReadingGpcTask((prev) => (prev ? { ...prev, is_completed: true } : null));
+    }
   };
 
   const handleOpenDebrief = (task: StudyPlanTask) => {
@@ -136,7 +140,7 @@ export default function StudentAnalyticsPage() {
     fetchActivePlan();
   }, [fetchActivePlan]);
 
-  const handleCompleteTask = async (taskId: number) => {
+  const handleCompleteTask = async (taskId: number): Promise<boolean> => {
     try {
       setIsCompletingTask(true);
       const res = await studyPlanApi.completeTask(taskId);
@@ -151,8 +155,12 @@ export default function StudentAnalyticsPage() {
           ),
         };
       });
+      queryClient.invalidateQueries({ queryKey: ['activeStudyPlan'] });
+      queryClient.invalidateQueries({ queryKey: ['myAssessmentsHistory'] });
+      return true;
     } catch (err) {
       console.error('Error al completar la tarea del plan:', err);
+      return false;
     } finally {
       setIsCompletingTask(false);
     }

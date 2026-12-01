@@ -17,7 +17,8 @@ try:
 except Exception:
     pass
 
-from rag.retriever import retrieve_top_k_chunks
+from rag.retriever import retrieve_top_k_chunks, _normalize_guide_name
+from rag.cache_manager import rag_cache_manager
 
 def calculate_mrr(rankings_matches: list) -> float:
     reciprocal_ranks = [1.0 / r if r > 0 else 0.0 for r in rankings_matches]
@@ -35,8 +36,9 @@ def calculate_ndcg_at_k(rankings_matches: list, k: int = 5) -> float:
     return mean(ndcg_scores) if ndcg_scores else 0.0
 
 def evaluate_configuration(test_cases: list, config_name: str, retrieval_mode: str, custom_model: str = None) -> dict:
-    """Evalúa una configuración arquitectónica específica del estudio de ablación."""
+    """Evalúa una configuración arquitectónica específica del estudio de ablación en corpus abierto (sin filtro de guía)."""
     print(f"\n---> Evaluando Configuración: [{config_name}]", flush=True)
+    rag_cache_manager.clear()
     hit_1_count = 0
     hit_3_count = 0
     hit_5_count = 0
@@ -46,24 +48,30 @@ def evaluate_configuration(test_cases: list, config_name: str, retrieval_mode: s
     for tc in test_cases:
         t0 = time.time()
         expected_chunk_id = tc.get("fragmento_gpc_ideal_id")
-        target_guia = tc["guia_asociada"]
-        
+        target_guia_norm = _normalize_guide_name(tc["guia_asociada"])
+
         try:
+            # Evaluación rigurosa en corpus abierto (7,052 chunks sin pasar guia_filtro como pista)
             chunks = retrieve_top_k_chunks(
                 query=tc["respuesta_simulada"],
-                guia_filtro=target_guia,
+                guia_filtro=None,
                 top_k=5,
                 retrieval_mode=retrieval_mode,
                 custom_dense_model=custom_model
             )
             retrieved_ids = [c["chunk_id"] for c in chunks]
-            
+
             rank = -1
             if expected_chunk_id and expected_chunk_id in retrieved_ids:
                 rank = retrieved_ids.index(expected_chunk_id) + 1
             else:
                 for pos, c in enumerate(chunks, start=1):
-                    if target_guia.lower() in c.get("guia_fuente", "").lower() or c.get("guia_fuente", "").lower() in target_guia.lower():
+                    cand_id = _normalize_guide_name(c.get("gpc_id") or "")
+                    cand_title = _normalize_guide_name(c.get("guia_fuente") or "")
+                    if target_guia_norm and (
+                        (cand_id and (target_guia_norm == cand_id or target_guia_norm in cand_id or cand_id in target_guia_norm))
+                        or (cand_title and (target_guia_norm in cand_title or cand_title in target_guia_norm))
+                    ):
                         rank = pos
                         break
         except Exception:

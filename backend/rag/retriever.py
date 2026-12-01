@@ -115,6 +115,17 @@ def is_paratext_or_index_chunk(texto: str, seccion: str) -> bool:
     if len(tablas_referencias) >= 3 and ("índice" in txt_start or "tablas" in txt_start or "anexos" in txt_start):
         return True
 
+    # Detectar glosarios/listas de abreviaturas sin encabezado explícito (ej. "TAF Tenofovir... TARV Terapia... UAI Unidad...")
+    full_txt = (texto or "").strip()
+    acronym_defs = re.findall(r"(?:^|\n)\s*[A-ZÁÉÍÓÚ]{2,8}\s+[A-ZÁÉÍÓÚa-zñáéíóú]{3,}", full_txt)
+    if len(acronym_defs) >= 5 and len(full_txt) < 1800 and not re.search(r"\b(recomienda|dosis|mg|tratamiento|diagn[oó]stico|criterios)\b", full_txt, re.IGNORECASE):
+        return True
+
+    # Detectar fragmentos puramente bibliográficos o de citas de adaptación sin contenido clínico
+    if re.match(r"^(adaptado\s+de|fuente|tomado\s+de|referencias\s+bibliogr[aá]ficas)[:\s]", txt_start, re.IGNORECASE):
+        if len(full_txt) < 450 and not re.search(r"\b(recomienda|dosis|mg/kg|tratamiento|protocolo)\b", full_txt, re.IGNORECASE):
+            return True
+
     return False
 
 def _sanitize_model_metadata_if_needed(model_path_str: str) -> None:
@@ -386,7 +397,28 @@ CANONICAL_GPC_ALIASES: Dict[str, Optional[str]] = {
     
     # Recién Nacido con Dificultad para Respirar (SDR)
     "sdr_neonatal": "GPC-RECIEN-NACIDO-CON-DIFICULTAD-PARA-RESPIRAR.pdf",
+    "dificultad_respiratoria_rn": "GPC-RECIEN-NACIDO-CON-DIFICULTAD-PARA-RESPIRAR.pdf",
     "gpcreciennacidocondificultadpararespirar": "GPC-RECIEN-NACIDO-CON-DIFICULTAD-PARA-RESPIRAR.pdf",
+
+    # Anemia en el Embarazo
+    "anemia_embarazo": "Diagnostico_y_tratamiento_de_la_anemia_en_el_embarazo.pdf",
+    "anemia": "Diagnostico_y_tratamiento_de_la_anemia_en_el_embarazo.pdf",
+
+    # Ruptura Prematura de Membranas (RPM)
+    "rpm": "GPC_ruptura_prematura_de_membranas_2015.pdf",
+    "ruptura_prematura_membranas": "GPC_ruptura_prematura_de_membranas_2015.pdf",
+
+    # Episodio Depresivo en Adultos
+    "depresion": "gpc_episodio_depresivo_adultos.pdf",
+    "episodio_depresivo": "gpc_episodio_depresivo_adultos.pdf",
+
+    # Artritis Reumatoide
+    "artritis_reumatoide": "GPC_Artitis_Reumatoide.pdf",
+    "artritis": "GPC_Artitis_Reumatoide.pdf",
+
+    # Dolor Lumbar
+    "dolor_lumbar": "GUÍA-DOLOR-LUMBAR_16012017.pdf",
+    "lumbalgia": "GUÍA-DOLOR-LUMBAR_16012017.pdf",
 }
 
 def resolve_canonical_guia(collection, guia_filtro: Optional[str]) -> Optional[str]:
@@ -449,12 +481,13 @@ def retrieve_top_k_chunks(
     if not query or not query.strip():
         return []
 
-    # Búsqueda en capa de Caché LRU Semántica / Léxica
+    # Búsqueda en capa de Caché LRU Semántica / Léxica (incluyendo modelo denso para evitar colisiones)
+    cache_mode = f"{retrieval_mode}:{custom_dense_model or 'default'}"
     cached_result = rag_cache_manager.get(
         guia_filtro=guia_filtro,
         query=query,
         top_k=top_k,
-        retrieval_mode=retrieval_mode
+        retrieval_mode=cache_mode
     )
     if cached_result is not None:
         return cached_result
@@ -478,12 +511,13 @@ def retrieve_top_k_chunks(
             extra={"action": "chroma_fallback_bm25_error"}
         )
 
-    if not has_dense_collection and retrieval_mode in ["hybrid", "dense_only"]:
-        retrieval_mode = "sparse_only"
+    effective_mode = retrieval_mode
+    if not has_dense_collection and effective_mode in ["hybrid", "dense_only"]:
+        effective_mode = "sparse_only"
 
-    # Resolver nombre canónico exacto para la base de datos
-    canonical_guia = resolve_canonical_guia(collection, guia_filtro) if (collection and has_dense_collection) else (guia_filtro or None)
-    if guia_filtro and not canonical_guia and has_dense_collection:
+    # Resolver nombre canónico exacto para la base de datos (siempre, incluso en fallback BM25)
+    canonical_guia = resolve_canonical_guia(collection, guia_filtro)
+    if guia_filtro and not canonical_guia:
         logger.warning(
             f"La guía solicitada '{guia_filtro}' no existe en el catálogo canónico ni en el corpus.",
             extra={"action": "guia_not_found", "guia_filtro": guia_filtro}
@@ -495,15 +529,13 @@ def retrieve_top_k_chunks(
     chunk_data_map = {}
 
     # 1. Búsqueda Densa (si no es sparse_only y existe colección densa)
-    if retrieval_mode in ["hybrid", "dense_only"] and has_dense_collection and collection:
+    if effective_mode in ["hybrid", "dense_only"] and has_dense_collection and collection:
         model_target = custom_dense_model or EMBEDDING_MODEL_NAME
         model = get_embedding_model(model_target)
-        # Optimización de latencia en CPU: BGE-M3 escala cuadráticamente con longitud de secuencia.
-        # Para RAG de recuperación médica, los primeros 180 caracteres retienen la máxima semántica diagnóstica
-        # reduciendo el tiempo de inferencia de embeddings en CPU de 15s a ~1.2s.
+        # Ventana clínica de 512 caracteres para retener tanto el cuadro como conducta/fármacos sin saturar CPU
         dense_query = query.strip()
-        if len(dense_query) > 180:
-            dense_query = dense_query[:180]
+        if len(dense_query) > 512:
+            dense_query = dense_query[:512]
         query_embedding = model.encode([dense_query]).tolist()
         where_filter = None
         if canonical_guia:
@@ -535,7 +567,7 @@ def retrieve_top_k_chunks(
 
     # 2. Búsqueda Léxica Dispersa BM25 (si no es dense_only)
     bm25_ranked_ids = []
-    if retrieval_mode in ["hybrid", "sparse_only"]:
+    if effective_mode in ["hybrid", "sparse_only"]:
         bm25_idx, bm25_corpus = get_bm25_index()
         if bm25_idx and bm25_corpus:
             tokenized_query = tokenize_medical_text(query)
@@ -545,6 +577,8 @@ def retrieve_top_k_chunks(
             clean_canonical = _normalize_guide_name(canonical_guia) if canonical_guia else None
             for idx in scored_indices:
                 if len(bm25_ranked_ids) >= fetch_k:
+                    break
+                if scores[idx] <= 0.0:
                     break
                 item = bm25_corpus[idx]
                 cid = item["chunk_id"]
@@ -557,7 +591,7 @@ def retrieve_top_k_chunks(
 
                     matched = False
                     if canonical_guia.endswith(".pdf") and meta_gpc_id:
-                        if meta_gpc_id.lower() == canonical_guia.lower():
+                        if _normalize_guide_name(meta_gpc_id) == clean_canonical:
                             matched = True
                     
                     if not matched:
@@ -573,10 +607,11 @@ def retrieve_top_k_chunks(
                     
                 bm25_ranked_ids.append(cid)
                 if cid not in chunk_data_map:
+                    enriched_meta = enrich_chunk_metadata(cid, meta)
                     chunk_data_map[cid] = {
                         "chunk_id": cid,
                         "texto": item["texto"],
-                        "metadata": meta,
+                        "metadata": enriched_meta,
                         "distancia": 0.5
                     }
 
@@ -584,13 +619,13 @@ def retrieve_top_k_chunks(
     rrf_scores = {}
     k_rrf = 60.0
 
-    if retrieval_mode == "hybrid":
+    if effective_mode == "hybrid":
         for rank, cid in enumerate(dense_ranked_ids, start=1):
             rrf_scores[cid] = rrf_scores.get(cid, 0.0) + (1.0 / (k_rrf + rank))
         for rank, cid in enumerate(bm25_ranked_ids, start=1):
             rrf_scores[cid] = rrf_scores.get(cid, 0.0) + (1.0 / (k_rrf + rank))
         sorted_cids = sorted(rrf_scores.keys(), key=lambda cid: rrf_scores[cid], reverse=True)
-    elif retrieval_mode == "dense_only":
+    elif effective_mode == "dense_only":
         sorted_cids = dense_ranked_ids
         for rank, cid in enumerate(dense_ranked_ids, start=1):
             rrf_scores[cid] = 1.0 / (k_rrf + rank)
@@ -645,7 +680,7 @@ def retrieve_top_k_chunks(
             guia_filtro=guia_filtro,
             query=query,
             top_k=top_k,
-            retrieval_mode=retrieval_mode,
+            retrieval_mode=cache_mode,
             data=retrieved
         )
 

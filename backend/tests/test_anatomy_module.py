@@ -123,10 +123,18 @@ def test_lungs_quiz_and_telemetry_pipeline():
     assert tel_resp.status_code == 200
     assert tel_resp.json()["accepted"] == 1
 
-    sum_resp = client.get("/api/anatomy/telemetry/summary?organ_id=lungs")
+    # Sin autenticación debe rechazar acceso a telemetría agregada/CSV
+    unauth_sum = client.get("/api/anatomy/telemetry/summary?organ_id=lungs")
+    assert unauth_sum.status_code in (401, 403)
+
+    from auth.security import create_access_token, DEMO_USERS_DB
+    docente_token = create_access_token(DEMO_USERS_DB["docente@ateneo.edu.ec"])
+    headers = {"Authorization": f"Bearer {docente_token}"}
+
+    sum_resp = client.get("/api/anatomy/telemetry/summary?organ_id=lungs", headers=headers)
     assert sum_resp.status_code == 200
     assert sum_resp.json()["total_events"] >= 1
 
-    csv_resp = client.get("/api/anatomy/telemetry/export.csv?organ_id=lungs")
+    csv_resp = client.get("/api/anatomy/telemetry/export.csv?organ_id=lungs", headers=headers)
     assert csv_resp.status_code == 200
     assert "session_id,user_id,organ_id" in csv_resp.text

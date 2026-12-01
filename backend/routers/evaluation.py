@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Form, File, UploadFile, Depends, status
 from fastapi.responses import StreamingResponse
-from typing import Optional, Dict, Any, List
+from typing import Optional, Dict, Any, List, Tuple
 import io
 import json
 import logging
@@ -428,27 +428,37 @@ async def socratic_turn_stream(
     if not req.estudiante_replica.strip():
         raise HTTPException(status_code=400, detail="La réplica del estudiante no puede estar vacía.")
 
-    # Normalizar lista unificada de omisiones clínicas
+    # Normalizar lista unificada de omisiones clínicas (evita IndexError si viene vacía)
     omisiones_list: List[str] = []
     if req.omisiones_clinicas and len(req.omisiones_clinicas) > 0:
         omisiones_list = [o.strip() for o in req.omisiones_clinicas if o and o.strip()]
     elif req.omision_clinica and req.omision_clinica.strip():
         omisiones_list = [req.omision_clinica.strip()]
+    if not omisiones_list:
+        omisiones_list = ["Revisión integral de la conducta clínica y criterios normados de la GPC Ecuador"]
 
-    # Sincronizar automáticamente la tarea de debriefing socrático si el estudiante tiene un plan activo
+    # Sincronizar automáticamente la tarea de debriefing socrático y otorgar logro de pensamiento socrático
     if current_user:
         try:
-            from core.unit_of_work import SQLAlchemyUnitOfWork
-            uow = SQLAlchemyUnitOfWork()
+            from core.unit_of_work import SqlAlchemyUnitOfWork
+            from modules.gamification.service import GamificationService
+            uow = SqlAlchemyUnitOfWork()
             with uow:
                 active_plan = uow.study_plans.get_active_plan_by_user(current_user.id)
                 if active_plan:
                     for task in (active_plan.tasks or []):
                         if task.task_type == "socratic_review" and not task.is_completed:
                             uow.study_plans.mark_task_completed(task.id)
-                            uow.commit()
                             logger.info("[SocraticTurn] Tarea socrática #%s completada en plan de estudio", task.id)
                             break
+                try:
+                    GamificationService(
+                        repository=uow.gamification,
+                        session=uow.session,
+                    ).process_socratic_session_event(user_id=current_user.id)
+                except Exception as gam_err:
+                    logger.warning("[SocraticTurn] Aviso al registrar hito socrático: %s", gam_err)
+                uow.commit()
         except Exception as debrief_sync_err:
             logger.warning("[SocraticTurn] Aviso al sincronizar tarea socrática del plan: %s", debrief_sync_err)
 

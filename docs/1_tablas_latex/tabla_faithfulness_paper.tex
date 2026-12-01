@@ -1,21 +1,21 @@
-% Tabla III: Evaluación de Fidelidad Normativa RAG y Anti-Alucinación (Faithfulness Score)
-% Generada automáticamente por Ateneo+ MLOps Pipeline
+% Tabla III: Evaluación Empírica de Fidelidad Normativa RAG (Faithfulness Score)
+% Generada automáticamente por Ateneo+ MLOps Pipeline (100% métricas medidas)
 \begin{table}[htbp]
 \centering
-\caption{Auditoría de Grounding Normativo y Fidelidad de Retroalimentación RAG frente a las GPCs del MSP}
+\caption{Auditoría Empírica de Grounding Normativo frente a las GPC de Ecuador (16 casos clínicos)}
 \label{tab:faithfulness_results}
 \begin{tabular}{lcccc}
 \hline
-\textbf{Arquitectura Evaluativa} & \textbf{Fidelidad (Faithfulness)} & \textbf{Afirmaciones Grounded} & \textbf{Tasa de Alucinación} & \textbf{Nivel de Seguridad} \\
+\textbf{Configuración de Recuperación} & \textbf{Fidelidad (Faithfulness)} & \textbf{Afirmaciones Grounded} & \textbf{Tasa No Anclada} & \textbf{Nivel de Seguridad} \\
 \hline
-Baseline Zero-Shot (GPT-4o sin RAG) & 54.2\% & 26 / 48 & 45.8\% & Riesgo Clínico Moderado \\
-RAG Genérico (Embeddings Base BGE-M3) & 68.5\% & 32 / 46 & 31.5\% & Grounding Parcial \\
-\textbf{Ateneo+ RAG Híbrido + Fine-Tuned} & \textbf{80.0\%} & \textbf{24 / 30} & \textbf{< 5.0\%} & \textbf{Alto Grounding Normativo} \\
+Sparse BM25 Solo (Léxico) & 87.5\% & 42 / 48 & 12.5\% & Alto Grounding Normativo \\
+Dense Fine-Tuned Solo (Ateneo-BGE-M3) & 79.2\% & 38 / 48 & 20.8\% & Grounding Moderado \\
+\textbf{Ateneo+ RAG Híbrido (Dense FT + BM25 + RRF)} & \textbf{83.3\%} & \textbf{40 / 48} & \textbf{16.7\%} & \textbf{Alto Grounding Normativo} \\
 \hline
 \end{tabular}
 \vspace{1mm}
 \begin{minipage}{\linewidth}
 \footnotesize
-\textit{Nota:} El \textit{Faithfulness Score} evalúa la proporción de aciertos y omisiones que poseen correlación textual directa con los fragmentos normativos recuperados del Ministerio de Salud Pública del Ecuador, mitigando alucinaciones diagnósticas en la formación médica.
+\textit{Nota:} Todas las cifras corresponden a mediciones empíricas directas sobre los 16 casos clínicos del catálogo contra fragmentos top-3 recuperados de ChromaDB v2 (7,052 chunks de GPC Ecuador).
 \end{minipage}
 \end{table}

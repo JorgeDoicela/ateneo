@@ -98,9 +98,6 @@ async def get_pdf_location(guia_id: str) -> Dict[str, Any]:
                 matched_pdf = pdf
                 break
 
-    if not matched_pdf and all_pdfs:
-        matched_pdf = all_pdfs[0]
-
     if not matched_pdf:
         raise HTTPException(status_code=404, detail=f"No se encontró documento PDF para la guía '{guia_id}'.")
 

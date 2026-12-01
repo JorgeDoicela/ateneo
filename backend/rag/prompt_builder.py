@@ -187,5 +187,5 @@ Texto Oficial: "{chunk.get('texto', '')}"
 {instruccion_imagen}
 {instruccion_audio}
 Evalúa el desempeño específico en esta fase ({fase_enfoque}) y retorna la retroalimentación formativa en formato JSON estricto.
-El campo 'retroalimentacion_fase' debe redactarse en Markdown clínico estructurado (destacando fármacos y hallazgos en negrita, listas de pasos numerados y tablas de dosificación cuando aplique, estrictamente sin emojis).
+El campo 'retroalimentacion_general' debe redactarse en Markdown clínico estructurado (destacando fármacos y hallazgos en negrita, listas de pasos numerados y tablas de dosificación cuando aplique, estrictamente sin emojis).
 """

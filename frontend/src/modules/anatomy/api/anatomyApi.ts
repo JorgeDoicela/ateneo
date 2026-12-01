@@ -88,24 +88,26 @@ export async function streamAnatomyTutorTurn(
         const trimmed = line.trim();
         if (!trimmed.startsWith('data:')) continue;
         const jsonPart = trimmed.replace(/^data:\s*/, '');
+        let parsed: RawAnatomyStreamEvent;
         try {
-          const parsed = JSON.parse(jsonPart) as RawAnatomyStreamEvent;
-          if (parsed.token) {
-            accumulated += parsed.token;
-            callbacks.onToken(parsed.token);
-          }
-          if (parsed.event === 'directives' && Array.isArray(parsed.directives)) {
-            collectedDirectives = parsed.directives;
-            callbacks.onDirectives?.(parsed.directives);
-          }
-          if (parsed.error) {
-            throw new Error(parsed.error);
-          }
-          if (parsed.done && parsed.cita_normativa) {
-            citation = parsed.cita_normativa;
-          }
+          parsed = JSON.parse(jsonPart) as RawAnatomyStreamEvent;
         } catch {
           // Ignorar fragmentos parciales
+          continue;
+        }
+        if (parsed.token) {
+          accumulated += parsed.token;
+          callbacks.onToken(parsed.token);
+        }
+        if (parsed.event === 'directives' && Array.isArray(parsed.directives)) {
+          collectedDirectives = parsed.directives;
+          callbacks.onDirectives?.(parsed.directives);
+        }
+        if (parsed.error) {
+          throw new Error(parsed.error);
+        }
+        if (parsed.done && parsed.cita_normativa) {
+          citation = parsed.cita_normativa;
         }
       }
     }

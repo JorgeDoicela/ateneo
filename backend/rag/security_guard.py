@@ -166,9 +166,9 @@ class PromptSecurityGuard:
 
         sanitized = cls.sanitize_text(text)
 
-        # Evaluar patrones adversarios
+        # Evaluar patrones adversarios sobre texto sanitizado y crudo (previene bypass con caracteres zero-width)
         for attack_name, pattern, risk in PROMPT_INJECTION_PATTERNS:
-            match = pattern.search(text)
+            match = pattern.search(sanitized) or pattern.search(text)
             if match:
                 detected_str = match.group(0)
                 logger.warning(

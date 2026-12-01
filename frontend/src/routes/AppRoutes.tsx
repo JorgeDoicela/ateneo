@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import ProtectedRoute from '../modules/auth/components/ProtectedRoute';
 import AppLayout from '../core/layouts/AppLayout';
 import { Activity } from 'lucide-react';
@@ -62,6 +62,19 @@ function AnalyticsRoleRedirect() {
   return <StudentAnalyticsPage />;
 }
 
+function LegacyMagicLoginRedirect() {
+  const location = useLocation();
+  return <Navigate to={`/auth/magic-login${location.search}`} replace />;
+}
+
+function AteneoRoleRedirect() {
+  const { user } = useAuth();
+  if (user?.rol === 'docente' || user?.rol === 'administrador') {
+    return <Navigate to="/teacher/cases" replace />;
+  }
+  return <Navigate to="/cases" replace />;
+}
+
 export default function AppRoutes() {
   return (
     <AppLayout>
@@ -70,7 +83,7 @@ export default function AppRoutes() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/auth/magic-login" element={<MagicLogin />} />
-          <Route path="/magic-login" element={<Navigate to="/auth/magic-login" replace />} />
+          <Route path="/magic-login" element={<LegacyMagicLoginRedirect />} />
 
           <Route
             path="/"
@@ -130,7 +143,7 @@ export default function AppRoutes() {
             path="/ateneo"
             element={
               <ProtectedRoute>
-                <Navigate to="/teacher/cases" replace />
+                <AteneoRoleRedirect />
               </ProtectedRoute>
             }
           />
