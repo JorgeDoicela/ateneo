@@ -48,11 +48,13 @@ CASE_TRONCAL_MAP: Dict[str, str] = {
     "case_rn_distres_01": TRONCAL_PEDIATRIA_NEONATOLOGIA,
     "case_hta_01": TRONCAL_MEDICINA_INTERNA,
     "case_erc_01": TRONCAL_MEDICINA_INTERNA,
+    "case_dm2_01": TRONCAL_MEDICINA_INTERNA,
     "case_artritis_01": TRONCAL_MEDICINA_INTERNA,
     "case_depresion_01": TRONCAL_MEDICINA_INTERNA,
     "case_dolor_lumbar_01": TRONCAL_MEDICINA_INTERNA,
     "case_anemia_embarazo_01": TRONCAL_GINECO_OBSTETRICIA,
     "case_rpm_01": TRONCAL_GINECO_OBSTETRICIA,
+    "case_ivu_embarazo_01": TRONCAL_GINECO_OBSTETRICIA,
     "case_tb_01": TRONCAL_INFECTOLOGIA_SALUD_PUBLICA,
     "case_vih_01": TRONCAL_INFECTOLOGIA_SALUD_PUBLICA,
 }
@@ -523,6 +525,16 @@ class AssessmentService:
                 _match_case("rn_distres", ["dificultad para respirar", "distrés respiratorio", "surfactante", "cpap"]),
                 [("cpap", 2.5), ("surfactante", 2.5), ("silverman", 1.5), ("oxigenoterapia", 1.0), ("membrana hialina", 1.0)],
                 lambda a: ("Omisión de soporte con CPAP nasal precoz y valoración de surfactante exógeno", "plan_terapeutico_msp") if not any(k in a for k in ("cpap", "surfactante")) else None,
+            ),
+            (
+                _match_case("dm2", ["diabetes mellitus tipo 2", "metformina", "hba1c"]),
+                [("metformina", 2.5), ("hba1c", 1.5), ("estilo de vida", 1.0), ("fondo de ojo", 1.0), ("microalbuminuria", 1.0), ("estatina", 1.0)],
+                lambda a: ("Omisión de inicio de Metformina de primera línea y metas de HbA1c según GPC DM2", "plan_terapeutico_msp") if "metformina" not in a else None,
+            ),
+            (
+                _match_case("ivu_embarazo", ["vías urinarias", "vias urinarias", "cistitis", "bacteriuria"]),
+                [("nitrofurantoina", 2.0), ("nitrofurantoína", 2.0), ("fosfomicina", 2.0), ("cefalexina", 1.5), ("urocultivo", 2.0)],
+                lambda a: ("Omisión de antibioticoterapia segura en gestación (Nitrofurantoína/Fosfomicina) y urocultivo de control", "plan_terapeutico_msp") if not any(k in a for k in ("nitrofuranto", "fosfomicina", "cefalexina", "urocultivo")) else None,
             ),
         ]
 

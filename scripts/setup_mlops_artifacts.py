@@ -28,7 +28,7 @@ else:
     BACKEND_DATA_DIR = ROOT_DIR / "backend" / "data"
 
 MODELS_DIR = BACKEND_DATA_DIR / "models"
-CHROMA_DIR = BACKEND_DATA_DIR / "chroma_db_v2"
+CHROMA_DIR = BACKEND_DATA_DIR / "chroma_db_v3"
 
 
 
@@ -215,13 +215,13 @@ def extract_chroma_zip(zip_file: Path, backend_data_dir: Path, chroma_dir: Path)
     print(f"\n-> Descomprimiendo {zip_file.name}...")
     with zipfile.ZipFile(zip_file, "r") as z:
         names = z.namelist()
-        has_folder_prefix = any(n.startswith("chroma_db_v2/") for n in names)
+        has_folder_prefix = any(n.startswith("chroma_db_v3/") or n.startswith("chroma_db_v2/") for n in names)
         if has_folder_prefix:
             z.extractall(path=backend_data_dir)
         else:
             chroma_dir.mkdir(parents=True, exist_ok=True)
             z.extractall(path=chroma_dir)
-    print("   [OK] ChromaDB v2 descomprimido con éxito.")
+    print("   [OK] ChromaDB descomprimido con éxito.")
     return True
 
 
@@ -239,7 +239,7 @@ def setup_artifacts(source_path: Path, hf_model: str = "", hf_chroma: str = "", 
     os.makedirs(MODELS_DIR, exist_ok=True)
     os.makedirs(CHROMA_DIR, exist_ok=True)
 
-    target_model_dir = MODELS_DIR / "ateneo-bge-m3-ecuador-v2"
+    target_model_dir = MODELS_DIR / "ateneo-bge-m3-ecuador-v3"
 
     # 1. Modelo: Hugging Face o Archivo Local
     if target_model_dir.exists() and (target_model_dir / "model.safetensors").exists() and not force:
@@ -321,8 +321,8 @@ def setup_artifacts(source_path: Path, hf_model: str = "", hf_chroma: str = "", 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Aprovisionar artefactos MLOps en Ateneo+")
     parser.add_argument("source", nargs="?", default="", help="Ruta al directorio de descargas o archivo de artefacto")
-    parser.add_argument("--hf-model", default="doiceladev/ateneo-bge-m3-ecuador-v2", help="Repo ID de Hugging Face para el modelo")
-    parser.add_argument("--hf-chroma", default="doiceladev/ateneo-chroma-v2", help="Repo ID de Hugging Face para la base ChromaDB v2")
+    parser.add_argument("--hf-model", default="doiceladev/ateneo-bge-m3-ecuador-v3", help="Repo ID de Hugging Face para el modelo")
+    parser.add_argument("--hf-chroma", default="doiceladev/ateneo-chroma-v3", help="Repo ID de Hugging Face para la base ChromaDB v3")
     parser.add_argument("--force", action="store_true", help="Forzar re-descarga aunque los archivos existan")
     args = parser.parse_args()
 

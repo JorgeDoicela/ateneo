@@ -23,21 +23,23 @@ logger = get_logger("ateneo.rag.retriever")
 _CORPUS_CHUNK_MAP: Optional[Dict[str, Dict[str, Any]]] = None
 
 def get_corpus_chunk_map() -> Dict[str, Dict[str, Any]]:
-    """Carga y cachea de forma segura el catálogo maestro chunks_corpus_v2.json."""
+    """Carga y cachea de forma segura el catálogo maestro chunks_corpus_v3.json (fallback a v2)."""
     global _CORPUS_CHUNK_MAP
     if _CORPUS_CHUNK_MAP is None:
         _CORPUS_CHUNK_MAP = {}
+        corpus_v3_path = BASE_DIR / "data" / "extracted" / "chunks_corpus_v3.json"
         corpus_v2_path = BASE_DIR / "data" / "extracted" / "chunks_corpus_v2.json"
-        if corpus_v2_path.exists():
+        corpus_path = corpus_v3_path if corpus_v3_path.exists() else corpus_v2_path
+        if corpus_path.exists():
             try:
-                with open(corpus_v2_path, "r", encoding="utf-8") as jf:
+                with open(corpus_path, "r", encoding="utf-8") as jf:
                     corpus_list = json.load(jf)
                 for c in corpus_list:
                     cid = c.get("chunk_id")
                     if cid:
                         _CORPUS_CHUNK_MAP[cid] = c
             except Exception as e:
-                logger.warning(f"No se pudo cargar chunks_corpus_v2.json para enriquecimiento: {e}")
+                logger.warning(f"No se pudo cargar {corpus_path.name} para enriquecimiento: {e}")
     return _CORPUS_CHUNK_MAP
 
 def enrich_chunk_metadata(cid: str, raw_meta: Optional[Dict[str, Any]]) -> Dict[str, Any]:
@@ -263,10 +265,12 @@ def get_bm25_index():
                 _BM25_INDEX = bm25_data["bm25"]
                 chunk_ids = bm25_data["chunk_ids"]
 
+                corpus_v3_path = BASE_DIR / "data" / "extracted" / "chunks_corpus_v3.json"
                 corpus_v2_path = BASE_DIR / "data" / "extracted" / "chunks_corpus_v2.json"
-                if corpus_v2_path.exists():
+                corpus_path = corpus_v3_path if corpus_v3_path.exists() else corpus_v2_path
+                if corpus_path.exists():
                     import json
-                    with open(corpus_v2_path, "r", encoding="utf-8") as jf:
+                    with open(corpus_path, "r", encoding="utf-8") as jf:
                         corpus_list = json.load(jf)
                     chunk_map = {c["chunk_id"]: c for c in corpus_list}
                     _BM25_CORPUS_METAS = []
@@ -419,6 +423,19 @@ CANONICAL_GPC_ALIASES: Dict[str, Optional[str]] = {
     # Dolor Lumbar
     "dolor_lumbar": "GUÍA-DOLOR-LUMBAR_16012017.pdf",
     "lumbalgia": "GUÍA-DOLOR-LUMBAR_16012017.pdf",
+
+    # Diabetes Mellitus Tipo 2 (MSP Ecuador 2017)
+    "dm2": "GPC_Diabetes_Mellitus_Tipo_2_2017.pdf",
+    "diabetes_tipo_2": "GPC_Diabetes_Mellitus_Tipo_2_2017.pdf",
+    "diabetes_mellitus_tipo_2": "GPC_Diabetes_Mellitus_Tipo_2_2017.pdf",
+
+    # Diabetes en el Embarazo (MSP Ecuador 2014)
+    "diabetes_embarazo": "GPC_Diabetes_en_el_embarazo_2014.pdf",
+    "diabetes_gestacional": "GPC_Diabetes_en_el_embarazo_2014.pdf",
+
+    # Infección de Vías Urinarias en el Embarazo (MSP Ecuador)
+    "ivu_embarazo": "GPC_Infeccion_vias_urinarias_embarazo_MSP.pdf",
+    "infeccion_vias_urinarias": "GPC_Infeccion_vias_urinarias_embarazo_MSP.pdf",
 }
 
 def resolve_canonical_guia(collection, guia_filtro: Optional[str]) -> Optional[str]:
@@ -539,7 +556,7 @@ def retrieve_top_k_chunks(
         query_embedding = model.encode([dense_query]).tolist()
         where_filter = None
         if canonical_guia:
-            if CHROMA_COLLECTION_NAME == "gpc_msp_v2":
+            if CHROMA_COLLECTION_NAME in ("gpc_msp_v2", "gpc_msp_v3"):
                 if canonical_guia.endswith(".pdf"):
                     where_filter = {"gpc_id": canonical_guia}
                 else:

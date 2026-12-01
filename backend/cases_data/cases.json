@@ -830,6 +830,110 @@
           ]
         }
       ]
+    },
+    {
+      "id": "case_dm2_01",
+      "guia_asociada": "GPC_Diabetes_Mellitus_Tipo_2_2017.pdf",
+      "titulo": "Adulto con Diabetes Mellitus Tipo 2 de Reciente Diagnóstico y Riesgo Cardiometabólico",
+      "imagen_url": null,
+      "enunciado": "Paciente masculino de 51 años, oficinista, acude a consulta externa por poliuria, polidipsia y fatiga de 3 meses de evolución. Antecedente familiar de madre con diabetes tipo 2.\n\n**Examen físico:**\n- **Antropometría:** Peso 88 kg, Talla 1.70 m, IMC 30.4 kg/m², perímetro abdominal 104 cm.\n- **Signos vitales:** PA 134/84 mmHg, FC 78 lpm.\n- **General:** Acantosis nigricans cervical leve; pies sin lesiones ni pérdida de sensibilidad protectora.\n\n**Laboratorio:** Glucosa plasmática en ayunas 168 mg/dL (repetida: 174 mg/dL), HbA1c 8.2%, Creatinina 0.9 mg/dL (TFGe > 90 mL/min/1.73m²), Colesterol LDL 138 mg/dL, Triglicéridos 210 mg/dL.",
+      "pregunta": "De acuerdo con la GPC de Diabetes Mellitus Tipo 2 (Ecuador):\n1. Confirme el diagnóstico y establezca la meta glucémica de HbA1c individualizada.\n2. Prescriba la terapia farmacológica de primera línea (fármaco, titulación y precauciones) junto con modificaciones de estilo de vida.\n3. Indique el plan de tamizaje de complicaciones microvasculares y control metabólico.",
+      "nivel_esperado": "pregrado_avanzado",
+      "fragmento_gpc_ideal_id": "gpc_GPC_Diabetes_Mellitus_Tipo_2_2017_chunk_0072",
+      "competencias_activadas": [
+        "semiologia_anamnesis",
+        "examenes_complementarios",
+        "plan_terapeutico_msp",
+        "seguimiento_prevencion"
+      ],
+      "modo_simulacion": "fases",
+      "fases": [
+        {
+          "fase_numero": 1,
+          "titulo": "Fase 1: Confirmación Diagnóstica de Diabetes Mellitus Tipo 2",
+          "descripcion": "Varón de 51 años con obesidad grado I, poliuria y polidipsia consulta con glucemia en ayunas elevada.",
+          "datos_revelados": "**Paraclínicos basales:** Glucosa en ayunas 168 y 174 mg/dL en dos ocasiones, HbA1c 8.2%, sin cetonuria ni inestabilidad hemodinámica.",
+          "pregunta_evaluativa": "Verifique los criterios diagnósticos bioquímicos cumplidos conforme a la GPC Ecuador y descarte necesidad de insulinoterapia inmediata de rescate.",
+          "ejes_evaluados": [
+            "diagnóstico",
+            "examenes_complementarios"
+          ]
+        },
+        {
+          "fase_numero": 2,
+          "titulo": "Fase 2: Evaluación de Daño de Órgano Blanco y Comorbilidades",
+          "descripcion": "Se evalúa función renal, perfil lipídico, fondo de ojo y examen de pies.",
+          "datos_revelados": "**Estudios complementarios:** TFGe > 90 mL/min/1.73m², relación albúmina/creatinina urinaria normal, LDL 138 mg/dL, monofilamento conservado bilateral.",
+          "pregunta_evaluativa": "Determine la batería de tamizaje anual de complicaciones micro y macrovasculares normada y la meta objetivo de HbA1c.",
+          "ejes_evaluados": [
+            "diagnóstico",
+            "prevención"
+          ]
+        },
+        {
+          "fase_numero": 3,
+          "titulo": "Fase 3: Terapia Farmacológica Inicial y Seguimiento Metabólico",
+          "descripcion": "Paciente sin contraindicaciones renales ni hepáticas para hipoglucemiantes orales.",
+          "datos_revelados": "**Plan educativo:** Disponible para programa estructurado de nutrición y ejercicio aeróbico 150 min/semana.",
+          "pregunta_evaluativa": "Prescriba el antidiabético oral de primera línea (dosis de inicio, escalamiento y efectos adversos a vigilar), metas lipídicas y frecuencia de control de HbA1c.",
+          "ejes_evaluados": [
+            "tratamiento",
+            "seguimiento"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "case_ivu_embarazo_01",
+      "guia_asociada": "GPC_Infeccion_vias_urinarias_embarazo_MSP.pdf",
+      "titulo": "Gestante de 22 Semanas con Cistitis Aguda y Prevención de Pielonefritis",
+      "imagen_url": null,
+      "enunciado": "Gestante de 22 semanas, 24 años, G1P0, acude al centro de salud por disuria, polaquiuria y tenesmo vesical de 48 horas de evolución. Niega fiebre, escalofríos, dolor lumbar o contracciones uterinas.\n\n**Examen físico:**\n- **Signos vitales:** PA 110/68 mmHg, FC 80 lpm, Temperatura 36.7 °C.\n- **Abdomen y renal:** Puñopercusión lumbar bilateral negativa; FCF 144 lpm, útero sin actividad contráctil.\n\n**Laboratorio:** Elemental y microscópico de orina con nitritos positivos, esterasa leucocitaria (+++) y > 20 leucocitos/campo; se toma muestra para urocultivo.",
+      "pregunta": "Conforme a la GPC de Infección de Vías Urinarias en el Embarazo (Ecuador):\n1. Diferencie cistitis aguda de bacteriuria asintomática y pielonefritis aguda.\n2. Prescriba el esquema antibiótico empírico de primera línea seguro en el segundo trimestre (fármaco, dosis y duración) evitando fármacos contraindicados.\n3. Indique el examen de control obligatorio post-tratamiento y el seguimiento hasta el parto.",
+      "nivel_esperado": "pregrado_avanzado",
+      "fragmento_gpc_ideal_id": "gpc_GPC_Infeccion_vias_urinarias_embarazo_MSP_chunk_0025",
+      "competencias_activadas": [
+        "semiologia_anamnesis",
+        "examenes_complementarios",
+        "plan_terapeutico_msp",
+        "seguimiento_prevencion"
+      ],
+      "modo_simulacion": "fases",
+      "fases": [
+        {
+          "fase_numero": 1,
+          "titulo": "Fase 1: Clasificación Clínica de IVU en el Embarazo",
+          "descripcion": "Gestante de 22 semanas con síntomas urinarios bajos, afebril y puñopercusión lumbar negativa.",
+          "datos_revelados": "**Clínica:** Disuria y polaquiuria de 2 días, Temperatura 36.7 °C, sin dolor costovertebral ni dinámica uterina.",
+          "pregunta_evaluativa": "Establezca el diagnóstico sindrómico específico, los signos de alarma que obligarían a descartar pielonefritis y la prueba confirmatoria estándar de oro a solicitar.",
+          "ejes_evaluados": [
+            "diagnóstico",
+            "prevención"
+          ]
+        },
+        {
+          "fase_numero": 2,
+          "titulo": "Fase 2: Interpretación del Examen de Orina y Urocultivo",
+          "descripcion": "Se recibe el examen elemental y microscópico de orina mientras se procesa el urocultivo.",
+          "datos_revelados": "**EMO:** Nitritos (+), esterasa leucocitaria (+++), bacteriuria abundante, leucocitos > 20/campo.",
+          "pregunta_evaluativa": "Justifique el inicio de antibioticoterapia empírica inmediata antes del resultado del urocultivo y señale las complicaciones obstétricas que previene el tratamiento oportuno.",
+          "ejes_evaluados": [
+            "diagnóstico",
+            "examenes_complementarios"
+          ]
+        },
+        {
+          "fase_numero": 3,
+          "titulo": "Fase 3: Antibioticoterapia Segura en Gestación y Control Post-Tratamiento",
+          "descripcion": "Paciente sin alergia a antibióticos y función renal normal a las 22 semanas.",
+          "datos_revelados": "**Perfil obstétrico:** Segundo trimestre (22 semanas); sin antecedente de intolerancia oral.",
+          "pregunta_evaluativa": "Prescriba el antibiótico oral de primera línea normado por la GPC Ecuador (dosis, intervalo y duración), indique qué fármacos evitar según trimestre y especifique el estudio de control obligatorio al finalizar el tratamiento.",
+          "ejes_evaluados": [
+            "tratamiento",
+            "seguimiento"
+          ]
+        }
+      ]
     }
   ]
 }
