@@ -2252,3 +2252,16 @@ Este archivo almacena el contexto operativo, decisiones de interfaz y lecciones 
     - Typecheck (`tsc --noEmit`): 0 errores.
     - Compilación de producción (`vite build`): Rollup limpio y PWA generada exitosamente.
     - Verificación E2E de persistencia HTTP: Endpoint `POST /api/evaluate/save` retorna HTTP 201 Created y se refleja inmediatamente en `GET /api/history`.
+
+---
+
+## Checkpoint de Continuación — MLOps v3/v4 y Biblioteca Clínica Curricular (51 PDFs MSP Ecuador)
+
+* **Estado consolidado en `main`:**
+  * Modelo **Ateneo-BGE-M3 v3** entrenado en `NVIDIA A100-SXM4-80GB` (`bf16`, 5 épocas, `max_seq_length=512`, `batch_size=32`) y publicado en `doiceladev/ateneo-bge-m3-ecuador-v3`; base vectorial `ChromaDB v3` (6,895 chunks, 44 GPCs) publicada en `doiceladev/ateneo-chroma-v3`. Métricas test ciego v3 (303 consultas): `70.96%` Hit@1, `90.10%` Hit@5, `78.11%` MRR@5 ($p=1.01\times 10^{-10}$ vs. `BAAI/bge-m3` base).
+  * **Biblioteca Clínica Curricular (`/library` + `/api/library`):** 51 documentos oficiales reales del MSP Ecuador (4,348 páginas verificadas en `backend/data/raw_pdfs/`, niveles 1–4 desde 1.º semestre hasta Internado/CACES), visor PDF integrado con `#page=N`, descarga directa, casos vinculados y búsqueda híbrida con cobertura 51/51 (43 en ChromaDB v3 + búsqueda de texto completo en los 8 documentos nuevos de Ciclo Básico/AIEPI/CNMB).
+  * **Corpus v3 ampliado y listo para re-entrenamiento v4:** `backend/data/extracted/chunks_corpus_v3.json` y `backend/data/extracted/bm25_index_v3.pkl` ya contienen los **9,082 chunks** (+2,187 chunks de los 8 documentos nuevos) y `scripts/ingest_library_to_chroma_v3.py` está listo.
+* **Punto exacto para retomar en la próxima sesión:**
+  1. Conseguir instancia **NVIDIA A100** (por Colab CLI `colab new --gpu A100` o Colab Web; al cierre de esta sesión el pool CLI devolvía `503 Service Unavailable`).
+  2. Generar dataset clínico `v4` ampliado sobre los 51 documentos / 9,082 chunks (a partir de `scripts/build_dataset_v3.py`).
+  3. Re-entrenar `doiceladev/ateneo-bge-m3-ecuador-v4` en **NVIDIA A100-80GB**, reconstruir `ChromaDB v4` unificada (9,082 chunks, 51/51 documentos), publicar en Hugging Face, marcar `rag_indexed: true` para 51/51 en `scripts/build_library_catalog.py`, retirar el fallback separado en `backend/modules/library/service.py` y actualizar tablas LaTeX + pruebas.
