@@ -222,6 +222,15 @@ def generate_faithfulness_latex_table(results: Dict[str, Any]):
             return f"\\textbf{{{label}}} & \\textbf{{{pct:.1f}\\%}} & \\textbf{{{gc} / {tc}}} & \\textbf{{{ungrounded:.1f}\\%}} & \\textbf{{{lvl}}} \\\\"
         return f"{label} & {pct:.1f}\\% & {gc} / {tc} & {ungrounded:.1f}\\% & {lvl} \\\\"
 
+    from rag.retriever import rag_retriever
+    collection_name = getattr(getattr(rag_retriever, "collection", None), "name", "gpc_msp_v3")
+    collection_tex = str(collection_name).replace("_", "\\_")
+    try:
+        total_chunks = rag_retriever.collection.count() if getattr(rag_retriever, "collection", None) else 0
+    except Exception:
+        total_chunks = 0
+    chroma_label = f"ChromaDB ({collection_tex}, {total_chunks:,} chunks de GPC Ecuador)" if total_chunks else f"ChromaDB ({collection_tex})"
+
     tex_content = f"""% Tabla III: Evaluación Empírica de Fidelidad Normativa RAG (Faithfulness Score)
 % Generada automáticamente por Ateneo+ MLOps Pipeline (100% métricas medidas)
 \\begin{{table}}[htbp]
@@ -233,14 +242,14 @@ def generate_faithfulness_latex_table(results: Dict[str, Any]):
 \\textbf{{Configuración de Recuperación}} & \\textbf{{Fidelidad (Faithfulness)}} & \\textbf{{Afirmaciones Grounded}} & \\textbf{{Tasa No Anclada}} & \\textbf{{Nivel de Seguridad}} \\\\
 \\hline
 {_row("Sparse BM25 Solo (Léxico)", sp)}
-{_row("Dense Fine-Tuned Solo (Ateneo-BGE-M3)", dn)}
-{_row("Ateneo+ RAG Híbrido (Dense FT + BM25 + RRF)", hy, bold=True)}
+{_row("Dense Fine-Tuned Solo (Ateneo-BGE-M3 v3)", dn)}
+{_row("Ateneo+ RAG Híbrido (Dense FT v3 + BM25 + RRF)", hy, bold=True)}
 \\hline
 \\end{{tabular}}
 \\vspace{{1mm}}
 \\begin{{minipage}}{{\\linewidth}}
 \\footnotesize
-\\textit{{Nota:}} Todas las cifras corresponden a mediciones empíricas directas sobre los {results['total_casos_evaluados']} casos clínicos del catálogo contra fragmentos top-3 recuperados de ChromaDB v2 (7,052 chunks de GPC Ecuador).
+\\textit{{Nota:}} Todas las cifras corresponden a mediciones empíricas directas sobre los {results['total_casos_evaluados']} casos clínicos del catálogo contra fragmentos top-3 recuperados de {chroma_label}.
 \\end{{minipage}}
 \\end{{table}}
 """

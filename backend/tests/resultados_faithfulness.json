@@ -1,35 +1,35 @@
 {
-  "promedio_faithfulness_score": 0.8334,
-  "promedio_fidelidad_porcentaje": 83.34,
-  "total_casos_evaluados": 16,
-  "casos_alto_grounding": 8,
+  "promedio_faithfulness_score": 0.8519,
+  "promedio_fidelidad_porcentaje": 85.19,
+  "total_casos_evaluados": 18,
+  "casos_alto_grounding": 10,
   "comparativa_modos": {
     "sparse_only": {
       "retrieval_mode": "sparse_only",
-      "promedio_faithfulness_score": 0.875,
-      "promedio_fidelidad_porcentaje": 87.5,
-      "total_casos_evaluados": 16,
-      "casos_alto_grounding": 10,
-      "grounded_claims_total": 42,
-      "total_claims_total": 48
+      "promedio_faithfulness_score": 0.8519,
+      "promedio_fidelidad_porcentaje": 85.19,
+      "total_casos_evaluados": 18,
+      "casos_alto_grounding": 11,
+      "grounded_claims_total": 46,
+      "total_claims_total": 54
     },
     "dense_only": {
       "retrieval_mode": "dense_only",
-      "promedio_faithfulness_score": 0.7917,
-      "promedio_fidelidad_porcentaje": 79.17,
-      "total_casos_evaluados": 16,
-      "casos_alto_grounding": 6,
-      "grounded_claims_total": 38,
-      "total_claims_total": 48
+      "promedio_faithfulness_score": 0.7778,
+      "promedio_fidelidad_porcentaje": 77.78,
+      "total_casos_evaluados": 18,
+      "casos_alto_grounding": 8,
+      "grounded_claims_total": 42,
+      "total_claims_total": 54
     },
     "hybrid": {
       "retrieval_mode": "hybrid",
-      "promedio_faithfulness_score": 0.8334,
-      "promedio_fidelidad_porcentaje": 83.34,
-      "total_casos_evaluados": 16,
-      "casos_alto_grounding": 8,
-      "grounded_claims_total": 40,
-      "total_claims_total": 48
+      "promedio_faithfulness_score": 0.8519,
+      "promedio_fidelidad_porcentaje": 85.19,
+      "total_casos_evaluados": 18,
+      "casos_alto_grounding": 10,
+      "grounded_claims_total": 46,
+      "total_claims_total": 54
     }
   },
   "detalles": [
@@ -67,11 +67,11 @@
       "case_id": "case_vih_01",
       "titulo": "Diagnóstico Nuevo de Infección por VIH y Protocolo de Inicio de TARV",
       "guia_asociada": "gpc_VIH_acuerdo_ministerial05-07-2019.pdf",
-      "faithfulness_score": 1.0,
-      "grounded_claims": 3,
+      "faithfulness_score": 0.6667,
+      "grounded_claims": 2,
       "total_claims": 3,
-      "grounded_pct": 100.0,
-      "nivel": "Alto Grounding Normativo (Anti-Alucinación)"
+      "grounded_pct": 66.7,
+      "nivel": "Moderado Grounding Normativo"
     },
     {
       "case_id": "case_hta_01",
@@ -167,21 +167,21 @@
       "case_id": "case_artritis_01",
       "titulo": "Poliartritis Simétrica Crónica con Sospecha de Artritis Reumatoide Temprana",
       "guia_asociada": "GPC_Artitis_Reumatoide.pdf",
-      "faithfulness_score": 0.6667,
-      "grounded_claims": 2,
+      "faithfulness_score": 1.0,
+      "grounded_claims": 3,
       "total_claims": 3,
-      "grounded_pct": 66.7,
-      "nivel": "Moderado Grounding Normativo"
+      "grounded_pct": 100.0,
+      "nivel": "Alto Grounding Normativo (Anti-Alucinación)"
     },
     {
       "case_id": "case_dolor_lumbar_01",
       "titulo": "Lumbalgia Aguda con Signos de Alarma Neurológica (Banderas Rojas)",
       "guia_asociada": "GUÍA-DOLOR-LUMBAR_16012017.pdf",
-      "faithfulness_score": 0.6667,
-      "grounded_claims": 2,
+      "faithfulness_score": 1.0,
+      "grounded_claims": 3,
       "total_claims": 3,
-      "grounded_pct": 66.7,
-      "nivel": "Moderado Grounding Normativo"
+      "grounded_pct": 100.0,
+      "nivel": "Alto Grounding Normativo (Anti-Alucinación)"
     },
     {
       "case_id": "case_rn_distres_01",
@@ -192,6 +192,26 @@
       "total_claims": 3,
       "grounded_pct": 100.0,
       "nivel": "Alto Grounding Normativo (Anti-Alucinación)"
+    },
+    {
+      "case_id": "case_dm2_01",
+      "titulo": "Adulto con Diabetes Mellitus Tipo 2 de Reciente Diagnóstico y Riesgo Cardiometabólico",
+      "guia_asociada": "GPC_Diabetes_Mellitus_Tipo_2_2017.pdf",
+      "faithfulness_score": 1.0,
+      "grounded_claims": 3,
+      "total_claims": 3,
+      "grounded_pct": 100.0,
+      "nivel": "Alto Grounding Normativo (Anti-Alucinación)"
+    },
+    {
+      "case_id": "case_ivu_embarazo_01",
+      "titulo": "Gestante de 22 Semanas con Cistitis Aguda y Prevención de Pielonefritis",
+      "guia_asociada": "GPC_Infeccion_vias_urinarias_embarazo_MSP.pdf",
+      "faithfulness_score": 0.6667,
+      "grounded_claims": 2,
+      "total_claims": 3,
+      "grounded_pct": 66.7,
+      "nivel": "Moderado Grounding Normativo"
     }
   ]
 }

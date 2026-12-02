@@ -1,18 +1,25 @@
-\begin{table}[htbp]
+% ==============================================================================
+% TABLA DE BENCHMARK CIENTÍFICO PRE vs POST FINE-TUNING (ATENEO+ v3)
+% Evaluado en Test Ciego (303 consultas clínicas sobre 6895 chunks de 44 GPCs MSP Ecuador)
+% ==============================================================================
+\begin{table*}[t]
 \centering
-\caption{Comparación empírica Pre vs. Post Fine-Tuning en Ateneo+ BGE-M3 Ecuador v2 (MNRL $\tau=0.02$).}
-\label{tab:pre_post_retrieval}
-\begin{tabular}{lcccc}
+\caption{Evaluación Comparativa en Test Ciego v3 (303 consultas clínicas sobre 6895 fragmentos de 44 GPCs oficiales de Ecuador)}
+\label{tab:pre_post_ft_bge_m3_v3}
+\begin{tabular}{lccccc}
 \toprule
-\textbf{Métrica de Retrieval} & \textbf{Baseline (Pre)} & \textbf{Ateneo+ (Post)} & \textbf{Delta ($\Delta$)} & \textbf{Ganancia (\%)} \\
+\textbf{Arquitectura de Recuperación} & \textbf{Hit@1 $\uparrow$} & \textbf{Hit@3 $\uparrow$} & \textbf{Hit@5 $\uparrow$} & \textbf{MRR@5 $\uparrow$} & \textbf{NDCG@5 $\uparrow$} \\
 \midrule
-    Accuracy@1 (Hit@1) & 0.0522 & 0.2450 & +0.1928 & +369.23\% \\
-    Accuracy@5 (Hit@5) & 0.1606 & 0.4739 & +0.3133 & +195.00\% \\
-    MRR@1 & 0.0522 & 0.2450 & +0.1928 & +369.23\% \\
-    MRR@5 & 0.0889 & 0.3328 & +0.2439 & +274.40\% \\
-    NDCG@5 & 0.1066 & 0.3682 & +0.2616 & +245.40\% \\
-    Precision@5 & 0.0321 & 0.0948 & +0.0627 & +195.00\% \\
-    Recall@5 & 0.1606 & 0.4739 & +0.3133 & +195.00\% \\
+BM25 Puro (Léxico) & 51.16\% & 68.32\% & 74.26\% & 60.61\% & 64.05\% \\
+BAAI/bge-m3 (Base sin Fine-Tuning) & 53.47\% & 73.60\% & 80.86\% & 64.09\% & 68.29\% \\
+Ateneo-BGE-M3 v2 (Iteración Anterior) & 17.16\% & 29.37\% & 36.63\% & 24.24\% & 27.32\% \\
+\textbf{Ateneo-BGE-M3 v3 (Fine-Tuned A100)} & \textbf{70.96\%} & \textbf{85.15\%} & \textbf{90.10\%} & \textbf{78.11\%} & \textbf{81.11\%} \\
+\textbf{Ensamble Híbrido RRF v3 (Propuesto)} & \textbf{67.66\%} & \textbf{85.48\%} & \textbf{90.43\%} & \textbf{76.85\%} & \textbf{80.27\%} \\
 \bottomrule
 \end{tabular}
-\end{table}
+\vspace{1mm}
+\begin{minipage}{\linewidth}
+\footnotesize
+\textit{Nota:} Prueba estadística de Wilcoxon Signed-Rank sobre MRR@5: Ateneo-BGE-M3 v3 vs. BAAI/bge-m3 Base ($W = 922.0$, $p = 1.009e-10$); Ensamble Híbrido RRF v3 vs. Base ($W = 1733.5$, $p = 2.685e-08$). Hardware de entrenamiento: NVIDIA A100-SXM4-80GB.
+\end{minipage}
+\end{table*}
