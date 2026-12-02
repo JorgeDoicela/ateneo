@@ -8,6 +8,7 @@ import {
   UserCheck, 
   BarChart3, 
   BookOpen, 
+  Library,
   ShieldCheck, 
   Award 
 } from 'lucide-react';
@@ -77,6 +78,21 @@ export default function MobileBottomNav({ onOpenJoinRoom }: MobileBottomNavProps
                 Hitos
               </span>
             </button>
+
+            <Link
+              to="/library"
+              className={`flex-1 flex flex-col items-center justify-center py-1 px-1 active:scale-95 transition-all cursor-pointer group ${
+                location.pathname.startsWith('/library')
+                  ? 'text-[#0b57d0]'
+                  : 'text-slate-700 hover:text-[#0b57d0]'
+              }`}
+              title="Biblioteca Clínica Oficial de Ecuador"
+            >
+              <Library className="w-5 h-5 transition-colors" />
+              <span className="text-[10px] sm:text-[11px] font-medium mt-1 leading-none">
+                Biblioteca
+              </span>
+            </Link>
 
             <button
               type="button"

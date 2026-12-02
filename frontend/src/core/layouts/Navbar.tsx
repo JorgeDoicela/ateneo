@@ -301,6 +301,19 @@ export default function Navbar() {
                         <UserCheck className="w-4 h-4 text-blue-600" />
                         <span className="hidden lg:inline">Docente</span>
                       </Link>
+
+                      <Link
+                        to="/library"
+                        title="Biblioteca Clínica Oficial de Ecuador"
+                        className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors select-none ${
+                          location.pathname.startsWith('/library')
+                            ? 'text-[#0b57d0] font-semibold bg-blue-50/70'
+                            : 'text-slate-600 hover:text-[#0b57d0] hover:bg-slate-100/60'
+                        }`}
+                      >
+                        <Library className="w-4 h-4 text-[#0b57d0]" />
+                        <span className="hidden lg:inline">Biblioteca</span>
+                      </Link>
                     </>
                   )}
 

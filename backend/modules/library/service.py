@@ -55,6 +55,7 @@ class LibraryService:
         self._docs_cache: List[LibraryDocumentDTO] = []
         self._docs_by_id: Dict[str, LibraryDocumentDTO] = {}
         self._docs_by_stem: Dict[str, LibraryDocumentDTO] = {}
+        self._non_rag_pages_cache: Optional[List[Dict[str, Any]]] = None
         self._load()
 
     def _load(self) -> None:
@@ -236,6 +237,107 @@ class LibraryService:
                 return doc
         return None
 
+    def _ensure_non_rag_pages_index(self) -> List[Dict[str, Any]]:
+        """Indexa de forma perezosa (en memoria) las páginas de documentos oficiales no incluidos en ChromaDB v3."""
+        if self._non_rag_pages_cache is not None:
+            return self._non_rag_pages_cache
+
+        import pymupdf
+
+        pages_index: List[Dict[str, Any]] = []
+        for doc in self._docs_cache:
+            if doc.rag_indexed or not doc.available_on_disk:
+                continue
+            pdf_path = self._raw_pdfs_root / doc.relative_path
+            if not pdf_path.is_file():
+                continue
+            try:
+                with pymupdf.open(pdf_path) as pdf:
+                    for page_idx in range(len(pdf)):
+                        raw_txt = pdf[page_idx].get_text("text") or ""
+                        clean_txt = re.sub(r"\s+", " ", raw_txt).strip()
+                        if len(clean_txt) < 60:
+                            continue
+                        pages_index.append(
+                            {
+                                "doc": doc,
+                                "page": page_idx + 1,
+                                "text": clean_txt,
+                                "norm": _normalize(clean_txt),
+                            }
+                        )
+            except Exception as err:
+                logger.warning(f"No se pudo indexar texto de {doc.filename}: {err}")
+
+        self._non_rag_pages_cache = pages_index
+        return pages_index
+
+    def _search_non_rag_documents(
+        self,
+        query: str,
+        level: Optional[int],
+        limit: int = 4,
+    ) -> List[LibrarySemanticHitDTO]:
+        tokens = [t for t in _normalize(query).split() if len(t) >= 3]
+        if not tokens:
+            return []
+
+        scored: List[tuple[float, Dict[str, Any]]] = []
+        for entry in self._ensure_non_rag_pages_index():
+            doc: LibraryDocumentDTO = entry["doc"]
+            if level is not None and doc.level != level:
+                continue
+            norm_txt: str = entry["norm"]
+            matched_tokens = sum(1 for t in tokens if t in norm_txt)
+            if matched_tokens == 0:
+                continue
+            coverage = matched_tokens / len(tokens)
+            # Requerir coincidencia sustantiva (>=50% de términos clave)
+            if coverage < 0.5:
+                continue
+            tf_bonus = sum(min(norm_txt.count(t), 5) for t in tokens) * 0.002
+            score = round(0.015 * coverage + tf_bonus, 5)
+            scored.append((score, entry))
+
+        scored.sort(key=lambda pair: pair[0], reverse=True)
+        hits: List[LibrarySemanticHitDTO] = []
+        seen_doc_pages: set[tuple[str, int]] = set()
+        for score, entry in scored:
+            doc = entry["doc"]
+            page_num = int(entry["page"])
+            key = (doc.id, page_num)
+            if key in seen_doc_pages:
+                continue
+            seen_doc_pages.add(key)
+
+            raw_text: str = entry["text"]
+            # Centrar snippet alrededor de la primera coincidencia del término más largo
+            anchor = max(tokens, key=len)
+            pos = entry["norm"].find(anchor)
+            start = max(0, pos - 120) if pos >= 0 else 0
+            snippet = raw_text[start : start + 420].strip()
+
+            hits.append(
+                LibrarySemanticHitDTO(
+                    chunk_id=f"pdf_{doc.id}_p{page_num}",
+                    document_id=doc.id,
+                    document_title=doc.title,
+                    filename=doc.filename,
+                    level=doc.level,
+                    level_name=doc.level_name,
+                    semester_range=doc.semester_range,
+                    area=doc.area,
+                    page=page_num,
+                    score=score,
+                    snippet=snippet,
+                    pdf_url=doc.pdf_url,
+                    pdf_page_url=f"{doc.pdf_url}#page={page_num}",
+                )
+            )
+            if len(hits) >= limit:
+                break
+        return hits
+
     def semantic_search(
         self,
         query: str,
@@ -302,9 +404,20 @@ class LibraryService:
             if len(hits) >= top_k:
                 break
 
+        # Complementar con documentos normativos adicionales (Ciclo Básico / AIEPI / CNMB) para cobertura 51/51
+        extra_hits = self._search_non_rag_documents(
+            query=query,
+            level=level,
+            limit=max(3, top_k - len(hits)) if len(hits) < top_k else 2,
+        )
+        if extra_hits:
+            combined = hits + extra_hits
+            combined.sort(key=lambda h: h.score, reverse=True)
+            hits = combined[:top_k]
+
         return LibrarySearchResponseDTO(
             query=query,
-            engine="Ateneo-BGE-M3 v3 + BM25 + RRF (ChromaDB v3)",
+            engine="Ateneo-BGE-M3 v3 + BM25 + RRF (ChromaDB v3 + Texto Completo MSP)",
             level_filter=level,
             total_hits=len(hits),
             hits=hits,

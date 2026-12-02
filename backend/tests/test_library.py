@@ -71,3 +71,16 @@ def test_library_semantic_search_returns_grounded_hits_with_page():
     assert len(first["snippet"]) > 30
     if first["pdf_page_url"]:
         assert "#page=" in first["pdf_page_url"]
+
+
+def test_library_search_covers_level_1_basic_cycle_documents():
+    resp = client.get(
+        "/api/library/search",
+        params={"q": "consentimiento informado paciente autonomia", "level": 1, "top_k": 5},
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["total_hits"] >= 1
+    assert any(h["document_id"] == "doc_consentimiento_informado_msp" for h in data["hits"])
+    assert all(h["level"] == 1 for h in data["hits"])
+
