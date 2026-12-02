@@ -222,11 +222,11 @@ def generate_faithfulness_latex_table(results: Dict[str, Any]):
             return f"\\textbf{{{label}}} & \\textbf{{{pct:.1f}\\%}} & \\textbf{{{gc} / {tc}}} & \\textbf{{{ungrounded:.1f}\\%}} & \\textbf{{{lvl}}} \\\\"
         return f"{label} & {pct:.1f}\\% & {gc} / {tc} & {ungrounded:.1f}\\% & {lvl} \\\\"
 
-    from rag.retriever import rag_retriever
-    collection_name = getattr(getattr(rag_retriever, "collection", None), "name", "gpc_msp_v3")
+    from rag.retriever import get_chroma_client, CHROMA_COLLECTION_NAME
+    collection_name = CHROMA_COLLECTION_NAME
     collection_tex = str(collection_name).replace("_", "\\_")
     try:
-        total_chunks = rag_retriever.collection.count() if getattr(rag_retriever, "collection", None) else 0
+        total_chunks = get_chroma_client().get_or_create_collection(collection_name).count()
     except Exception:
         total_chunks = 0
     chroma_label = f"ChromaDB ({collection_tex}, {total_chunks:,} chunks de GPC Ecuador)" if total_chunks else f"ChromaDB ({collection_tex})"

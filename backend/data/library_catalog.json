@@ -1,0 +1,1414 @@
+{
+  "schema_version": "1.0.0",
+  "country": "Ecuador",
+  "issuer_authority": "Ministerio de Salud Pública del Ecuador (MSP)",
+  "total_documents": 51,
+  "total_pages": 4348,
+  "levels": [
+    {
+      "level": 1,
+      "code": "ciclo_basico",
+      "name": "Ciclo Básico y Salud Pública",
+      "semester_range": "1.º – 3.º Semestre",
+      "short_label": "Nivel 1 · Sem. 1–3",
+      "description": "Fundamentos del Sistema Nacional de Salud de Ecuador, bioética y consentimiento informado, bioseguridad, inmunizaciones (ENI), nutrición, salud bucal y atención primaria preventiva."
+    },
+    {
+      "level": 2,
+      "code": "ciclo_preclinico",
+      "name": "Ciclo Preclínico y Semiología",
+      "semester_range": "4.º – 6.º Semestre",
+      "short_label": "Nivel 2 · Sem. 4–6",
+      "description": "Farmacología normativa (CNMB), semiología clínica, diagnóstico ambulatorio prevalente en primer nivel de atención, control prenatal, HTA, DM2, NAC y salud mental básica."
+    },
+    {
+      "level": 3,
+      "code": "ciclo_clinico",
+      "name": "Ciclo Clínico y Especialidades",
+      "semester_range": "7.º – 10.º Semestre",
+      "short_label": "Nivel 3 · Sem. 7–10",
+      "description": "Manejo hospitalario de medicina interna, gineco-obstetricia, pediatría, infectología (TB, VIH), enfermedad renal crónica, reumatología y atención integral de la infancia (AIEPI)."
+    },
+    {
+      "level": 4,
+      "code": "internado_caces",
+      "name": "Internado Rotativo y CACES",
+      "semester_range": "11.º – 12.º Semestre",
+      "short_label": "Nivel 4 · Sem. 11–12",
+      "description": "Emergencias críticas obstétricas y neonatales (Código Rojo/Azul, sepsis neonatal, EHIRN), oncología, cuidados paliativos complejos y enfermedades raras de alta complejidad."
+    }
+  ],
+  "documents": [
+    {
+      "id": "doc_gpc_caries_msp",
+      "title": "Caries Dental — Prevención, Diagnóstico y Tratamiento (GPC Ecuador)",
+      "subtitle": "Promoción de salud bucal, fluoruración y abordaje preventivo en primer nivel de atención.",
+      "filename": "Caries.pdf",
+      "relative_path": "04_soporte_cronicos_salud_mental/Caries.pdf",
+      "level": 1,
+      "level_name": "Ciclo Básico y Salud Pública",
+      "semester_range": "1.º – 3.º Semestre",
+      "area": "Odontología y Estomatología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2015,
+      "pages": 40,
+      "size_mb": 1.04,
+      "cie10_codes": [
+        "K02"
+      ],
+      "competencies": [
+        "Salud oral preventiva",
+        "Examen estomatológico básico"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_tratamiento_odontologico_2016",
+      "title": "Tratamiento Odontológico en Embarazadas (GPC Ecuador)",
+      "subtitle": "Seguridad farmacológica y procedimientos odontológicos seguros durante la gestación.",
+      "filename": "Tratamiento-odontologico.pdf",
+      "relative_path": "04_soporte_cronicos_salud_mental/Tratamiento-odontologico.pdf",
+      "level": 1,
+      "level_name": "Ciclo Básico y Salud Pública",
+      "semester_range": "1.º – 3.º Semestre",
+      "area": "Odontología y Estomatología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2016,
+      "pages": 50,
+      "size_mb": 4.27,
+      "cie10_codes": [
+        "K02",
+        "K05",
+        "O99.6"
+      ],
+      "competencies": [
+        "Atención integral a gestantes",
+        "Prevención de focos sépticos"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_cuidados_paliativos_ciudadano",
+      "title": "Guía de Cuidados Paliativos para el Ciudadano y la Familia",
+      "subtitle": "Introducción a la medicina paliativa, acompañamiento familiar y comunicación compasiva.",
+      "filename": "gpc_de_cuidados_paliativos_para_el_ciudadano_2014.pdf",
+      "relative_path": "04_soporte_cronicos_salud_mental/gpc_de_cuidados_paliativos_para_el_ciudadano_2014.pdf",
+      "level": 1,
+      "level_name": "Ciclo Básico y Salud Pública",
+      "semester_range": "1.º – 3.º Semestre",
+      "area": "Oncología y Cuidados Paliativos",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2014,
+      "pages": 34,
+      "size_mb": 0.7,
+      "cie10_codes": [
+        "Z51.5"
+      ],
+      "competencies": [
+        "Comunicación médico-paciente",
+        "Humanismo médico",
+        "Atención domiciliaria"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_atencion_integral_ninez_msp",
+      "title": "Manual de Atención Integral a la Niñez — MSP Ecuador",
+      "subtitle": "Evaluación del crecimiento, desarrollo psicomotor, tamizaje neonatal y control del niño sano.",
+      "filename": "Manual_Atencion_Integral_Ninez_MSP.pdf",
+      "relative_path": "00_fundamentos_preclinico/Manual_Atencion_Integral_Ninez_MSP.pdf",
+      "level": 1,
+      "level_name": "Ciclo Básico y Salud Pública",
+      "semester_range": "1.º – 3.º Semestre",
+      "area": "Pediatría y Neonatología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2019,
+      "pages": 220,
+      "size_mb": 2.78,
+      "cie10_codes": [
+        "Z00.1"
+      ],
+      "competencies": [
+        "Control de niño sano",
+        "Antropometría pediátrica",
+        "Desarrollo infantil"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": false
+    },
+    {
+      "id": "doc_estrategia_salud_mental_msp",
+      "title": "Estrategia Integral de Salud Mental en el Sistema Nacional de Salud",
+      "subtitle": "Promoción del bienestar psicosocial, prevención comunitaria y red de atención en salud mental.",
+      "filename": "Manual_Atencion_Salud_Mental_MSP.pdf",
+      "relative_path": "00_fundamentos_preclinico/Manual_Atencion_Salud_Mental_MSP.pdf",
+      "level": 1,
+      "level_name": "Ciclo Básico y Salud Pública",
+      "semester_range": "1.º – 3.º Semestre",
+      "area": "Salud Mental y Neurología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2025,
+      "pages": 128,
+      "size_mb": 2.93,
+      "cie10_codes": [
+        "F99"
+      ],
+      "competencies": [
+        "Salud mental comunitaria",
+        "Tamizaje psicosocial",
+        "Enfoque MAIS-FCI"
+      ],
+      "related_case_ids": [
+        "case_depresion_01"
+      ],
+      "rag_indexed": false
+    },
+    {
+      "id": "doc_alimentacion_gestante_lactancia",
+      "title": "Alimentación y Nutrición de la Mujer Gestante y en Periodo de Lactancia",
+      "subtitle": "Requerimientos nutricionales, suplementación con hierro/ácido fólico y lactancia materna exclusiva.",
+      "filename": "Alimentacion_y_nutricion_de_la_mujer_gestante_y_la_madre_en_periodo_de_lactancia.pdf",
+      "relative_path": "02_respiratorio_pediatrico/Alimentacion_y_nutricion_de_la_mujer_gestante_y_la_madre_en_periodo_de_lactancia.pdf",
+      "level": 1,
+      "level_name": "Ciclo Básico y Salud Pública",
+      "semester_range": "1.º – 3.º Semestre",
+      "area": "Salud Pública y Bioética",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2014,
+      "pages": 80,
+      "size_mb": 6.96,
+      "cie10_codes": [
+        "Z34",
+        "Z39.1"
+      ],
+      "competencies": [
+        "Nutrición clínica básica",
+        "Lactancia materna",
+        "Suplementación prenatal"
+      ],
+      "related_case_ids": [
+        "case_anemia_embarazo_01"
+      ],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_manual_inmunizaciones_msp",
+      "title": "Manual de Inmunizaciones para la Salud — Estrategia Nacional (ENI)",
+      "subtitle": "Esquema Nacional de Vacunación de Ecuador, cadena de frío, conservación y administración de biológicos.",
+      "filename": "Manual_Inmunizaciones_MSP_Ecuador.pdf",
+      "relative_path": "00_fundamentos_preclinico/Manual_Inmunizaciones_MSP_Ecuador.pdf",
+      "level": 1,
+      "level_name": "Ciclo Básico y Salud Pública",
+      "semester_range": "1.º – 3.º Semestre",
+      "area": "Salud Pública y Bioética",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2025,
+      "pages": 353,
+      "size_mb": 3.91,
+      "cie10_codes": [
+        "Z23",
+        "Z27"
+      ],
+      "competencies": [
+        "Esquema Nacional de Vacunación",
+        "Cadena de frío",
+        "Inmunología aplicada"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": false
+    },
+    {
+      "id": "doc_consentimiento_informado_msp",
+      "title": "Modelo de Gestión y Norma Técnica de Consentimiento Informado (A.M. 5316)",
+      "subtitle": "Marco bioético y legal ecuatoriano para la autonomía del paciente y práctica clínica segura.",
+      "filename": "Norma_Consentimiento_Informado_MSP.pdf",
+      "relative_path": "00_fundamentos_preclinico/Norma_Consentimiento_Informado_MSP.pdf",
+      "level": 1,
+      "level_name": "Ciclo Básico y Salud Pública",
+      "semester_range": "1.º – 3.º Semestre",
+      "area": "Salud Pública y Bioética",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2016,
+      "pages": 68,
+      "size_mb": 1.98,
+      "cie10_codes": [],
+      "competencies": [
+        "Bioética clínica",
+        "Derechos del paciente",
+        "Documentación médico-legal"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": false
+    },
+    {
+      "id": "doc_bioseguridad_vacunacion_msp",
+      "title": "Plan Nacional de Medidas de Bioseguridad y Educomunicación en Salud",
+      "subtitle": "Precauciones estándar, prevención de transmisión infecciosa y comunicación de riesgos sanitarios.",
+      "filename": "Plan_Bioseguridad_Vacunacion_MSP.pdf",
+      "relative_path": "00_fundamentos_preclinico/Plan_Bioseguridad_Vacunacion_MSP.pdf",
+      "level": 1,
+      "level_name": "Ciclo Básico y Salud Pública",
+      "semester_range": "1.º – 3.º Semestre",
+      "area": "Salud Pública y Bioética",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2021,
+      "pages": 79,
+      "size_mb": 1.07,
+      "cie10_codes": [
+        "Z29"
+      ],
+      "competencies": [
+        "Bioseguridad hospitalaria",
+        "Promoción de la salud",
+        "Prevención primaria"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": false
+    },
+    {
+      "id": "doc_supervision_adolescentes_2014",
+      "title": "Supervisión de la Salud de Adolescentes (GPC Ecuador)",
+      "subtitle": "Evaluación integral biopsicosocial, estadios de Tanner y prevención de riesgos en adolescencia.",
+      "filename": "gpc_supervision_Salud_de_Adolescentes_2014.pdf",
+      "relative_path": "02_respiratorio_pediatrico/gpc_supervision_Salud_de_Adolescentes_2014.pdf",
+      "level": 1,
+      "level_name": "Ciclo Básico y Salud Pública",
+      "semester_range": "1.º – 3.º Semestre",
+      "area": "Salud Pública y Bioética",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2014,
+      "pages": 98,
+      "size_mb": 1.53,
+      "cie10_codes": [
+        "Z00.3"
+      ],
+      "competencies": [
+        "Atención primaria adolescente",
+        "Entrevista clínica HEADSSS",
+        "Prevención"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_control_prenatal",
+      "title": "Control Prenatal (GPC Ecuador)",
+      "subtitle": "Calendario de controles, tamizajes serológicos, cálculo de edad gestacional y signos de alarma.",
+      "filename": "Guia Control Prenatal.pdf",
+      "relative_path": "01_urgencias_obstetricas/Guia Control Prenatal.pdf",
+      "level": 2,
+      "level_name": "Ciclo Preclínico y Semiología",
+      "semester_range": "4.º – 6.º Semestre",
+      "area": "Ginecología y Obstetricia",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2015,
+      "pages": 48,
+      "size_mb": 8.25,
+      "cie10_codes": [
+        "Z34",
+        "Z35"
+      ],
+      "competencies": [
+        "Semiología obstétrica",
+        "Tamizaje prenatal",
+        "Detección temprana de riesgo"
+      ],
+      "related_case_ids": [
+        "case_anemia_embarazo_01",
+        "case_ivu_embarazo_01"
+      ],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_anemia_embarazo",
+      "title": "Diagnóstico y Tratamiento de la Anemia en el Embarazo (GPC Ecuador)",
+      "subtitle": "Valores ajustados por altitud en Ecuador, diagnóstico ferropénico y reposición oral/parenteral.",
+      "filename": "Diagnostico_y_tratamiento_de_la_anemia_en_el_embarazo.pdf",
+      "relative_path": "01_urgencias_obstetricas/Diagnostico_y_tratamiento_de_la_anemia_en_el_embarazo.pdf",
+      "level": 2,
+      "level_name": "Ciclo Preclínico y Semiología",
+      "semester_range": "4.º – 6.º Semestre",
+      "area": "Ginecología y Obstetricia",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2014,
+      "pages": 34,
+      "size_mb": 5.36,
+      "cie10_codes": [
+        "O99.0",
+        "D50"
+      ],
+      "competencies": [
+        "Interpretación de biometría hemática",
+        "Ajuste de Hb por altitud",
+        "Terapia marcial"
+      ],
+      "related_case_ids": [
+        "case_anemia_embarazo_01"
+      ],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_infeccion_vaginal_obstetrica",
+      "title": "Diagnóstico y Tratamiento de la Infección Vaginal en Obstetricia (GPC Ecuador)",
+      "subtitle": "Vaginosis bacteriana, candidiasis y tricomoniasis en gestantes y prevención de parto pretérmino.",
+      "filename": "GPC_Infeccion_vaginal_obstetrica_2014.pdf",
+      "relative_path": "01_urgencias_obstetricas/GPC_Infeccion_vaginal_obstetrica_2014.pdf",
+      "level": 2,
+      "level_name": "Ciclo Preclínico y Semiología",
+      "semester_range": "4.º – 6.º Semestre",
+      "area": "Ginecología y Obstetricia",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2014,
+      "pages": 34,
+      "size_mb": 0.92,
+      "cie10_codes": [
+        "O23.5",
+        "N76"
+      ],
+      "competencies": [
+        "Criterios de Amsel",
+        "Manejo sindrómico vaginal"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_ivu_embarazo",
+      "title": "Infección de Vías Urinarias en el Embarazo (GPC Ecuador)",
+      "subtitle": "Bacteriuria asintomática, cistitis aguda y antibioticoterapia segura en gestación (nitrofurantoína/fosfomicina).",
+      "filename": "GPC_Infeccion_vias_urinarias_embarazo_MSP.pdf",
+      "relative_path": "GPC_Infeccion_vias_urinarias_embarazo_MSP.pdf",
+      "level": 2,
+      "level_name": "Ciclo Preclínico y Semiología",
+      "semester_range": "4.º – 6.º Semestre",
+      "area": "Ginecología y Obstetricia",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2013,
+      "pages": 22,
+      "size_mb": 0.68,
+      "cie10_codes": [
+        "O23.4",
+        "N39.0"
+      ],
+      "competencies": [
+        "Interpretación de EMO y urocultivo",
+        "Antibioticoterapia en embarazo"
+      ],
+      "related_case_ids": [
+        "case_ivu_embarazo_01"
+      ],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_nac_2017",
+      "title": "Neumonía Adquirida en la Comunidad en Pacientes de 3 Meses a 15 Años (GPC Ecuador)",
+      "subtitle": "Valoración de dificultad respiratoria, criterios de hospitalización y manejo antibiótico pediátrico.",
+      "filename": "GPC_neumonía-adquirida_2017.pdf",
+      "relative_path": "02_respiratorio_pediatrico/GPC_neumonía-adquirida_2017.pdf",
+      "level": 2,
+      "level_name": "Ciclo Preclínico y Semiología",
+      "semester_range": "4.º – 6.º Semestre",
+      "area": "Infectología y Neumología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2017,
+      "pages": 56,
+      "size_mb": 2.29,
+      "cie10_codes": [
+        "J18.9",
+        "J15"
+      ],
+      "competencies": [
+        "Semiología respiratoria pediátrica",
+        "Criterios de gravedad",
+        "Radiografía de tórax"
+      ],
+      "related_case_ids": [
+        "case_nac_01"
+      ],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_dm2_2017",
+      "title": "Diabetes Mellitus Tipo 2 (GPC Ecuador 2017)",
+      "subtitle": "Criterios diagnósticos (HbA1c, glucemia), algoritmo de metformina/insulinización y tamizaje microvascular.",
+      "filename": "GPC_Diabetes_Mellitus_Tipo_2_2017.pdf",
+      "relative_path": "GPC_Diabetes_Mellitus_Tipo_2_2017.pdf",
+      "level": 2,
+      "level_name": "Ciclo Preclínico y Semiología",
+      "semester_range": "4.º – 6.º Semestre",
+      "area": "Medicina Interna y Cardiometabólica",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2017,
+      "pages": 87,
+      "size_mb": 2.0,
+      "cie10_codes": [
+        "E11"
+      ],
+      "competencies": [
+        "Diagnóstico glucémico",
+        "Terapia antidiabética",
+        "Prevención de complicaciones"
+      ],
+      "related_case_ids": [
+        "case_dm2_01"
+      ],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_acne_2017",
+      "title": "Diagnóstico y Tratamiento del Acné (GPC Ecuador)",
+      "subtitle": "Clasificación clínica de severidad, terapia tópica escalonada y criterios de derivación dermatológica.",
+      "filename": "DIAGNÓSTICO-Y-TRATAMIENTO-DEL-ACNÉ_16012017.pdf",
+      "relative_path": "04_soporte_cronicos_salud_mental/DIAGNÓSTICO-Y-TRATAMIENTO-DEL-ACNÉ_16012017.pdf",
+      "level": 2,
+      "level_name": "Ciclo Preclínico y Semiología",
+      "semester_range": "4.º – 6.º Semestre",
+      "area": "Medicina Interna y Cardiometabólica",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2017,
+      "pages": 65,
+      "size_mb": 2.79,
+      "cie10_codes": [
+        "L70"
+      ],
+      "competencies": [
+        "Semiología dermatológica",
+        "Terapia tópica y sistémica"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_dolor_lumbar",
+      "title": "Dolor Lumbar — Diagnóstico y Tratamiento (GPC Ecuador)",
+      "subtitle": "Identificación de banderas rojas neurológicas, lumbalgia mecánica inespecífica y manejo conservador.",
+      "filename": "GUÍA-DOLOR-LUMBAR_16012017.pdf",
+      "relative_path": "04_soporte_cronicos_salud_mental/GUÍA-DOLOR-LUMBAR_16012017.pdf",
+      "level": 2,
+      "level_name": "Ciclo Preclínico y Semiología",
+      "semester_range": "4.º – 6.º Semestre",
+      "area": "Medicina Interna y Cardiometabólica",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2017,
+      "pages": 80,
+      "size_mb": 3.63,
+      "cie10_codes": [
+        "M54.5"
+      ],
+      "competencies": [
+        "Examen neurológico lumbar",
+        "Banderas rojas",
+        "Uso racional de imagen"
+      ],
+      "related_case_ids": [
+        "case_dolor_lumbar_01"
+      ],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_hta_2019",
+      "title": "Hipertensión Arterial Primaria (GPC Ecuador 2019)",
+      "subtitle": "Estratificación de riesgo cardiovascular, toma técnica de PA y terapia antihipertensiva escalonada.",
+      "filename": "gpc_hta192019.pdf",
+      "relative_path": "03_cardiovascular_metabolico/gpc_hta192019.pdf",
+      "level": 2,
+      "level_name": "Ciclo Preclínico y Semiología",
+      "semester_range": "4.º – 6.º Semestre",
+      "area": "Medicina Interna y Cardiometabólica",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2019,
+      "pages": 70,
+      "size_mb": 2.11,
+      "cie10_codes": [
+        "I10",
+        "I11"
+      ],
+      "competencies": [
+        "Semiología cardiovascular",
+        "Estratificación de riesgo CV",
+        "Terapia IECA/ARA-II/BCC"
+      ],
+      "related_case_ids": [
+        "case_hta_01"
+      ],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_depresion_adultos",
+      "title": "Episodio Depresivo y Trastorno Depresivo Recurrente en Adultos (GPC Ecuador)",
+      "subtitle": "Tamizaje clínico, evaluación estructurada de riesgo suicida, psicoterapia e ISRS en atención primaria.",
+      "filename": "gpc_episodio_depresivo_adultos.pdf",
+      "relative_path": "04_soporte_cronicos_salud_mental/gpc_episodio_depresivo_adultos.pdf",
+      "level": 2,
+      "level_name": "Ciclo Preclínico y Semiología",
+      "semester_range": "4.º – 6.º Semestre",
+      "area": "Salud Mental y Neurología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2017,
+      "pages": 129,
+      "size_mb": 1.96,
+      "cie10_codes": [
+        "F32",
+        "F33"
+      ],
+      "competencies": [
+        "Evaluación de riesgo suicida",
+        "Psicofarmacología ISRS",
+        "Entrevista psiquiátrica"
+      ],
+      "related_case_ids": [
+        "case_depresion_01"
+      ],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_modelo_cetad_adultos",
+      "title": "Modelo de Atención Integral Residencial para Consumo Problemático (CETAD)",
+      "subtitle": "Abordaje clínico-terapéutico interdisciplinario para trastornos por consumo de sustancias en adultos.",
+      "filename": "Modelo_Atencion_Integral_CETAD_Adultos_MSP.pdf",
+      "relative_path": "00_fundamentos_preclinico/Modelo_Atencion_Integral_CETAD_Adultos_MSP.pdf",
+      "level": 2,
+      "level_name": "Ciclo Preclínico y Semiología",
+      "semester_range": "4.º – 6.º Semestre",
+      "area": "Salud Mental y Neurología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2016,
+      "pages": 57,
+      "size_mb": 1.01,
+      "cie10_codes": [
+        "F10",
+        "F19"
+      ],
+      "competencies": [
+        "Salud mental y adicciones",
+        "Intervención interdisciplinaria"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": false
+    },
+    {
+      "id": "doc_normativa_cnmb_2026",
+      "title": "Procedimiento Normativo del Cuadro Nacional de Medicamentos Básicos (CNMB)",
+      "subtitle": "Prescripción racional en Ecuador y criterios de autorización de medicamentos fuera del CNMB.",
+      "filename": "Normativa_Uso_Medicamentos_CNMB_MSP_2026.pdf",
+      "relative_path": "00_fundamentos_preclinico/Normativa_Uso_Medicamentos_CNMB_MSP_2026.pdf",
+      "level": 2,
+      "level_name": "Ciclo Preclínico y Semiología",
+      "semester_range": "4.º – 6.º Semestre",
+      "area": "Salud Pública y Bioética",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2026,
+      "pages": 20,
+      "size_mb": 0.97,
+      "cie10_codes": [],
+      "competencies": [
+        "Farmacología normativa CNMB",
+        "Uso racional de medicamentos"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": false
+    },
+    {
+      "id": "doc_gpc_aborto_terapeutico",
+      "title": "Atención del Aborto Terapéutico (GPC Ecuador)",
+      "subtitle": "Marco normativo, evaluación clínica multidisciplinaria y procedimientos seguros estandarizados.",
+      "filename": "Aborto-terapéutico.pdf",
+      "relative_path": "01_urgencias_obstetricas/Aborto-terapéutico.pdf",
+      "level": 3,
+      "level_name": "Ciclo Clínico y Especialidades",
+      "semester_range": "7.º – 10.º Semestre",
+      "area": "Ginecología y Obstetricia",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2015,
+      "pages": 40,
+      "size_mb": 0.67,
+      "cie10_codes": [
+        "O04"
+      ],
+      "competencies": [
+        "Protocolo clínico obstétrico",
+        "Marco normativo sanitario"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_parto_cesarea",
+      "title": "Atención del Parto por Cesárea (GPC Ecuador)",
+      "subtitle": "Indicaciones absolutas y relativas, profilaxis antibiótica prequirúrgica y manejo posoperatorio.",
+      "filename": "GPC_atencion_parto_por_cesarea_2015.pdf",
+      "relative_path": "01_urgencias_obstetricas/GPC_atencion_parto_por_cesarea_2015.pdf",
+      "level": 3,
+      "level_name": "Ciclo Clínico y Especialidades",
+      "semester_range": "7.º – 10.º Semestre",
+      "area": "Ginecología y Obstetricia",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2015,
+      "pages": 44,
+      "size_mb": 3.0,
+      "cie10_codes": [
+        "O82"
+      ],
+      "competencies": [
+        "Indicaciones de cesárea",
+        "Profilaxis quirúrgica obstétrica"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_parto_posparto",
+      "title": "Atención del Trabajo de Parto, Parto y Posparto Inmediato (GPC Ecuador)",
+      "subtitle": "Partograma, manejo activo del tercer periodo (MATEP), apego precoz y pinzamiento oportuno del cordón.",
+      "filename": "GPC_Atencion_del_trabajo_parto_posparto_y_parto_inmediato.pdf",
+      "relative_path": "01_urgencias_obstetricas/GPC_Atencion_del_trabajo_parto_posparto_y_parto_inmediato.pdf",
+      "level": 3,
+      "level_name": "Ciclo Clínico y Especialidades",
+      "semester_range": "7.º – 10.º Semestre",
+      "area": "Ginecología y Obstetricia",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2015,
+      "pages": 64,
+      "size_mb": 1.55,
+      "cie10_codes": [
+        "O80"
+      ],
+      "competencies": [
+        "Interpretación de partograma",
+        "Protocolo MATEP",
+        "Parto intercultural"
+      ],
+      "related_case_ids": [
+        "case_hemorragia_01"
+      ],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_diabetes_embarazo_2014",
+      "title": "Diagnóstico y Tratamiento de la Diabetes en el Embarazo (GPC Ecuador)",
+      "subtitle": "Tamizaje de diabetes gestacional (PTOG 75g), metas glucémicas estrictas e insulinoterapia obstétrica.",
+      "filename": "GPC_Diabetes_en_el_embarazo_2014.pdf",
+      "relative_path": "GPC_Diabetes_en_el_embarazo_2014.pdf",
+      "level": 3,
+      "level_name": "Ciclo Clínico y Especialidades",
+      "semester_range": "7.º – 10.º Semestre",
+      "area": "Ginecología y Obstetricia",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2014,
+      "pages": 50,
+      "size_mb": 6.0,
+      "cie10_codes": [
+        "O24.4",
+        "O24.9"
+      ],
+      "competencies": [
+        "Tamizaje PTOG",
+        "Control metabólico obstétrico",
+        "Prevención de macrosomía"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_aborto_espontaneo",
+      "title": "Diagnóstico y Tratamiento del Aborto Espontáneo, Incompleto, Diferido y Recurrente",
+      "subtitle": "Manejo farmacológico con misoprostol, AMEU y prevención de complicaciones hemorrágicas o sépticas.",
+      "filename": "gpc_guia_aborto_espontaneo_incompleto_19_feb_2014.pdf",
+      "relative_path": "01_urgencias_obstetricas/gpc_guia_aborto_espontaneo_incompleto_19_feb_2014.pdf",
+      "level": 3,
+      "level_name": "Ciclo Clínico y Especialidades",
+      "semester_range": "7.º – 10.º Semestre",
+      "area": "Ginecología y Obstetricia",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2014,
+      "pages": 48,
+      "size_mb": 2.47,
+      "cie10_codes": [
+        "O03",
+        "O02.1"
+      ],
+      "competencies": [
+        "Hemorragia de primer trimestre",
+        "AMEU y manejo farmacológico"
+      ],
+      "related_case_ids": [
+        "case_aborto_01"
+      ],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_rpm_2015",
+      "title": "Ruptura Prematura de Membranas Pretérmino (GPC Ecuador)",
+      "subtitle": "Diagnóstico clínico, maduración pulmonar fetal con corticoides, neuroprotección y profilaxis antibiótica.",
+      "filename": "GPC_ruptura_prematura_de_membranas_2015.pdf",
+      "relative_path": "01_urgencias_obstetricas/GPC_ruptura_prematura_de_membranas_2015.pdf",
+      "level": 3,
+      "level_name": "Ciclo Clínico y Especialidades",
+      "semester_range": "7.º – 10.º Semestre",
+      "area": "Ginecología y Obstetricia",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2015,
+      "pages": 38,
+      "size_mb": 4.19,
+      "cie10_codes": [
+        "O42"
+      ],
+      "competencies": [
+        "Manejo de RPM pretérmino",
+        "Maduración pulmonar fetal",
+        "Prevención de corioamnionitis"
+      ],
+      "related_case_ids": [
+        "case_rpm_01"
+      ],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_vih_2019",
+      "title": "Prevención, Diagnóstico y Tratamiento de la Infección por VIH (GPC Ecuador 2019)",
+      "subtitle": "Algoritmo diagnóstico rápido, inicio oportuno de TARV, profilaxis de oportunistas y transmisión materno-infantil.",
+      "filename": "gpc_VIH_acuerdo_ministerial05-07-2019.pdf",
+      "relative_path": "04_soporte_cronicos_salud_mental/gpc_VIH_acuerdo_ministerial05-07-2019.pdf",
+      "level": 3,
+      "level_name": "Ciclo Clínico y Especialidades",
+      "semester_range": "7.º – 10.º Semestre",
+      "area": "Infectología y Neumología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2019,
+      "pages": 156,
+      "size_mb": 3.09,
+      "cie10_codes": [
+        "B20",
+        "B24"
+      ],
+      "competencies": [
+        "Algoritmo diagnóstico VIH",
+        "Terapia antirretroviral (TARV)",
+        "Profilaxis oportunistas"
+      ],
+      "related_case_ids": [
+        "case_vih_01"
+      ],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_tuberculosis_2018",
+      "title": "Prevención, Diagnóstico, Tratamiento y Control de la Tuberculosis (2.ª Ed. 2018)",
+      "subtitle": "Sintomático respiratorio, baciloscopia/GeneXpert, esquema antifímico 2HRZE/4HR y TB drogorresistente.",
+      "filename": "GP_Tuberculosis-1.pdf",
+      "relative_path": "02_respiratorio_pediatrico/GP_Tuberculosis-1.pdf",
+      "level": 3,
+      "level_name": "Ciclo Clínico y Especialidades",
+      "semester_range": "7.º – 10.º Semestre",
+      "area": "Infectología y Neumología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2018,
+      "pages": 150,
+      "size_mb": 1.16,
+      "cie10_codes": [
+        "A15",
+        "A16"
+      ],
+      "competencies": [
+        "Diagnóstico microbiológico TB",
+        "Esquemas antifímicos DOT",
+        "Control epidemiológico"
+      ],
+      "related_case_ids": [
+        "case_tb_01"
+      ],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_artritis_reumatoide",
+      "title": "Artritis Reumatoide — Diagnóstico y Tratamiento (GPC Ecuador)",
+      "subtitle": "Criterios ACR/EULAR, ventana de oportunidad terapéutica con FARME (metotrexato) y biológicos.",
+      "filename": "GPC_Artitis_Reumatoide.pdf",
+      "relative_path": "04_soporte_cronicos_salud_mental/GPC_Artitis_Reumatoide.pdf",
+      "level": 3,
+      "level_name": "Ciclo Clínico y Especialidades",
+      "semester_range": "7.º – 10.º Semestre",
+      "area": "Medicina Interna y Cardiometabólica",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2017,
+      "pages": 74,
+      "size_mb": 2.15,
+      "cie10_codes": [
+        "M05",
+        "M06"
+      ],
+      "competencies": [
+        "Criterios ACR/EULAR",
+        "Inmunología reumatológica",
+        "FARME sintéticos y biológicos"
+      ],
+      "related_case_ids": [
+        "case_artritis_01"
+      ],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_erc_2018",
+      "title": "Prevención, Diagnóstico y Tratamiento de la Enfermedad Renal Crónica (GPC Ecuador)",
+      "subtitle": "Estadificación KDIGO (TFG y albuminuria), nefroprotección y criterios de referencia a nefrología.",
+      "filename": "guia_prevencion_diagnostico_tratamiento_enfermedad_renal_cronica_2018.pdf",
+      "relative_path": "03_cardiovascular_metabolico/guia_prevencion_diagnostico_tratamiento_enfermedad_renal_cronica_2018.pdf",
+      "level": 3,
+      "level_name": "Ciclo Clínico y Especialidades",
+      "semester_range": "7.º – 10.º Semestre",
+      "area": "Medicina Interna y Cardiometabólica",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2018,
+      "pages": 111,
+      "size_mb": 2.51,
+      "cie10_codes": [
+        "N18"
+      ],
+      "competencies": [
+        "Cálculo TFG CKD-EPI",
+        "Estadificación KDIGO",
+        "Nefroprotección"
+      ],
+      "related_case_ids": [
+        "case_erc_01"
+      ],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_trauma_dental",
+      "title": "Trauma Dental — Diagnóstico y Manejo de Urgencia (GPC Ecuador)",
+      "subtitle": "Conducta inmediata ante avulsión, luxación y fracturas dentoalveolares en urgencias.",
+      "filename": "TRAUMA-DENTAL.pdf",
+      "relative_path": "04_soporte_cronicos_salud_mental/TRAUMA-DENTAL.pdf",
+      "level": 3,
+      "level_name": "Ciclo Clínico y Especialidades",
+      "semester_range": "7.º – 10.º Semestre",
+      "area": "Odontología y Estomatología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2017,
+      "pages": 64,
+      "size_mb": 2.09,
+      "cie10_codes": [
+        "S02.5"
+      ],
+      "competencies": [
+        "Urgencias estomatológicas",
+        "Reimplante dental"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_aplv",
+      "title": "Alergia a la Proteína de la Leche de Vaca (APLV) en Pediatría (GPC Ecuador)",
+      "subtitle": "Diagnóstico clínico por eliminación/provocación y manejo nutricional en lactantes.",
+      "filename": "Alergia-a-la-proteína-d-ela-leche-de-vaca.pdf",
+      "relative_path": "02_respiratorio_pediatrico/Alergia-a-la-proteína-d-ela-leche-de-vaca.pdf",
+      "level": 3,
+      "level_name": "Ciclo Clínico y Especialidades",
+      "semester_range": "7.º – 10.º Semestre",
+      "area": "Pediatría y Neonatología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2017,
+      "pages": 80,
+      "size_mb": 1.75,
+      "cie10_codes": [
+        "K52.2",
+        "L27.2"
+      ],
+      "competencies": [
+        "Alergología pediátrica",
+        "Fórmulas hipoalergénicas"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_hipotiroidismo_congenito",
+      "title": "Diagnóstico y Tratamiento del Hipotiroidismo Congénito (GPC Ecuador)",
+      "subtitle": "Tamizaje metabólico neonatal (TSH), confirmación diagnóstica e inicio temprano de levotiroxina.",
+      "filename": "Hipotiroidismo-congénito.pdf",
+      "relative_path": "02_respiratorio_pediatrico/Hipotiroidismo-congénito.pdf",
+      "level": 3,
+      "level_name": "Ciclo Clínico y Especialidades",
+      "semester_range": "7.º – 10.º Semestre",
+      "area": "Pediatría y Neonatología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2015,
+      "pages": 58,
+      "size_mb": 1.19,
+      "cie10_codes": [
+        "E03.1"
+      ],
+      "competencies": [
+        "Tamizaje metabólico neonatal",
+        "Endocrinología pediátrica"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_norma_aiepi_infancia",
+      "title": "Norma de Atención Integral de Enfermedades Prevalentes de la Infancia (AIEPI)",
+      "subtitle": "Clasificación por semáforo clínico, rehidratación, infecciones respiratorias y referencia pediátrica.",
+      "filename": "Norma_AIEPI_Enfermedades_Prevalentes_Infancia_MSP.pdf",
+      "relative_path": "00_fundamentos_preclinico/Norma_AIEPI_Enfermedades_Prevalentes_Infancia_MSP.pdf",
+      "level": 3,
+      "level_name": "Ciclo Clínico y Especialidades",
+      "semester_range": "7.º – 10.º Semestre",
+      "area": "Pediatría y Neonatología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2026,
+      "pages": 92,
+      "size_mb": 4.11,
+      "cie10_codes": [
+        "J06",
+        "A09",
+        "E46"
+      ],
+      "competencies": [
+        "Metodología AIEPI",
+        "Signos generales de peligro",
+        "Manejo pediátrico integral"
+      ],
+      "related_case_ids": [
+        "case_nac_01"
+      ],
+      "rag_indexed": false
+    },
+    {
+      "id": "doc_gpc_tea_2017",
+      "title": "Trastornos del Espectro Autista en Niños y Adolescentes (GPC Ecuador)",
+      "subtitle": "Signos tempranos de alerta (M-CHAT), evaluación interdisciplinaria e intervención psicoeducativa.",
+      "filename": "GPC_trastornos_del_espectro_autista_2017-1.pdf",
+      "relative_path": "04_soporte_cronicos_salud_mental/GPC_trastornos_del_espectro_autista_2017-1.pdf",
+      "level": 3,
+      "level_name": "Ciclo Clínico y Especialidades",
+      "semester_range": "7.º – 10.º Semestre",
+      "area": "Salud Mental y Neurología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2017,
+      "pages": 105,
+      "size_mb": 4.64,
+      "cie10_codes": [
+        "F84.0"
+      ],
+      "competencies": [
+        "Neurodesarrollo pediátrico",
+        "Tamizaje M-CHAT"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_enfermedad_gaucher",
+      "title": "Enfermedad de Gaucher — Diagnóstico y Terapia de Reemplazo Enzimático",
+      "subtitle": "Sospecha clínica por visceromegalia/citopenias, confirmación enzimática y seguimiento especializado.",
+      "filename": "Guia-de-gaucher.pdf",
+      "relative_path": "04_soporte_cronicos_salud_mental/Guia-de-gaucher.pdf",
+      "level": 4,
+      "level_name": "Internado Rotativo y CACES",
+      "semester_range": "11.º – 12.º Semestre",
+      "area": "Enfermedades Raras y Hematología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2014,
+      "pages": 26,
+      "size_mb": 4.27,
+      "cie10_codes": [
+        "E75.2"
+      ],
+      "competencies": [
+        "Enfermedades lisosomales",
+        "Terapia de reemplazo enzimático"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_fenilcetonuria",
+      "title": "Fenilcetonuria — Diagnóstico y Tratamiento Nutricional (GPC Ecuador)",
+      "subtitle": "Tamizaje metabólico neonatal, restricción dietética de fenilalanina y seguimiento neurocognitivo.",
+      "filename": "Guía-de-fenilcetonuria.pdf",
+      "relative_path": "04_soporte_cronicos_salud_mental/Guía-de-fenilcetonuria.pdf",
+      "level": 4,
+      "level_name": "Internado Rotativo y CACES",
+      "semester_range": "11.º – 12.º Semestre",
+      "area": "Enfermedades Raras y Hematología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2013,
+      "pages": 64,
+      "size_mb": 5.55,
+      "cie10_codes": [
+        "E70.0"
+      ],
+      "competencies": [
+        "Errores innatos del metabolismo",
+        "Tamizaje neonatal"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_fibrosis_quistica",
+      "title": "Fibrosis Quística — Diagnóstico y Tratamiento (GPC Ecuador)",
+      "subtitle": "Test del sudor, manejo de exacerbaciones respiratorias, enzimas pancreáticas y soporte multidisciplinario.",
+      "filename": "Guía-fibrosis-quística.pdf",
+      "relative_path": "04_soporte_cronicos_salud_mental/Guía-fibrosis-quística.pdf",
+      "level": 4,
+      "level_name": "Internado Rotativo y CACES",
+      "semester_range": "11.º – 12.º Semestre",
+      "area": "Enfermedades Raras y Hematología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2013,
+      "pages": 96,
+      "size_mb": 4.94,
+      "cie10_codes": [
+        "E84"
+      ],
+      "competencies": [
+        "Enfermedades genéticas respiratorias",
+        "Soporte nutricional pancreático"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_hemofilia_congenita",
+      "title": "Hemofilia Congénita — Diagnóstico y Tratamiento (GPC Ecuador)",
+      "subtitle": "Dosificación de factores VIII/IX, profilaxis de hemartrosis y manejo de emergencias hemorrágicas.",
+      "filename": "MSP_Guía_hemofilia-congénita_230117_D-3-1.pdf",
+      "relative_path": "04_soporte_cronicos_salud_mental/MSP_Guía_hemofilia-congénita_230117_D-3-1.pdf",
+      "level": 4,
+      "level_name": "Internado Rotativo y CACES",
+      "semester_range": "11.º – 12.º Semestre",
+      "area": "Enfermedades Raras y Hematología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2017,
+      "pages": 92,
+      "size_mb": 1.08,
+      "cie10_codes": [
+        "D66",
+        "D67"
+      ],
+      "competencies": [
+        "Coagulopatías hereditarias",
+        "Terapia sustitutiva de factores"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_anomalias_placentarias",
+      "title": "Anomalías de Inserción Placentaria y Vasos Sanguíneos Fetales (GPC Ecuador)",
+      "subtitle": "Placenta previa, espectro de acretismo placentario y vasa previa: planificación quirúrgica de alto riesgo.",
+      "filename": "GPC_anomalias_de_insercion_placentaria_2017.pdf",
+      "relative_path": "01_urgencias_obstetricas/GPC_anomalias_de_insercion_placentaria_2017.pdf",
+      "level": 4,
+      "level_name": "Internado Rotativo y CACES",
+      "semester_range": "11.º – 12.º Semestre",
+      "area": "Ginecología y Obstetricia",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2017,
+      "pages": 49,
+      "size_mb": 2.26,
+      "cie10_codes": [
+        "O44",
+        "O43.2"
+      ],
+      "competencies": [
+        "Obstetricia de alto riesgo",
+        "Diagnóstico ecográfico placentario"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_hemorragia_postparto",
+      "title": "Prevención, Diagnóstico y Tratamiento de la Hemorragia Posparto (GPC Ecuador)",
+      "subtitle": "Clave Roja Obstétrica, regla de las 4T, uterotónicos, balón de Bakri y reanimación hemostática.",
+      "filename": "Guía-de-hemorragia-postparto.pdf",
+      "relative_path": "01_urgencias_obstetricas/Guía-de-hemorragia-postparto.pdf",
+      "level": 4,
+      "level_name": "Internado Rotativo y CACES",
+      "semester_range": "11.º – 12.º Semestre",
+      "area": "Ginecología y Obstetricia",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2013,
+      "pages": 36,
+      "size_mb": 0.98,
+      "cie10_codes": [
+        "O72"
+      ],
+      "competencies": [
+        "Clave Roja Obstétrica",
+        "Regla de las 4T",
+        "Manejo de choque hipovolémico"
+      ],
+      "related_case_ids": [
+        "case_hemorragia_01"
+      ],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_trastornos_hipertensivos_embarazo",
+      "title": "Trastornos Hipertensivos del Embarazo — Preeclampsia y Eclampsia (GPC Ecuador)",
+      "subtitle": "Criterios de severidad, Clave Azul, sulfato de magnesio (esquema Zuspan), antihipertensivos y síndrome HELLP.",
+      "filename": "MSP_Trastornos-hipertensivos-del-embarazo-con-portada-3.pdf",
+      "relative_path": "01_urgencias_obstetricas/MSP_Trastornos-hipertensivos-del-embarazo-con-portada-3.pdf",
+      "level": 4,
+      "level_name": "Internado Rotativo y CACES",
+      "semester_range": "11.º – 12.º Semestre",
+      "area": "Ginecología y Obstetricia",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2016,
+      "pages": 81,
+      "size_mb": 1.71,
+      "cie10_codes": [
+        "O14",
+        "O15"
+      ],
+      "competencies": [
+        "Clave Azul Obstétrica",
+        "Sulfato de magnesio",
+        "Criterios de severidad CACES"
+      ],
+      "related_case_ids": [
+        "case_preeclampsia_01"
+      ],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_cuidados_paliativos_completa",
+      "title": "Cuidados Paliativos — Guía de Práctica Clínica Completa (GPC Ecuador)",
+      "subtitle": "Control sintomático avanzado, sedación paliativa, vía subcutánea y atención al final de la vida.",
+      "filename": "gpc_cuidados_paliativos_completa_2014.pdf",
+      "relative_path": "04_soporte_cronicos_salud_mental/gpc_cuidados_paliativos_completa_2014.pdf",
+      "level": 4,
+      "level_name": "Internado Rotativo y CACES",
+      "semester_range": "11.º – 12.º Semestre",
+      "area": "Oncología y Cuidados Paliativos",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2014,
+      "pages": 314,
+      "size_mb": 2.51,
+      "cie10_codes": [
+        "Z51.5"
+      ],
+      "competencies": [
+        "Control sintomático avanzado",
+        "Sedación paliativa",
+        "Ética al final de la vida"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_linfoma_hodgkin",
+      "title": "Linfoma de Hodgkin — Diagnóstico y Tratamiento (GPC Ecuador)",
+      "subtitle": "Estadificación Ann Arbor, biopsia excisional ganglionar y protocolos de quimioterapia combinada.",
+      "filename": "linfoma_hodgkin.pdf",
+      "relative_path": "04_soporte_cronicos_salud_mental/linfoma_hodgkin.pdf",
+      "level": 4,
+      "level_name": "Internado Rotativo y CACES",
+      "semester_range": "11.º – 12.º Semestre",
+      "area": "Oncología y Cuidados Paliativos",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2017,
+      "pages": 82,
+      "size_mb": 3.06,
+      "cie10_codes": [
+        "C81"
+      ],
+      "competencies": [
+        "Hemato-oncología clínica",
+        "Estadificación oncológica"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_dolor_oncologico",
+      "title": "Manejo del Dolor Oncológico en Adultos (GPC Ecuador)",
+      "subtitle": "Escalera analgésica OMS, titulación y rotación de opioides mayores y manejo de efectos adversos.",
+      "filename": "gpc_dolor_oncológico.pdf",
+      "relative_path": "04_soporte_cronicos_salud_mental/gpc_dolor_oncológico.pdf",
+      "level": 4,
+      "level_name": "Internado Rotativo y CACES",
+      "semester_range": "11.º – 12.º Semestre",
+      "area": "Oncología y Cuidados Paliativos",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2017,
+      "pages": 121,
+      "size_mb": 3.11,
+      "cie10_codes": [
+        "G89.3"
+      ],
+      "competencies": [
+        "Titulación de opioides",
+        "Analgesia multimodal oncológica"
+      ],
+      "related_case_ids": [],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_ehirn_2019",
+      "title": "Encefalopatía Hipóxico-Isquémica del Recién Nacido (EHI-RN) (GPC Ecuador 2019)",
+      "subtitle": "Clasificación de Sarnat modificada, criterios de hipotermia terapéutica (<6 horas) y neuroprotección neonatal.",
+      "filename": "gpc_ehirn2019.pdf",
+      "relative_path": "02_respiratorio_pediatrico/gpc_ehirn2019.pdf",
+      "level": 4,
+      "level_name": "Internado Rotativo y CACES",
+      "semester_range": "11.º – 12.º Semestre",
+      "area": "Pediatría y Neonatología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2019,
+      "pages": 69,
+      "size_mb": 2.28,
+      "cie10_codes": [
+        "P91.6"
+      ],
+      "competencies": [
+        "Escala de Sarnat",
+        "Hipotermia terapéutica",
+        "Reanimación neonatal"
+      ],
+      "related_case_ids": [
+        "case_ehirn_01"
+      ],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_rn_prematuro",
+      "title": "Recién Nacido Prematuro — Cuidados Integrales (GPC Ecuador)",
+      "subtitle": "Termorregulación, método madre canguro, nutrición parenteral y prevención de retinopatía/hemorragia intraventricular.",
+      "filename": "GPC-Recén-nacido-prematuro.pdf",
+      "relative_path": "02_respiratorio_pediatrico/GPC-Recén-nacido-prematuro.pdf",
+      "level": 4,
+      "level_name": "Internado Rotativo y CACES",
+      "semester_range": "11.º – 12.º Semestre",
+      "area": "Pediatría y Neonatología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2015,
+      "pages": 130,
+      "size_mb": 1.21,
+      "cie10_codes": [
+        "P07"
+      ],
+      "competencies": [
+        "Cuidados intensivos neonatales",
+        "Prevención de morbilidad en prematuro"
+      ],
+      "related_case_ids": [
+        "case_rn_distres_01"
+      ],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_rn_dificultad_respiratoria",
+      "title": "Recién Nacido con Dificultad para Respirar (GPC Ecuador)",
+      "subtitle": "Escala de Silverman-Andersen, CPAP nasal, surfactante exógeno y diagnóstico diferencial de SDR neonatal.",
+      "filename": "GPC-RECIEN-NACIDO-CON-DIFICULTAD-PARA-RESPIRAR.pdf",
+      "relative_path": "02_respiratorio_pediatrico/GPC-RECIEN-NACIDO-CON-DIFICULTAD-PARA-RESPIRAR.pdf",
+      "level": 4,
+      "level_name": "Internado Rotativo y CACES",
+      "semester_range": "11.º – 12.º Semestre",
+      "area": "Pediatría y Neonatología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2016,
+      "pages": 80,
+      "size_mb": 2.9,
+      "cie10_codes": [
+        "P22"
+      ],
+      "competencies": [
+        "Escala Silverman-Andersen",
+        "Soporte ventilatorio neonatal",
+        "Surfactante pulmonar"
+      ],
+      "related_case_ids": [
+        "case_rn_distres_01"
+      ],
+      "rag_indexed": true
+    },
+    {
+      "id": "doc_gpc_sepsis_neonatal",
+      "title": "Sepsis Neonatal Temprana y Tardía (GPC Ecuador)",
+      "subtitle": "Factores de riesgo maternos, hemocultivos, antibioticoterapia empírica (ampicilina + gentamicina) y soporte UCIN.",
+      "filename": "GPC-Sepsis-neonatal.pdf",
+      "relative_path": "02_respiratorio_pediatrico/GPC-Sepsis-neonatal.pdf",
+      "level": 4,
+      "level_name": "Internado Rotativo y CACES",
+      "semester_range": "11.º – 12.º Semestre",
+      "area": "Pediatría y Neonatología",
+      "issuer": "Ministerio de Salud Pública del Ecuador (MSP)",
+      "country": "Ecuador",
+      "year": 2015,
+      "pages": 82,
+      "size_mb": 0.7,
+      "cie10_codes": [
+        "P36"
+      ],
+      "competencies": [
+        "Neonatología crítica",
+        "Antibioticoterapia empírica neonatal"
+      ],
+      "related_case_ids": [
+        "case_sepsis_neonatal_01"
+      ],
+      "rag_indexed": true
+    }
+  ]
+}

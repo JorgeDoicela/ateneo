@@ -22,6 +22,7 @@ const ScientificBenchmarkView = lazy(() => import('../modules/analytics/componen
 const StudentAnalyticsPage = lazy(() => import('../modules/analytics/pages/StudentAnalyticsPage'));
 const Hospital3DPage = lazy(() => import('../modules/spatial/pages/Hospital3DPage'));
 const AnatomyStudioPage = lazy(() => import('../modules/anatomy/pages/AnatomyStudioPage'));
+const LibraryPage = lazy(() => import('../modules/library/pages/LibraryPage'));
 
 function RouteLoader() {
   return (
@@ -135,6 +136,15 @@ export default function AppRoutes() {
             element={
               <ProtectedRoute>
                 <AnatomyStudioPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/library"
+            element={
+              <ProtectedRoute>
+                <LibraryPage />
               </ProtectedRoute>
             }
           />

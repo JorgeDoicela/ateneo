@@ -11,7 +11,8 @@ import {
   ArrowLeft,
   BarChart3,
   Box,
-  HeartPulse
+  HeartPulse,
+  Library
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useSmartNavbarScroll } from '../hooks/useSmartNavbarScroll';
@@ -176,6 +177,19 @@ export default function Navbar() {
                         <span className="hidden lg:inline">{location.pathname.startsWith('/anatomy') ? 'Catálogo' : 'Anatomía 3D'}</span>
                       </Link>
 
+                      <Link
+                        to={location.pathname.startsWith('/library') ? '/cases' : '/library'}
+                        title={location.pathname.startsWith('/library') ? 'Volver al Catálogo de Casos' : 'Biblioteca Clínica Oficial de Ecuador por Nivel'}
+                        className={`hidden md:flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-full text-xs font-medium transition-all duration-200 select-none ${
+                          location.pathname.startsWith('/library')
+                            ? 'bg-gradient-to-r from-cyan-100/80 via-blue-100/70 to-indigo-100/80 text-[#0b57d0] font-semibold border border-blue-300/80 shadow-xs'
+                            : 'bg-gradient-to-r from-cyan-50/50 via-blue-50/40 to-indigo-50/50 hover:from-cyan-100/70 hover:via-blue-100/60 hover:to-indigo-100/70 text-slate-700 hover:text-[#0b57d0] border border-blue-200/60 hover:border-blue-300/90 shadow-xs hover:shadow-sm'
+                        }`}
+                      >
+                        <Library className="w-4 h-4 text-[#0b57d0]" />
+                        <span className="hidden lg:inline">{location.pathname.startsWith('/library') ? 'Catálogo' : 'Biblioteca'}</span>
+                      </Link>
+
                       <button
                         type="button"
                         data-tour="join-room-nav"
@@ -229,6 +243,19 @@ export default function Navbar() {
                       >
                         <BookOpen className="w-4 h-4 text-[#0b57d0]" />
                         <span className="hidden lg:inline">Catálogo</span>
+                      </Link>
+
+                      <Link
+                        to="/library"
+                        title="Biblioteca Clínica Oficial de Ecuador"
+                        className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors select-none ${
+                          location.pathname.startsWith('/library')
+                            ? 'text-[#0b57d0] font-semibold bg-blue-50/70'
+                            : 'text-slate-600 hover:text-[#0b57d0] hover:bg-slate-100/60'
+                        }`}
+                      >
+                        <Library className="w-4 h-4 text-[#0b57d0]" />
+                        <span className="hidden lg:inline">Biblioteca</span>
                       </Link>
                     </>
                   )}

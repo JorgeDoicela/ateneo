@@ -44,6 +44,7 @@ backend/data/chroma_db_v2/*
 backend/data/chroma_db_v3/*
 !backend/data/chroma_db_v3/.gitkeep
 backend/data/raw_pdfs/*.pdf
+backend/data/raw_pdfs/**/*.pdf
 
 # Modelos y pesos pesados (>100MB residen en Google Drive)
 backend/data/models/*
