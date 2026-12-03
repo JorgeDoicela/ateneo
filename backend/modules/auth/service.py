@@ -24,13 +24,32 @@ from models.schemas import (
     MagicLinkConsumeRequest,
     MagicLinkConsumeResponse,
     MagicLinkVerifyResponse,
+    ConsentRecordResponse,
+    ConsentStatusResponse,
+    TenantConsentAuditResponse,
 )
-from modules.auth.models import UserModel, UserSessionModel, MagicLinkTokenModel
+from modules.auth.models import (
+    UserModel,
+    UserSessionModel,
+    MagicLinkTokenModel,
+    UserConsentModel,
+)
 from modules.auth.repository import (
     UserRepository,
     TenantRepository,
     UserSessionRepository,
     MagicLinkRepository,
+    ConsentRepository,
+)
+
+
+DEFAULT_CONSENT_VERSION = "v1.0-investigacion-2026"
+CONSENT_CANONICAL_TEXT = (
+    "Ateneo+ Protocolo de Investigacion Medica | Descargo de Responsabilidad Clinica Experimental | "
+    "Ley Organica de Proteccion de Datos Personales (LOPDP Ecuador) | "
+    "Clausula 1: Finalidad Educativa y de Investigacion | "
+    "Clausula 2: Tratamiento Anonimizado de Datos de Simulacion | "
+    "Clausula 3: Participacion Voluntaria y Derecho de Revocacion."
 )
 
 
@@ -45,12 +64,14 @@ class AuthService:
         repository: UserRepository, 
         tenant_repository: Optional[TenantRepository] = None,
         session_repository: Optional[UserSessionRepository] = None,
-        magic_link_repository: Optional[MagicLinkRepository] = None
+        magic_link_repository: Optional[MagicLinkRepository] = None,
+        consent_repository: Optional[ConsentRepository] = None,
     ):
         self.repository = repository
         self.tenant_repository = tenant_repository or TenantRepository(repository.db)
         self.session_repository = session_repository
         self.magic_link_repository = magic_link_repository or MagicLinkRepository(repository.db)
+        self.consent_repository = consent_repository or ConsentRepository(repository.db)
 
     def seed_demo_users_if_needed(self) -> None:
         """Siembra los 3 perfiles demo institucionales si la base de datos de usuarios está vacía."""
@@ -258,22 +279,182 @@ class AuthService:
             version_terminos=getattr(u, "version_terminos", "v1.0-investigacion-2026") or "v1.0-investigacion-2026"
         )
 
-    def accept_terms(self, user_id: str, version_terminos: str = "v1.0-investigacion-2026") -> UserResponse:
+    @staticmethod
+    def _compute_consent_hash(tenant_id: str, document_version: str) -> str:
+        payload = f"{tenant_id}|{document_version}|{CONSENT_CANONICAL_TEXT}"
+        return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+    @staticmethod
+    def _to_consent_response(row: UserConsentModel) -> ConsentRecordResponse:
+        return ConsentRecordResponse(
+            id=row.id,
+            user_id=row.user_id,
+            tenant_id=row.tenant_id,
+            user_email=row.user_email,
+            user_rol=row.user_rol,
+            document_version=row.document_version,
+            document_hash_sha256=row.document_hash_sha256,
+            accepted_research_clause=bool(row.accepted_research_clause),
+            accepted_lopdp_clause=bool(row.accepted_lopdp_clause),
+            status=row.status,
+            ip_address=row.ip_address,
+            user_agent=row.user_agent,
+            accepted_at=row.accepted_at.isoformat() if row.accepted_at else "",
+            revoked_at=row.revoked_at.isoformat() if row.revoked_at else None,
+            revocation_reason=row.revocation_reason,
+        )
+
+    def _resolve_tenant_consent_policy(self, tenant_id: str) -> Tuple[str, str]:
+        tenant = self.tenant_repository.get_by_id(tenant_id) if self.tenant_repository else None
+        tenant_name = tenant.nombre_institucional if tenant else "Ateneo+ Sede Central"
+        required_version = (
+            getattr(tenant, "consent_version_vigente", None) or DEFAULT_CONSENT_VERSION
+        )
+        return tenant_name, required_version
+
+    def accept_terms(
+        self,
+        user_id: str,
+        version_terminos: str = DEFAULT_CONSENT_VERSION,
+        acepta_investigacion: bool = True,
+        acepta_tratamiento_datos: bool = True,
+        ip_address: Optional[str] = None,
+        user_agent: Optional[str] = None,
+    ) -> UserResponse:
         """
-        Registra la aceptación legal obligatoria de términos de investigación científica,
-        políticas de privacidad LOPDP y descargo de responsabilidad clínica.
+        Registra de forma persistente, atómica e inmutable la aceptación del consentimiento informado
+        y LOPDP en la tabla `user_consents` aislada por (tenant_id, user_id), sincronizando además
+        el estado resumido en `users`.
+        """
+        if not acepta_investigacion or not acepta_tratamiento_datos:
+            raise ValueError(
+                "Debe aceptar obligatoriamente tanto la cláusula de investigación científica "
+                "como la autorización de tratamiento de datos conforme a la LOPDP."
+            )
+
+        user_record = self.repository.get_by_id(user_id)
+        if not user_record:
+            raise LookupError(f"Usuario con ID '{user_id}' no encontrado.")
+
+        tenant_id = user_record.tenant_id or "tenant_default"
+        _, required_version = self._resolve_tenant_consent_policy(tenant_id)
+        effective_version = (version_terminos or required_version or DEFAULT_CONSENT_VERSION).strip()
+        now_utc = datetime.datetime.now(datetime.timezone.utc)
+
+        consent_row = UserConsentModel(
+            id=f"cns_{uuid.uuid4().hex}",
+            user_id=user_record.id,
+            tenant_id=tenant_id,
+            user_email=user_record.email,
+            user_rol=user_record.rol,
+            document_version=effective_version,
+            document_hash_sha256=self._compute_consent_hash(tenant_id, effective_version),
+            accepted_research_clause=bool(acepta_investigacion),
+            accepted_lopdp_clause=bool(acepta_tratamiento_datos),
+            status="accepted",
+            ip_address=(ip_address or "")[:45] or None,
+            user_agent=(user_agent or "")[:255] or None,
+            accepted_at=now_utc,
+        )
+
+        # Persistencia atómica: registro forense inmutable + sincronización de usuario en una sola transacción
+        self.consent_repository.create(consent_row, commit=False)
+        user_record.terminos_aceptados = True
+        user_record.fecha_terminos_aceptados = now_utc
+        user_record.version_terminos = effective_version
+        self.repository.update(user_record, commit=True)
+
+        return self.to_user_response(user_record)
+
+    def get_consent_status(self, user_id: str) -> ConsentStatusResponse:
+        """Consulta el estado legal vigente y el historial completo de consentimientos del usuario en su tenant."""
+        user_record = self.repository.get_by_id(user_id)
+        if not user_record:
+            raise LookupError(f"Usuario con ID '{user_id}' no encontrado.")
+
+        tenant_id = user_record.tenant_id or "tenant_default"
+        tenant_name, required_version = self._resolve_tenant_consent_policy(tenant_id)
+
+        active = self.consent_repository.get_active_for_user(
+            user_id=user_record.id,
+            tenant_id=tenant_id,
+            document_version=required_version,
+        )
+        history_rows = self.consent_repository.list_by_user(
+            user_id=user_record.id,
+            tenant_id=tenant_id,
+            limit=50,
+        )
+        history_dto = [self._to_consent_response(r) for r in history_rows]
+        has_valid = active is not None or (
+            bool(user_record.terminos_aceptados)
+            and (user_record.version_terminos or DEFAULT_CONSENT_VERSION) == required_version
+            and not any(r.status == "revoked" for r in history_rows[:1])
+        )
+        latest = self._to_consent_response(active) if active else (history_dto[0] if history_dto else None)
+
+        return ConsentStatusResponse(
+            user_id=user_record.id,
+            tenant_id=tenant_id,
+            tenant_name=tenant_name,
+            required_version=required_version,
+            has_valid_consent=has_valid,
+            latest_consent=latest,
+            history=history_dto,
+        )
+
+    def revoke_consent(self, user_id: str, reason: Optional[str] = None) -> ConsentStatusResponse:
+        """
+        Ejerce el derecho de revocación LOPDP: marca los consentimientos activos del usuario en su tenant
+        como `revoked` y desactiva `terminos_aceptados` atómicamente.
         """
         user_record = self.repository.get_by_id(user_id)
         if not user_record:
             raise LookupError(f"Usuario con ID '{user_id}' no encontrado.")
 
+        tenant_id = user_record.tenant_id or "tenant_default"
         now_utc = datetime.datetime.now(datetime.timezone.utc)
-        user_record.terminos_aceptados = True
-        user_record.fecha_terminos_aceptados = now_utc
-        user_record.version_terminos = version_terminos or "v1.0-investigacion-2026"
-        self.repository.update(user_record)
+        clean_reason = (reason or "Revocación voluntaria solicitada por el usuario conforme a la LOPDP").strip()
 
-        return self.to_user_response(user_record)
+        self.consent_repository.revoke_active_for_user(
+            user_id=user_record.id,
+            tenant_id=tenant_id,
+            revoked_at=now_utc,
+            reason=clean_reason,
+            commit=False,
+        )
+        user_record.terminos_aceptados = False
+        self.repository.update(user_record, commit=True)
+
+        return self.get_consent_status(user_id)
+
+    def get_tenant_consent_audit(
+        self,
+        tenant_id: str,
+        status_filter: Optional[str] = None,
+        limit: int = 200,
+    ) -> TenantConsentAuditResponse:
+        """Retorna el reporte de cumplimiento y auditoría LOPDP estrictamente aislado al tenant indicado."""
+        tenant_name, required_version = self._resolve_tenant_consent_policy(tenant_id)
+        total_users = self.consent_repository.count_users_in_tenant(tenant_id)
+        accepted_users = self.consent_repository.count_accepted_users_in_tenant(tenant_id, required_version)
+        pending_users = max(0, total_users - accepted_users)
+        revoked_records = self.consent_repository.count_revoked_in_tenant(tenant_id)
+        rows = self.consent_repository.list_by_tenant(
+            tenant_id=tenant_id,
+            status=status_filter,
+            limit=limit,
+        )
+        return TenantConsentAuditResponse(
+            tenant_id=tenant_id,
+            tenant_name=tenant_name,
+            required_version=required_version,
+            total_users=total_users,
+            accepted_users=accepted_users,
+            pending_users=pending_users,
+            revoked_records=revoked_records,
+            records=[self._to_consent_response(r) for r in rows],
+        )
 
     def logout_session(self, jti: str) -> bool:
         """Revoca inmediatamente la sesión identificada por su claim criptográfico JTI."""

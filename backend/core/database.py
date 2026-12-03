@@ -100,7 +100,13 @@ def init_database() -> None:
     """Crea todas las tablas declaradas en los modelos si aún no existen y siembra datos iniciales."""
     import json
     # Importar entidades para registrar sus esquemas en Base.metadata
-    from modules.auth.models import UserModel, TenantModel, UserSessionModel, MagicLinkTokenModel
+    from modules.auth.models import (
+        UserModel,
+        TenantModel,
+        UserSessionModel,
+        MagicLinkTokenModel,
+        UserConsentModel,
+    )
     from modules.analytics_history.models import EvaluationHistoryModel
     from modules.collaboration.models import AteneoRoomModel
     from modules.adaptive.models import StudentMasteryModel, StudentSnapshotModel
@@ -129,6 +135,10 @@ def init_database() -> None:
                     conn.execute(text("ALTER TABLE users ADD COLUMN fecha_terminos_aceptados DATETIME"))
                 if "version_terminos" not in existing_cols:
                     conn.execute(text("ALTER TABLE users ADD COLUMN version_terminos VARCHAR(50) DEFAULT 'v1.0-investigacion-2026'"))
+                t_res = conn.execute(text("PRAGMA table_info(tenants)"))
+                t_cols = {row[1] for row in t_res.fetchall()}
+                if "consent_version_vigente" not in t_cols:
+                    conn.execute(text("ALTER TABLE tenants ADD COLUMN consent_version_vigente VARCHAR(50) DEFAULT 'v1.0-investigacion-2026' NOT NULL"))
                 conn.commit()
             except Exception:
                 pass

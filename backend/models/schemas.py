@@ -160,6 +160,53 @@ class AcceptTermsRequest(BaseModel):
     acepta_tratamiento_datos: bool = Field(default=True, description="Consentimiento para tratamiento de datos personales conforme a la LOPDP")
 
 
+class RevokeConsentRequest(BaseModel):
+    reason: Optional[str] = Field(
+        default="Revocación voluntaria solicitada por el usuario conforme a la LOPDP",
+        max_length=500,
+        description="Motivo de revocación del consentimiento informado",
+    )
+
+
+class ConsentRecordResponse(BaseModel):
+    id: str
+    user_id: str
+    tenant_id: str
+    user_email: str
+    user_rol: str
+    document_version: str
+    document_hash_sha256: str
+    accepted_research_clause: bool
+    accepted_lopdp_clause: bool
+    status: str
+    ip_address: Optional[str] = None
+    user_agent: Optional[str] = None
+    accepted_at: str
+    revoked_at: Optional[str] = None
+    revocation_reason: Optional[str] = None
+
+
+class ConsentStatusResponse(BaseModel):
+    user_id: str
+    tenant_id: str
+    tenant_name: str
+    required_version: str
+    has_valid_consent: bool
+    latest_consent: Optional[ConsentRecordResponse] = None
+    history: List[ConsentRecordResponse] = Field(default_factory=list)
+
+
+class TenantConsentAuditResponse(BaseModel):
+    tenant_id: str
+    tenant_name: str
+    required_version: str
+    total_users: int
+    accepted_users: int
+    pending_users: int
+    revoked_records: int
+    records: List[ConsentRecordResponse] = Field(default_factory=list)
+
+
 class UserResponse(BaseModel):
     id: str
     email: str

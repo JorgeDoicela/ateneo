@@ -1,9 +1,22 @@
 venv/
 .venv/
 __pycache__/
+**/__pycache__/
 *.pyc
 *.pyo
 *.pyd
+.pytest_cache/
 .git
 .gitignore
 .env
+# Artefactos pesados montados en runtime vía volumen ./backend:/app
+data/models/
+data/chroma_db/
+data/chroma_db_v2/
+data/chroma_db_v3/
+data/chroma_db_v4/
+data/raw_pdfs/
+data/datasets/
+data/extracted/
+data/*.db
+data/*.sqlite3

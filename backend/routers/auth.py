@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, status, Depends, Request, Query
 from fastapi.security import HTTPAuthorizationCredentials
-from typing import List
+from typing import List, Optional
 from models.schemas import (
     LoginRequest,
     TokenResponse,
@@ -15,6 +15,9 @@ from models.schemas import (
     MagicLinkConsumeResponse,
     MagicLinkVerifyResponse,
     AcceptTermsRequest,
+    RevokeConsentRequest,
+    ConsentStatusResponse,
+    TenantConsentAuditResponse,
 )
 from auth.security import get_current_user, require_roles, security_scheme, decode_access_token
 from modules.auth.dependencies import get_auth_service
@@ -102,17 +105,35 @@ async def get_my_profile(current_user: UserResponse = Depends(get_current_user))
 @router.post("/accept-terms", response_model=UserResponse)
 async def accept_terms(
     req: AcceptTermsRequest,
+    request: Request,
     current_user: UserResponse = Depends(get_current_user),
     auth_service: AuthService = Depends(get_auth_service)
 ):
     """
-    Registra de forma persistente e inmutable la aceptación del consentimiento informado,
-    tratamiento de datos personales (LOPDP) y descargo de responsabilidad para investigación médica.
+    Registra de forma persistente, atómica e inmutable en `user_consents` (por tenant y usuario)
+    la aceptación del consentimiento informado, tratamiento de datos personales (LOPDP) y descargo
+    de responsabilidad para investigación médica.
     """
     try:
+        forwarded_for = request.headers.get("x-forwarded-for")
+        client_ip = (
+            forwarded_for.split(",")[0].strip()
+            if forwarded_for
+            else (request.client.host if request.client else None)
+        )
+        user_agent = request.headers.get("user-agent")
         return auth_service.accept_terms(
             user_id=current_user.id,
-            version_terminos=req.version_terminos or "v1.0-investigacion-2026"
+            version_terminos=req.version_terminos or "v1.0-investigacion-2026",
+            acepta_investigacion=req.acepta_investigacion,
+            acepta_tratamiento_datos=req.acepta_tratamiento_datos,
+            ip_address=client_ip,
+            user_agent=user_agent,
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e)
         )
     except LookupError as e:
         raise HTTPException(
@@ -124,6 +145,51 @@ async def accept_terms(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error registrando aceptación de términos: {str(e)}"
         )
+
+
+@router.get("/consent/status", response_model=ConsentStatusResponse)
+async def get_my_consent_status(
+    current_user: UserResponse = Depends(get_current_user),
+    auth_service: AuthService = Depends(get_auth_service),
+):
+    """Retorna el estado vigente y el historial auditable de consentimientos LOPDP del usuario en su tenant."""
+    try:
+        return auth_service.get_consent_status(current_user.id)
+    except LookupError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+
+@router.post("/consent/revoke", response_model=ConsentStatusResponse)
+async def revoke_my_consent(
+    req: RevokeConsentRequest,
+    current_user: UserResponse = Depends(get_current_user),
+    auth_service: AuthService = Depends(get_auth_service),
+):
+    """Ejerce el derecho ARCO de revocación del consentimiento informado LOPDP para el usuario autenticado."""
+    try:
+        return auth_service.revoke_consent(current_user.id, reason=req.reason)
+    except LookupError as e:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(e))
+
+
+@router.get("/admin/consents", response_model=TenantConsentAuditResponse)
+async def audit_tenant_consents(
+    tenant_id: Optional[str] = None,
+    status_filter: Optional[str] = None,
+    limit: int = 200,
+    current_user: UserResponse = Depends(require_roles([UserRole.ADMINISTRADOR])),
+    auth_service: AuthService = Depends(get_auth_service),
+):
+    """
+    Auditoría institucional de consentimientos informados LOPDP por tenant (solo Administradores).
+    Por defecto audita el tenant del administrador autenticado.
+    """
+    target_tenant = tenant_id or current_user.tenant_id or "tenant_default"
+    return auth_service.get_tenant_consent_audit(
+        tenant_id=target_tenant,
+        status_filter=status_filter,
+        limit=min(max(1, limit), 500),
+    )
 
 @router.get("/users", response_model=List[UserResponse])
 async def list_users(

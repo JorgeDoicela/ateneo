@@ -43,7 +43,15 @@ export const useAuthStore = create<AuthState>()(
         if (typeof localStorage !== 'undefined') {
           localStorage.setItem('ateneo_token', token);
         }
-        set({ user, token, loading: false });
+        const consented = Boolean(user.terminos_aceptados);
+        if (typeof sessionStorage !== 'undefined') {
+          if (consented) {
+            sessionStorage.setItem('ateneo_session_consent_acknowledged', 'true');
+          } else {
+            sessionStorage.removeItem('ateneo_session_consent_acknowledged');
+          }
+        }
+        set({ user, token, loading: false, sessionConsentAcknowledged: consented });
       },
 
       setSessionConsentAcknowledged: (acknowledged: boolean) => {
@@ -73,14 +81,19 @@ export const useAuthStore = create<AuthState>()(
           if (typeof localStorage !== 'undefined') {
             localStorage.setItem('ateneo_token', data.access_token);
           }
+          const consentedInDb = Boolean(data.user?.terminos_aceptados);
           if (typeof sessionStorage !== 'undefined') {
-            sessionStorage.removeItem('ateneo_session_consent_acknowledged');
+            if (consentedInDb) {
+              sessionStorage.setItem('ateneo_session_consent_acknowledged', 'true');
+            } else {
+              sessionStorage.removeItem('ateneo_session_consent_acknowledged');
+            }
           }
           set({
             token: data.access_token,
             user: data.user,
             loading: false,
-            sessionConsentAcknowledged: false,
+            sessionConsentAcknowledged: consentedInDb,
           });
           return data.user;
         } catch (error) {
@@ -119,10 +132,19 @@ export const useAuthStore = create<AuthState>()(
 
         try {
           const userData = await authApi.getMe();
+          const consentedInDb = Boolean(userData?.terminos_aceptados);
+          if (typeof sessionStorage !== 'undefined') {
+            if (consentedInDb) {
+              sessionStorage.setItem('ateneo_session_consent_acknowledged', 'true');
+            } else {
+              sessionStorage.removeItem('ateneo_session_consent_acknowledged');
+            }
+          }
           set({
             user: userData,
             token: currentToken,
             loading: false,
+            sessionConsentAcknowledged: consentedInDb,
           });
         } catch (err) {
           console.error('Sesión expirada o token inválido:', err);

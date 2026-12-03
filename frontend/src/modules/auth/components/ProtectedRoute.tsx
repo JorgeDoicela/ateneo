@@ -33,8 +33,9 @@ export default function ProtectedRoute({ children, allowedRoles = [] }: Protecte
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
-  // Guardián estricto: Bloquea navegación completa hasta confirmar consentimiento informado en la sesión
-  if (!sessionConsentAcknowledged) {
+  // Guardián estricto: Bloquea navegación hasta que exista consentimiento persistido en BD para el usuario/tenant
+  const hasValidConsent = Boolean(user.terminos_aceptados) || sessionConsentAcknowledged;
+  if (!hasValidConsent) {
     return <ResearchConsentModal />;
   }
 

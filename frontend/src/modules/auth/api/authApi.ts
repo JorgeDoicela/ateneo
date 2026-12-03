@@ -75,6 +75,30 @@ export const authApi = {
     return parsed.data as User;
   },
 
+  async getConsentStatus(): Promise<{
+    user_id: string;
+    tenant_id: string;
+    tenant_name: string;
+    required_version: string;
+    has_valid_consent: boolean;
+  }> {
+    const res = await httpClient.get<{
+      user_id: string;
+      tenant_id: string;
+      tenant_name: string;
+      required_version: string;
+      has_valid_consent: boolean;
+    }>('/api/auth/consent/status');
+    return res.data;
+  },
+
+  async revokeConsent(reason?: string): Promise<{ has_valid_consent: boolean }> {
+    const res = await httpClient.post<{ has_valid_consent: boolean }>('/api/auth/consent/revoke', {
+      reason,
+    });
+    return res.data;
+  },
+
   async createMagicLink(data: MagicLinkCreatePayload): Promise<MagicLinkRecord> {
     const res = await httpClient.post<MagicLinkRecord>('/api/auth/magic-links', data);
     return res.data;

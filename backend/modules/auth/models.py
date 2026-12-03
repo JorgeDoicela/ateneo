@@ -1,4 +1,4 @@
-from sqlalchemy import Column, String, Boolean, Integer, Text, ForeignKey, func
+from sqlalchemy import Column, String, Boolean, Integer, Text, ForeignKey, Index, func
 from core.database import Base, SafeDateTime
 
 
@@ -15,6 +15,12 @@ class TenantModel(Base):
     nombre_institucional = Column(String(200), nullable=False)
     dominio_email = Column(String(100), nullable=False, index=True)
     gpc_activas_json = Column(Text, nullable=False, default="[]")
+    consent_version_vigente = Column(
+        String(50),
+        nullable=False,
+        default="v1.0-investigacion-2026",
+        server_default="v1.0-investigacion-2026",
+    )
     activo = Column(Boolean, nullable=False, default=True)
     created_at = Column(SafeDateTime, server_default=func.now(), nullable=False)
     updated_at = Column(SafeDateTime, server_default=func.now(), onupdate=func.now(), nullable=False)
@@ -94,5 +100,34 @@ class MagicLinkTokenModel(Base):
     
     created_by_user_id = Column(String(100), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     created_at = Column(SafeDateTime, server_default=func.now(), nullable=False)
+
+
+class UserConsentModel(Base):
+    """
+    Registro de auditoría legal e inmutable de Consentimiento Informado y LOPDP por usuario y tenant.
+    Cada aceptación o revocación genera trazabilidad forense completa (versión, hash SHA-256 del texto
+    legal, cláusulas aceptadas, IP, User-Agent y marcas de tiempo UTC) aislada por `tenant_id`.
+    """
+    __tablename__ = "user_consents"
+    __table_args__ = (
+        Index("ix_user_consents_tenant_user", "tenant_id", "user_id"),
+        Index("ix_user_consents_tenant_status", "tenant_id", "status"),
+    )
+
+    id = Column(String(64), primary_key=True, index=True)
+    user_id = Column(String(100), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    tenant_id = Column(String(50), ForeignKey("tenants.id", ondelete="RESTRICT"), nullable=False, index=True)
+    user_email = Column(String(150), nullable=False)
+    user_rol = Column(String(50), nullable=False)
+    document_version = Column(String(50), nullable=False, index=True)
+    document_hash_sha256 = Column(String(64), nullable=False)
+    accepted_research_clause = Column(Boolean, nullable=False, default=True)
+    accepted_lopdp_clause = Column(Boolean, nullable=False, default=True)
+    status = Column(String(20), nullable=False, default="accepted", server_default="accepted")
+    ip_address = Column(String(45), nullable=True)
+    user_agent = Column(String(255), nullable=True)
+    accepted_at = Column(SafeDateTime, server_default=func.now(), nullable=False)
+    revoked_at = Column(SafeDateTime, nullable=True)
+    revocation_reason = Column(Text, nullable=True)
 
 

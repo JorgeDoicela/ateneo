@@ -71,6 +71,11 @@ export const ResearchConsentModal: React.FC<ResearchConsentModalProps> = ({ onSu
             <p className="text-xs text-slate-500 mt-0.5">
               Prueba Piloto Académica y Tratamiento de Datos Personales conforme a la LOPDP
             </p>
+            {user?.email && (
+              <p className="text-[11px] text-slate-400 mt-1 font-mono truncate">
+                Registro auditable: {user.email} • Institución: {user.tenant_id || 'tenant_default'}
+              </p>
+            )}
           </div>
         </div>
 

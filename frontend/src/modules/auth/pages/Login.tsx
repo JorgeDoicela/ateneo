@@ -156,7 +156,7 @@ export default function Login() {
           </div>
 
           {/* Columna Derecha (7 cols): Formulario Flotante en 2 Pasos */}
-          <div className="md:col-span-7 flex flex-col justify-between pt-4 md:pt-16">
+          <div className="md:col-span-7 flex flex-col justify-center pt-4 md:pt-0">
             <div>
               {/* Notificación de Error */}
               {error && (

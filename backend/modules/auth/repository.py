@@ -1,7 +1,13 @@
 from typing import List, Optional
 from sqlalchemy.orm import Session
 from sqlalchemy import func
-from modules.auth.models import UserModel, TenantModel, UserSessionModel, MagicLinkTokenModel
+from modules.auth.models import (
+    UserModel,
+    TenantModel,
+    UserSessionModel,
+    MagicLinkTokenModel,
+    UserConsentModel,
+)
 
 
 class TenantRepository:
@@ -245,6 +251,121 @@ class MagicLinkRepository:
         else:
             self.db.flush()
         return deleted
+
+
+class ConsentRepository:
+    """
+    Repositorio de persistencia forense e inmutable de Consentimiento Informado y LOPDP
+    aislado estrictamente por (tenant_id, user_id).
+    """
+
+    def __init__(self, db: Session):
+        self.db = db
+
+    def create(self, consent: UserConsentModel, commit: bool = True) -> UserConsentModel:
+        self.db.add(consent)
+        if commit:
+            self.db.commit()
+            self.db.refresh(consent)
+        else:
+            self.db.flush()
+        return consent
+
+    def get_active_for_user(
+        self,
+        user_id: str,
+        tenant_id: str,
+        document_version: Optional[str] = None,
+    ) -> Optional[UserConsentModel]:
+        query = self.db.query(UserConsentModel).filter(
+            UserConsentModel.user_id == user_id,
+            UserConsentModel.tenant_id == tenant_id,
+            UserConsentModel.status == "accepted",
+        )
+        if document_version:
+            query = query.filter(UserConsentModel.document_version == document_version)
+        return query.order_by(UserConsentModel.accepted_at.desc()).first()
+
+    def list_by_user(
+        self,
+        user_id: str,
+        tenant_id: str,
+        limit: int = 50,
+    ) -> List[UserConsentModel]:
+        return (
+            self.db.query(UserConsentModel)
+            .filter(
+                UserConsentModel.user_id == user_id,
+                UserConsentModel.tenant_id == tenant_id,
+            )
+            .order_by(UserConsentModel.accepted_at.desc())
+            .limit(limit)
+            .all()
+        )
+
+    def revoke_active_for_user(
+        self,
+        user_id: str,
+        tenant_id: str,
+        revoked_at,
+        reason: str,
+        commit: bool = True,
+    ) -> int:
+        active_rows = (
+            self.db.query(UserConsentModel)
+            .filter(
+                UserConsentModel.user_id == user_id,
+                UserConsentModel.tenant_id == tenant_id,
+                UserConsentModel.status == "accepted",
+            )
+            .all()
+        )
+        for row in active_rows:
+            row.status = "revoked"
+            row.revoked_at = revoked_at
+            row.revocation_reason = reason
+        if commit:
+            self.db.commit()
+        else:
+            self.db.flush()
+        return len(active_rows)
+
+    def list_by_tenant(
+        self,
+        tenant_id: str,
+        status: Optional[str] = None,
+        limit: int = 200,
+    ) -> List[UserConsentModel]:
+        query = self.db.query(UserConsentModel).filter(UserConsentModel.tenant_id == tenant_id)
+        if status in ("accepted", "revoked"):
+            query = query.filter(UserConsentModel.status == status)
+        return query.order_by(UserConsentModel.accepted_at.desc()).limit(limit).all()
+
+    def count_users_in_tenant(self, tenant_id: str) -> int:
+        return self.db.query(UserModel).filter(UserModel.tenant_id == tenant_id).count()
+
+    def count_accepted_users_in_tenant(self, tenant_id: str, document_version: str) -> int:
+        rows = (
+            self.db.query(UserConsentModel.user_id)
+            .filter(
+                UserConsentModel.tenant_id == tenant_id,
+                UserConsentModel.status == "accepted",
+                UserConsentModel.document_version == document_version,
+            )
+            .distinct()
+            .all()
+        )
+        return len(rows)
+
+    def count_revoked_in_tenant(self, tenant_id: str) -> int:
+        return (
+            self.db.query(UserConsentModel)
+            .filter(
+                UserConsentModel.tenant_id == tenant_id,
+                UserConsentModel.status == "revoked",
+            )
+            .count()
+        )
 
 
 
