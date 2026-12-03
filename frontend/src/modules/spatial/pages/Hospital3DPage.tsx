@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
-import { Environment, ContactShadows, Sky } from '@react-three/drei';
+import { Environment, Lightformer, ContactShadows, Sky } from '@react-three/drei';
 import * as THREE from 'three';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
   Maximize2,
@@ -23,10 +23,17 @@ import AnatomyStationBadge from '../components/AnatomyStationBadge';
 
 export const Hospital3DPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const { cases } = useCases();
+  const cameFromAnatomy = Boolean(
+    (location.state as { fromAnatomy?: boolean } | null)?.fromAnatomy
+  );
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const anatomyTimerRef = useRef<number | null>(null);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [isEnteringAnatomy, setIsEnteringAnatomy] = useState<boolean>(false);
+  const [isExitingAnatomy, setIsExitingAnatomy] = useState<boolean>(cameFromAnatomy);
   const [isTouchDevice, setIsTouchDevice] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     return 'ontouchstart' in window || navigator.maxTouchPoints > 0;
@@ -47,8 +54,20 @@ export const Hospital3DPage: React.FC = () => {
   const isInsideOrAtThreshold = playerPosition[0] >= -13.5;
 
   const handleOpenAnatomyLab = () => {
-    navigate('/anatomy/heart?from=hospital-3d');
+    if (isEnteringAnatomy) return;
+    setIsEnteringAnatomy(true);
+    anatomyTimerRef.current = window.setTimeout(() => {
+      navigate('/anatomy/heart?from=hospital-3d');
+    }, 680);
   };
+
+  useEffect(() => {
+    return () => {
+      if (anatomyTimerRef.current !== null) {
+        window.clearTimeout(anatomyTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     if (cases && cases.length > 0) {
@@ -159,8 +178,12 @@ export const Hospital3DPage: React.FC = () => {
           shadow-camera-bottom={-26}
         />
 
-        {/* Mapa de Entorno Interior/Exterior para Reflejos Metálicos y Muro Cortina */}
-        <Environment preset="city" environmentIntensity={0.65} />
+        {/* Mapa de Entorno Procedural Local (0 ms, sin descarga HDR remota que bloquee el Canvas) */}
+        <Environment resolution={256} frames={1} environmentIntensity={0.65}>
+          <Lightformer form="rect" intensity={2.2} color="#f8fafc" position={[0, 12, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[30, 30, 1]} />
+          <Lightformer form="rect" intensity={1.4} color="#e0f2fe" position={[-20, 8, 12]} rotation={[0, Math.PI / 2, 0]} scale={[24, 10, 1]} />
+          <Lightformer form="rect" intensity={1.1} color="#dbeafe" position={[20, 8, -10]} rotation={[0, -Math.PI / 2, 0]} scale={[24, 10, 1]} />
+        </Environment>
 
         {/* Sombras de Contacto Suaves horneadas una sola vez (frames=1 evita re-render GPU por frame) */}
         <ContactShadows
@@ -175,16 +198,23 @@ export const Hospital3DPage: React.FC = () => {
         />
 
         {/* Escenario PBR de la Sala de Urgencias y Choque */}
-        <HospitalWardScene />
+        <Suspense fallback={null}>
+          <HospitalWardScene />
+        </Suspense>
 
         {/* Letrero Aéreo Flotante de Bienvenida en la Explanada Exterior */}
         <WelcomeAerialSign />
 
         {/* Controlador Cinemático en Primera/Tercera Persona */}
-        <CharacterController onOpenAnatomyLab={handleOpenAnatomyLab} />
+        <CharacterController
+          onOpenAnatomyLab={handleOpenAnatomyLab}
+          isEnteringAnatomy={isEnteringAnatomy}
+          isExitingAnatomy={isExitingAnatomy}
+          onExitAnatomyComplete={() => setIsExitingAnatomy(false)}
+        />
 
         {/* Rótulo Diegético de la Estación de Anatomía 3D */}
-        {isInsideOrAtThreshold && (
+        {isInsideOrAtThreshold && !isEnteringAnatomy && (
           <AnatomyStationBadge
             position={[-10.4, 0, 4.8]}
             isHovered={hoveredStationId === 'anatomy_lab'}
@@ -335,6 +365,22 @@ export const Hospital3DPage: React.FC = () => {
 
       {/* 6. Tableta Clínica Diegética Superpuesta */}
       <ClinicalBedsideTablet />
+
+      {/* 7. Velo Luminoso Final al Atravesar la Vitrina de Anatomía 3D (respeta el dolly-in 3D inicial) */}
+      {isEnteringAnatomy && (
+        <div
+          className="fixed inset-0 z-50 pointer-events-none bg-[#f0f4f9] animate-dive-flash"
+          aria-hidden="true"
+        />
+      )}
+
+      {/* 8. Revelado Suave Inverso al Salir de la Vitrina (empalma con el dolly-out 3D) */}
+      {isExitingAnatomy && (
+        <div
+          className="fixed inset-0 z-50 pointer-events-none bg-[#f0f4f9] animate-dive-reveal"
+          aria-hidden="true"
+        />
+      )}
     </div>
   );
 };

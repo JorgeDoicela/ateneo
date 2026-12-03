@@ -34,7 +34,7 @@ export const StructureInspectorCard: React.FC = () => {
           <button
             type="button"
             onClick={() => setDropdownOpen((v) => !v)}
-            className="px-3 py-1.5 rounded-full border border-slate-200/80 bg-white hover:bg-slate-50 text-xs font-medium text-[#0b57d0] flex items-center gap-1.5 shadow-2xs cursor-pointer"
+            className="px-3 py-1.5 rounded-full border border-slate-200/70 bg-white/55 hover:bg-white/90 text-xs font-medium text-[#0b57d0] flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <span>Estructuras ({organ.structures.length})</span>
             <ChevronDown

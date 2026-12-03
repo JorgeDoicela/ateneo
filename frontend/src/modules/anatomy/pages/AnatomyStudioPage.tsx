@@ -12,10 +12,7 @@ import { useAnatomyStore } from '../store/useAnatomyStore';
 import { ORGAN_LIST, ORGAN_REGISTRY } from '../data/organRegistry';
 import type { OrganId } from '../types/anatomy';
 import Organ3DCanvas from '../components/Organ3DCanvas';
-import {
-  AnatomyCanvasOverlay,
-  AnatomyControlDock,
-} from '../components/AnatomyToolbar';
+import { AnatomyControlDock } from '../components/AnatomyToolbar';
 import StructureInspectorCard from '../components/StructureInspectorCard';
 import AnatomyAITutorPanel from '../components/AnatomyAITutorPanel';
 import AnatomyQuizPanel from '../components/AnatomyQuizPanel';
@@ -34,7 +31,9 @@ export const AnatomyStudioPage: React.FC = () => {
 
   const resolvedOrganId = resolveOrganId(organParam);
   const viewerSectionRef = useRef<HTMLElement | null>(null);
+  const returnTimerRef = useRef<number | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isReturningToHospital, setIsReturningToHospital] = useState(false);
 
   const activeOrganId = useAnatomyStore((s) => s.activeOrganId);
   const setActiveOrgan = useAnatomyStore((s) => s.setActiveOrgan);
@@ -81,11 +80,23 @@ export const AnatomyStudioPage: React.FC = () => {
 
   const handleBack = () => {
     if (fromHospital) {
-      navigate('/hospital-3d');
+      if (isReturningToHospital) return;
+      setIsReturningToHospital(true);
+      returnTimerRef.current = window.setTimeout(() => {
+        navigate('/hospital-3d', { state: { fromAnatomy: true } });
+      }, 240);
     } else {
       navigate('/cases');
     }
   };
+
+  useEffect(() => {
+    return () => {
+      if (returnTimerRef.current !== null) {
+        window.clearTimeout(returnTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleSelectOrgan = (targetId: OrganId) => {
     if (targetId === activeOrganId) return;
@@ -95,20 +106,28 @@ export const AnatomyStudioPage: React.FC = () => {
   };
 
   return (
-    <div className="w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-12 py-5 sm:py-6">
-      {/* Cabecera institucional con retorno a la izquierda y selector multi-órgano */}
-      <div className="mb-5 flex flex-col gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={handleBack}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0b57d0] hover:text-blue-700 transition-colors cursor-pointer"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>
-              {fromHospital ? 'Volver al Hospital 3D' : 'Volver al Catálogo de Casos'}
-            </span>
-          </button>
+    <div
+      className={`w-full max-w-[1680px] mx-auto px-4 sm:px-8 lg:px-10 py-4 sm:py-5 lg:h-screen lg:flex lg:flex-col ${
+        isReturningToHospital ? 'animate-anatomy-exit' : 'animate-anatomy-enter'
+      }`}
+    >
+      {/* Cabecera dedicada inmersiva con retorno y selector multi-órgano */}
+      <div className="mb-3 sm:mb-4 flex flex-col gap-2 shrink-0">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleBack}
+              aria-label={fromHospital ? 'Volver al Hospital 3D' : 'Volver al Catálogo de Casos'}
+              title={fromHospital ? 'Volver al Hospital 3D' : 'Volver al Catálogo de Casos'}
+              className="p-1.5 -ml-1.5 text-slate-600 hover:text-[#0b57d0] transition-colors cursor-pointer shrink-0"
+            >
+              <ArrowLeft className="w-6 h-6" />
+            </button>
+            <h1 className="text-2xl sm:text-[30px] font-normal text-[#1f1f1f] tracking-normal font-heading leading-tight">
+              Estudio Anatómico 3D — {organ.name}
+            </h1>
+          </div>
 
           {/* Selector plano de sistemas anatómicos (estándar pestañas planas Ateneo+) */}
           <div
@@ -143,40 +162,28 @@ export const AnatomyStudioPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            {activeOrganId === 'lungs' ? (
-              <Wind className="w-6 h-6 text-[#0b57d0] shrink-0" />
-            ) : (
-              <HeartPulse className="w-6 h-6 text-[#0b57d0] shrink-0" />
-            )}
-            <div>
-              <h1 className="text-2xl sm:text-[30px] font-normal text-[#1f1f1f] tracking-normal font-heading leading-tight">
-                Estudio Anatómico 3D — {organ.name}
-              </h1>
-              <p className="text-xs text-slate-500 mt-0.5">{organ.subtitle}</p>
-            </div>
-          </div>
-
-          {activePreset && pathologyMode !== 'normal' && (
+        {activePreset && pathologyMode !== 'normal' && (
+          <div className="flex justify-end">
             <span className="text-xs font-semibold text-amber-700">
               Escenario activo: {activePreset.label}
             </span>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
-      {/* Layout Split-Screen 50/50 Canónico de Ateneo+ */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Columna Izquierda (50% / 6 cols): Visor PBR sin obstrucciones + Dock inferior desacoplado */}
+      {/* Layout Split-Screen Adaptativo */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch lg:flex-1 lg:min-h-0">
+        {/* Columna Izquierda: Visor PBR sin obstrucciones + Dock inferior integrado */}
         <section
           ref={viewerSectionRef}
           aria-label={`Visor 3D de ${organ.name}`}
-          className={`lg:col-span-6 bg-white shadow-xs border border-slate-200/50 overflow-hidden flex flex-col ${
-            isFullscreen ? 'rounded-none h-screen w-screen' : 'rounded-[28px] min-h-[560px] lg:min-h-[680px]'
+          className={`relative lg:col-span-7 xl:col-span-8 overflow-hidden flex flex-col ${
+            isFullscreen
+              ? 'bg-[#f0f4f9] rounded-none h-screen w-screen'
+              : 'bg-transparent rounded-[28px] min-h-[540px] lg:min-h-0 lg:h-full'
           }`}
         >
-          <div className="relative flex-1 min-h-[420px] sm:min-h-[490px] w-full">
+          <div className="absolute inset-0 w-full h-full">
             <Suspense
               fallback={
                 <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-500">
@@ -187,20 +194,20 @@ export const AnatomyStudioPage: React.FC = () => {
             >
               <Organ3DCanvas organId={activeOrganId} />
             </Suspense>
+          </div>
 
-            <AnatomyCanvasOverlay
+          <div className="relative z-10 mt-auto pointer-events-auto">
+            <AnatomyControlDock
               isFullscreen={isFullscreen}
               onToggleFullscreen={handleToggleFullscreen}
             />
           </div>
-
-          <AnatomyControlDock />
         </section>
 
-        {/* Columna Derecha (50% / 6 cols): Ficha Anatómica + Pestañas Planas (Tutor IA / Práctica 3D) */}
+        {/* Columna Derecha: Ficha Anatómica + Pestañas Planas (Tutor IA / Práctica 3D) */}
         <section
           aria-label="Tutor IA y Evaluación Anatómica"
-          className="lg:col-span-6 bg-white rounded-[28px] shadow-xs border border-slate-200/50 p-5 sm:p-6 flex flex-col"
+          className="lg:col-span-5 xl:col-span-4 bg-white/65 backdrop-blur-xl rounded-[28px] shadow-sm border border-white/80 p-5 sm:p-6 flex flex-col lg:h-full lg:min-h-0"
         >
           <StructureInspectorCard />
 
@@ -233,7 +240,7 @@ export const AnatomyStudioPage: React.FC = () => {
             </button>
           </div>
 
-          <div className="flex-1">
+          <div className="flex-1 min-h-0 flex flex-col">
             {activeTab === 'tutor' ? (
               <AnatomyAITutorPanel
                 onQuestionSent={(question) =>

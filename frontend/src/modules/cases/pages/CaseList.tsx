@@ -2,10 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { 
   Stethoscope, 
-  AlertCircle,
-  HeartPulse,
-  Wind,
-  ArrowRight
+  AlertCircle
 } from 'lucide-react';
 import useCases, { resolveGpcMeta } from '../hooks/useCases';
 import CaseCard from '../components/CaseCard';
@@ -60,44 +57,7 @@ export default function CaseList() {
         onToggleGraph={() => setShowKstGraph(true)}
       />
 
-      {/* 3. Acceso Directo al Módulo de Anatomía 3D Interactiva (Corazón + Sistema Respiratorio) */}
-      <section className="bg-white/90 backdrop-blur-xl rounded-[28px] border border-slate-200/60 shadow-xs p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex items-start gap-3.5 min-w-0">
-          <HeartPulse className="w-6 h-6 text-[#0b57d0] shrink-0 mt-0.5" />
-          <div className="min-w-0">
-            <h2 className="text-base sm:text-lg font-medium text-[#1f1f1f]">
-              Laboratorio de Anatomía 3D — Eje Cardiopulmonar
-            </h2>
-            <p className="text-xs sm:text-sm text-[#444746] mt-0.5 leading-relaxed max-w-2xl">
-              Explora modelos anatómicos interactivos con despiece 3D, aislamiento por capas, trazados fisiológicos sincronizados (ECG y curva ventilatoria) y tutoría IA socrática correlacionada con GPC Ecuador.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => navigate('/anatomy/heart')}
-            className="py-2.5 px-5 bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 hover:from-cyan-700 hover:via-blue-700 hover:to-indigo-700 text-white font-medium text-xs sm:text-sm rounded-full transition-all shadow-md shadow-blue-500/20 hover:shadow-lg hover:shadow-blue-500/30 active:scale-[0.99] flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <HeartPulse className="w-4 h-4" />
-            <span>Corazón 3D</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate('/anatomy/lungs')}
-            className="py-2.5 px-5 bg-white/90 hover:bg-gradient-to-r hover:from-cyan-50/70 hover:via-blue-50/60 hover:to-indigo-50/70 text-[#0b57d0] font-medium text-xs sm:text-sm rounded-full border border-blue-200/80 hover:border-blue-300 transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
-          >
-            <Wind className="w-4 h-4" />
-            <span>Sistema Respiratorio 3D</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </section>
-
-          {/* 4. Barra de Filtros, Categorías y Pestañas */}
+          {/* 3. Barra de Filtros, Categorías y Pestañas */}
           <CaseFilterTabs
             categories={categories}
             selectedCategory={selectedCategory}

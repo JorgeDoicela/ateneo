@@ -22,7 +22,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
     );
   }
 
-  // Rutas espaciales/inmersivas (Simulador Hospitalario 3D): Inmersión total sin Navbar ni Footer
+  // Rutas espaciales/inmersivas (Simulador Hospitalario 3D): Inmersión total de viewport fijo sin Navbar ni Footer
   const isImmersiveRoute = ['/hospital-3d'].some(p =>
     location.pathname.startsWith(p)
   );
@@ -31,6 +31,29 @@ export default function AppLayout({ children }: AppLayoutProps) {
     return (
       <div className="h-screen w-screen bg-[#f0f4f9] flex flex-col font-sans selection:bg-blue-100 selection:text-blue-900 overflow-hidden">
         <main className="w-full h-full relative z-10 overflow-hidden p-0 m-0">
+          {children}
+        </main>
+      </div>
+    );
+  }
+
+  // Rutas dedicadas sin Navbar ni Footer (Laboratorio de Anatomía 3D ingresado desde el Hospital 3D)
+  const isDedicatedLabRoute = ['/anatomy'].some(p =>
+    location.pathname.startsWith(p)
+  );
+
+  if (isDedicatedLabRoute) {
+    return (
+      <div className="min-h-screen w-full bg-[#f0f4f9] flex flex-col font-sans selection:bg-blue-100 selection:text-blue-900 relative overflow-x-clip">
+        <div
+          className="pointer-events-none fixed -top-32 -left-32 w-[28rem] h-[28rem] bg-gradient-to-br from-cyan-400/20 via-blue-500/15 to-transparent rounded-full blur-3xl"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none fixed top-1/4 -right-32 w-[32rem] h-[32rem] bg-gradient-to-tl from-violet-500/15 via-indigo-500/12 to-transparent rounded-full blur-3xl"
+          aria-hidden="true"
+        />
+        <main className="w-full flex-1 relative z-10">
           {children}
         </main>
       </div>

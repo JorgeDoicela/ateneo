@@ -63,6 +63,15 @@ function AnalyticsRoleRedirect() {
   return <StudentAnalyticsPage />;
 }
 
+function HospitalAnatomyRouteGuard() {
+  const location = useLocation();
+  const from = new URLSearchParams(location.search).get('from');
+  if (from !== 'hospital-3d') {
+    return <Navigate to="/hospital-3d" replace />;
+  }
+  return <AnatomyStudioPage />;
+}
+
 function LegacyMagicLoginRedirect() {
   const location = useLocation();
   return <Navigate to={`/auth/magic-login${location.search}`} replace />;
@@ -126,7 +135,7 @@ export default function AppRoutes() {
             path="/anatomy"
             element={
               <ProtectedRoute>
-                <Navigate to="/anatomy/heart" replace />
+                <Navigate to="/hospital-3d" replace />
               </ProtectedRoute>
             }
           />
@@ -135,7 +144,7 @@ export default function AppRoutes() {
             path="/anatomy/:organId"
             element={
               <ProtectedRoute>
-                <AnatomyStudioPage />
+                <HospitalAnatomyRouteGuard />
               </ProtectedRoute>
             }
           />

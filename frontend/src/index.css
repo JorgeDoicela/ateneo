@@ -444,3 +444,84 @@
 }
 
 
+
+/* Transición dedicada al Laboratorio de Anatomía 3D desde Hospital 3D */
+@keyframes anatomyEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.985) translateY(8px);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes anatomyProgress {
+  0% {
+    width: 8%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+@keyframes anatomyExit {
+  0% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.955) translateY(6px);
+    filter: blur(6px);
+  }
+}
+
+@keyframes anatomyDiveFlash {
+  0%, 55% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes anatomyDiveReveal {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-anatomy-enter {
+  animation: anatomyEnter 480ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-anatomy-exit {
+  animation: anatomyExit 240ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.animate-anatomy-progress {
+  animation: anatomyProgress 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-dive-flash {
+  animation: anatomyDiveFlash 680ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.animate-dive-reveal {
+  animation: anatomyDiveReveal 320ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-anatomy-enter,
+  .animate-anatomy-progress {
+    animation: none;
+  }
+}

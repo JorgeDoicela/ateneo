@@ -37,12 +37,22 @@ const HOSPITAL_OBSTACLES: CollisionBox[] = [
 
 interface CharacterControllerProps {
   onOpenAnatomyLab?: () => void;
+  isEnteringAnatomy?: boolean;
+  isExitingAnatomy?: boolean;
+  onExitAnatomyComplete?: () => void;
 }
 
 const ANATOMY_STATION_POS: [number, number, number] = [-10.4, 0, 4.8];
+// Punto justo frente al vidrio frontal de la vitrina (fuera del mesh, sin clipping interno)
+const ANATOMY_DIVE_CAM_POS = new THREE.Vector3(-10.4, 1.58, 3.85);
+const ANATOMY_DIVE_LOOK_TARGET = new THREE.Vector3(-10.4, 1.48, 4.8);
+const DEFAULT_CAMERA_FOV = 50;
 
 export const CharacterController: React.FC<CharacterControllerProps> = ({
   onOpenAnatomyLab,
+  isEnteringAnatomy = false,
+  isExitingAnatomy = false,
+  onExitAnatomyComplete,
 }) => {
   const { camera, gl } = useThree();
 
@@ -78,6 +88,13 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
   const keysRef = useRef<{ [key: string]: boolean }>({});
   const isMouseDownRef = useRef<boolean>(false);
   const previousMousePositionRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+
+  // Estado cinemático para transición de mirada (Dolly-In al entrar / Dolly-Out al regresar)
+  const diveActiveRef = useRef<boolean>(false);
+  const diveProgressRef = useRef<number>(0);
+  const diveStartPosRef = useRef<THREE.Vector3>(new THREE.Vector3());
+  const diveStartLookRef = useRef<THREE.Vector3>(new THREE.Vector3());
+  const exitProgressRef = useRef<number>(isExitingAnatomy ? 0 : 1);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -336,9 +353,12 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
     currentBobRollRef.current = THREE.MathUtils.lerp(currentBobRollRef.current, targetBobRoll, Math.min(1.0, 12.0 * delta));
 
     // 4. Posicionamiento dinámico de la cámara según el modo activo (3ª Persona / 1ª Persona)
+    let normalCamPos: THREE.Vector3;
+    let normalLookTarget: THREE.Vector3;
+
     if (cameraMode === 'third-person') {
       // Punto de enfoque en la espalda superior / nuca del médico (Z = 1.44m)
-      const lookTarget = new THREE.Vector3(
+      normalLookTarget = new THREE.Vector3(
         positionRef.current.x,
         1.44,
         positionRef.current.z
@@ -348,23 +368,96 @@ export const CharacterController: React.FC<CharacterControllerProps> = ({
       const sinP = Math.sin(pitchRef.current);
 
       // Posición orbital detrás del médico en dirección opuesta al vector de mirada
-      const camPos = new THREE.Vector3(
-        lookTarget.x + Math.sin(yawRef.current) * cosP * camDistance,
-        Math.max(0.35, lookTarget.y - sinP * camDistance + 0.22),
-        lookTarget.z + Math.cos(yawRef.current) * cosP * camDistance
+      normalCamPos = new THREE.Vector3(
+        normalLookTarget.x + Math.sin(yawRef.current) * cosP * camDistance,
+        Math.max(0.35, normalLookTarget.y - sinP * camDistance + 0.22),
+        normalLookTarget.z + Math.cos(yawRef.current) * cosP * camDistance
       );
-
-      camera.position.copy(camPos);
-      camera.lookAt(lookTarget);
     } else {
       // Modo Primera Persona inmersiva con cinemática biomecánica y cuerpo propio visible (True First Person)
-      const eyePosition = positionRef.current.clone();
-      // Ojos anatómicos ubicados 8 cm adelante del eje corporal
-      eyePosition.addScaledVector(forward, 0.08);
-      eyePosition.y = 1.62 + currentBobYRef.current;
-      eyePosition.addScaledVector(right, currentBobSwayRef.current);
+      normalCamPos = positionRef.current.clone();
+      normalCamPos.addScaledVector(forward, 0.08);
+      normalCamPos.y = 1.62 + currentBobYRef.current;
+      normalCamPos.addScaledVector(right, currentBobSwayRef.current);
 
-      camera.position.copy(eyePosition);
+      normalLookTarget = normalCamPos.clone().addScaledVector(forward, 2.0);
+      normalLookTarget.y += Math.sin(pitchRef.current) * 2.0;
+    }
+
+    const perspCam = camera as THREE.PerspectiveCamera;
+
+    // 4a. Dolly-In cinematográfico: la mirada entra directamente hacia la estación de Anatomía 3D
+    if (isEnteringAnatomy) {
+      if (!diveActiveRef.current) {
+        diveActiveRef.current = true;
+        diveProgressRef.current = 0;
+        diveStartPosRef.current.copy(camera.position);
+        diveStartLookRef.current.copy(normalLookTarget);
+      }
+      diveProgressRef.current = Math.min(1, diveProgressRef.current + delta / 0.68);
+      const t = diveProgressRef.current;
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+      camera.position.lerpVectors(diveStartPosRef.current, ANATOMY_DIVE_CAM_POS, eased);
+      // Arco suave sobre la cabeza del médico para evitar clipping con el cráneo del avatar en 3ª persona
+      if (cameraMode === 'third-person') {
+        camera.position.y += Math.sin(Math.PI * eased) * 0.55;
+      }
+      const lookNow = new THREE.Vector3().lerpVectors(
+        diveStartLookRef.current,
+        ANATOMY_DIVE_LOOK_TARGET,
+        Math.min(1, eased * 1.2)
+      );
+      camera.lookAt(lookNow);
+
+      if (perspCam.isPerspectiveCamera) {
+        perspCam.fov = THREE.MathUtils.lerp(DEFAULT_CAMERA_FOV, 24, eased);
+        perspCam.updateProjectionMatrix();
+      }
+      return;
+    }
+
+    diveActiveRef.current = false;
+
+    // 4b. Dolly-Out cinematográfico al regresar desde Anatomía 3D hacia el pabellón
+    if (isExitingAnatomy && exitProgressRef.current < 1) {
+      const safeDelta = Math.min(delta, 0.04);
+      exitProgressRef.current = Math.min(1, exitProgressRef.current + safeDelta / 0.72);
+      const t = exitProgressRef.current;
+      // Curva easeInOutCubic para arranque suave desde la vitrina y llegada sin salto a la órbita normal
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+      camera.position.lerpVectors(ANATOMY_DIVE_CAM_POS, normalCamPos, eased);
+      if (cameraMode === 'third-person') {
+        camera.position.y += Math.sin(Math.PI * eased) * 0.45;
+      }
+      const lookNow = new THREE.Vector3().lerpVectors(
+        ANATOMY_DIVE_LOOK_TARGET,
+        normalLookTarget,
+        eased
+      );
+      camera.lookAt(lookNow);
+
+      if (perspCam.isPerspectiveCamera) {
+        perspCam.fov = THREE.MathUtils.lerp(30, DEFAULT_CAMERA_FOV, eased);
+        perspCam.updateProjectionMatrix();
+      }
+      if (exitProgressRef.current >= 1 && onExitAnatomyComplete) {
+        onExitAnatomyComplete();
+      }
+      return;
+    }
+
+    if (perspCam.isPerspectiveCamera && Math.abs(perspCam.fov - DEFAULT_CAMERA_FOV) > 0.1) {
+      perspCam.fov = DEFAULT_CAMERA_FOV;
+      perspCam.updateProjectionMatrix();
+    }
+
+    if (cameraMode === 'third-person') {
+      camera.position.copy(normalCamPos);
+      camera.lookAt(normalLookTarget);
+    } else {
+      camera.position.copy(normalCamPos);
       camera.rotation.set(0, 0, 0);
       camera.rotation.order = 'YXZ';
       camera.rotation.y = yawRef.current;

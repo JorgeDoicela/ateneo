@@ -523,6 +523,7 @@ const OrganModelScene: React.FC<OrganModelSceneProps> = ({ organId }) => {
       <OrbitControls
         ref={controlsRef}
         makeDefault
+        target={[0, -0.22, 0]}
         enableDamping
         dampingFactor={0.07}
         enablePan
@@ -561,6 +562,7 @@ export const Organ3DCanvas: React.FC<Organ3DCanvasProps> = ({ organId }) => {
       shadows="percentage"
       dpr={[1, 1.5]}
       gl={{
+        alpha: true,
         antialias: true,
         powerPreference: 'high-performance',
         localClippingEnabled: true,
@@ -568,14 +570,14 @@ export const Organ3DCanvas: React.FC<Organ3DCanvasProps> = ({ organId }) => {
         toneMappingExposure: 1.05,
       }}
       onCreated={({ gl }) => {
+        gl.setClearColor(0x000000, 0);
         gl.domElement.addEventListener('webglcontextlost', (e) => {
           e.preventDefault();
         });
       }}
-      camera={{ position: [0.25, 0.15, 4.15], fov: 42, near: 0.05, far: 50 }}
+      camera={{ position: [0.25, -0.05, 4.35], fov: 42, near: 0.05, far: 50 }}
       className={`w-full h-full ${interactionMode === 'pan' ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'}`}
     >
-      <color attach="background" args={['#e8eff7']} />
       <OrganModelScene key={resolvedOrgan} organId={resolvedOrgan} />
     </Canvas>
   );

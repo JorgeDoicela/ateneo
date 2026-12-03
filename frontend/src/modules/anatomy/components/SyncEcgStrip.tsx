@@ -75,10 +75,6 @@ export const SyncEcgStrip: React.FC<SyncEcgStripProps> = ({
       const h = canvas.height;
       ctx.clearRect(0, 0, w, h);
 
-      // Fondo clínico claro estilo Ateneo+ (sin bloques negros)
-      ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(0, 0, w, h);
-
       // Cuadrícula milimétrica clínica sutil
       ctx.strokeStyle = 'rgba(37, 99, 235, 0.08)';
       ctx.lineWidth = 1;
@@ -122,7 +118,7 @@ export const SyncEcgStrip: React.FC<SyncEcgStripProps> = ({
   }, [bpm, isPlaying, stElevation]);
 
   return (
-    <div className="bg-white/90 backdrop-blur-xl rounded-[20px] border border-white/90 px-3.5 py-2 shadow-md flex items-center gap-3">
+    <div className="bg-white/35 backdrop-blur-md rounded-2xl border border-slate-300/40 px-3 py-1.5 flex items-center gap-3">
       <div className="flex flex-col leading-tight min-w-[66px]">
         <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
           ECG DII
@@ -147,7 +143,7 @@ export const SyncEcgStrip: React.FC<SyncEcgStripProps> = ({
         ref={canvasRef}
         width={190}
         height={48}
-        className="rounded-xl border border-slate-200/80 block"
+        className="rounded-xl block"
         aria-label="Monitor de electrocardiograma sincronizado"
       />
     </div>

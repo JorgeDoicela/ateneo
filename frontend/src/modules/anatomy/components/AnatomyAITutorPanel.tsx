@@ -178,7 +178,7 @@ export const AnatomyAITutorPanel: React.FC<AnatomyAITutorPanelProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full min-h-[340px]">
+    <div className="flex flex-col flex-1 h-full min-h-[300px]">
       {/* Barra de modo pedagógico: Directo vs. Socrático Espacial */}
       <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100 text-xs">
         <span className="text-slate-500">
@@ -202,7 +202,7 @@ export const AnatomyAITutorPanel: React.FC<AnatomyAITutorPanelProps> = ({
       {/* Historial de tutoría */}
       <div
         ref={scrollRef}
-        className="flex-1 overflow-y-auto pr-1 space-y-3 mb-3 max-h-[350px] lg:max-h-[400px]"
+        className="flex-1 min-h-0 overflow-y-auto pr-1 space-y-3 mb-3"
       >
         {messages.map((msg) => (
           <div
@@ -215,7 +215,7 @@ export const AnatomyAITutorPanel: React.FC<AnatomyAITutorPanelProps> = ({
               className={`max-w-[92%] rounded-[20px] px-4 py-3 text-sm leading-relaxed ${
                 msg.role === 'user'
                   ? 'bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 text-white'
-                  : 'bg-[#f0f4f9] text-slate-800 border border-slate-200/70'
+                  : 'bg-[#f0f4f9]/80 text-slate-800 border border-slate-200/60'
               }`}
             >
               {msg.role === 'user' ? (
@@ -249,7 +249,7 @@ export const AnatomyAITutorPanel: React.FC<AnatomyAITutorPanelProps> = ({
             type="button"
             disabled={isStreaming}
             onClick={() => void sendQuestion(q)}
-            className="text-left text-[11px] px-3 py-1.5 rounded-full border border-slate-200/80 bg-white hover:border-blue-300 hover:text-[#0b57d0] text-slate-600 transition-colors cursor-pointer disabled:opacity-50"
+            className="text-left text-[11px] px-3 py-1.5 rounded-full border border-slate-200/70 bg-white/55 hover:bg-white/90 hover:border-blue-300 hover:text-[#0b57d0] text-slate-600 transition-colors cursor-pointer disabled:opacity-50"
           >
             {q}
           </button>
@@ -264,7 +264,7 @@ export const AnatomyAITutorPanel: React.FC<AnatomyAITutorPanelProps> = ({
 
       {/* Entrada de consulta + voz */}
       <form onSubmit={handleSubmit} className="flex items-center gap-2">
-        <div className="flex-1 flex items-center gap-2 bg-[#f0f4f9] rounded-full px-4 py-2 border border-slate-200/80 focus-within:bg-white focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition-all">
+        <div className="flex-1 flex items-center gap-2 bg-[#f0f4f9]/75 rounded-full px-4 py-2 border border-slate-200/70 focus-within:bg-white/95 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition-all">
           <input
             type="text"
             value={inputValue}
