@@ -66,23 +66,33 @@ class AppSettings(BaseModel):
         )
     )
 
-    # Rutas del Core (Prioridad v3 -> v2 -> v1 para compatibilidad total)
+    # Rutas del Core (Prioridad v4 -> v3 -> v2 -> v1 para activación automática post-A100)
+    # TODO(v4-a100): Ejecutar backend/ingestion_v2/colab_v4_a100_train_and_publish.ipynb en Colab A100
+    # y luego `python scripts/finalize_v4_release.py` para aprovisionar chroma_db_v4 (9,082 chunks / 51 docs).
     chroma_persist_path: str = Field(
         default_factory=lambda: str(
             BASE_DIR / os.getenv(
                 "CHROMA_PERSIST_PATH",
-                "./data/chroma_db_v3"
-                if (BASE_DIR / "data" / "chroma_db_v3" / "chroma.sqlite3").exists()
-                else ("./data/chroma_db_v2" if (BASE_DIR / "data" / "chroma_db_v2" / "chroma.sqlite3").exists() else "./data/chroma_db")
+                "./data/chroma_db_v4"
+                if (BASE_DIR / "data" / "chroma_db_v4" / "chroma.sqlite3").exists()
+                else (
+                    "./data/chroma_db_v3"
+                    if (BASE_DIR / "data" / "chroma_db_v3" / "chroma.sqlite3").exists()
+                    else ("./data/chroma_db_v2" if (BASE_DIR / "data" / "chroma_db_v2" / "chroma.sqlite3").exists() else "./data/chroma_db")
+                )
             )
         )
     )
     chroma_collection_name: str = Field(
         default_factory=lambda: os.getenv(
             "CHROMA_COLLECTION_NAME",
-            "gpc_msp_v3"
-            if (BASE_DIR / "data" / "chroma_db_v3" / "chroma.sqlite3").exists()
-            else ("gpc_msp_v2" if (BASE_DIR / "data" / "chroma_db_v2" / "chroma.sqlite3").exists() else "gpc_msp")
+            "gpc_msp_v4"
+            if (BASE_DIR / "data" / "chroma_db_v4" / "chroma.sqlite3").exists()
+            else (
+                "gpc_msp_v3"
+                if (BASE_DIR / "data" / "chroma_db_v3" / "chroma.sqlite3").exists()
+                else ("gpc_msp_v2" if (BASE_DIR / "data" / "chroma_db_v2" / "chroma.sqlite3").exists() else "gpc_msp")
+            )
         )
     )
     bm25_index_path: str = Field(
@@ -178,13 +188,18 @@ BM25_INDEX_PATH = settings.bm25_index_path
 RAW_PDFS_PATH = settings.raw_pdfs_path
 CASES_FILE_PATH = settings.cases_file_path
 DATABASE_URL = settings.database_url
+# Autodetección de modelo de embeddings: v4 (51 docs A100) -> v3 (44 GPCs A100) -> v2 -> BAAI/bge-m3
+_v4_model_path = BASE_DIR / "data" / "models" / "ateneo-bge-m3-ecuador-v4"
+_has_valid_v4_model = _v4_model_path.is_dir() and (_v4_model_path / "config.json").exists()
 _v3_model_path = BASE_DIR / "data" / "models" / "ateneo-bge-m3-ecuador-v3"
 _has_valid_v3_model = _v3_model_path.is_dir() and (_v3_model_path / "config.json").exists()
 _v2_model_path = BASE_DIR / "data" / "models" / "ateneo-bge-m3-ecuador-v2"
 _has_valid_v2_model = _v2_model_path.is_dir() and (_v2_model_path / "config.json").exists()
 EMBEDDING_MODEL_NAME = os.getenv(
     "EMBEDDING_MODEL_NAME",
-    str(_v3_model_path) if _has_valid_v3_model else (str(_v2_model_path) if _has_valid_v2_model else "BAAI/bge-m3")
+    str(_v4_model_path)
+    if _has_valid_v4_model
+    else (str(_v3_model_path) if _has_valid_v3_model else (str(_v2_model_path) if _has_valid_v2_model else "BAAI/bge-m3"))
 )
 JWT_SECRET_KEY = settings.jwt_secret_key
 ACCESS_TOKEN_EXPIRE_MINUTES = settings.access_token_expire_minutes

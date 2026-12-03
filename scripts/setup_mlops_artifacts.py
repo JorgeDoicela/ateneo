@@ -215,7 +215,10 @@ def extract_chroma_zip(zip_file: Path, backend_data_dir: Path, chroma_dir: Path)
     print(f"\n-> Descomprimiendo {zip_file.name}...")
     with zipfile.ZipFile(zip_file, "r") as z:
         names = z.namelist()
-        has_folder_prefix = any(n.startswith("chroma_db_v3/") or n.startswith("chroma_db_v2/") for n in names)
+        has_folder_prefix = any(
+            n.startswith("chroma_db_v4/") or n.startswith("chroma_db_v3/") or n.startswith("chroma_db_v2/")
+            for n in names
+        )
         if has_folder_prefix:
             z.extractall(path=backend_data_dir)
         else:
@@ -225,9 +228,18 @@ def extract_chroma_zip(zip_file: Path, backend_data_dir: Path, chroma_dir: Path)
     return True
 
 
-def setup_artifacts(source_path: Path, hf_model: str = "", hf_chroma: str = "", force: bool = False) -> bool:
+def setup_artifacts(
+    source_path: Path,
+    hf_model: str = "",
+    hf_chroma: str = "",
+    force: bool = False,
+    version: str = "v3",
+) -> bool:
+    chroma_dir = BACKEND_DATA_DIR / f"chroma_db_{version}"
+    target_model_dir = MODELS_DIR / f"ateneo-bge-m3-ecuador-{version}"
+
     print("=" * 70)
-    print(" ATENEO+ — APROVISIONAMIENTO AUTOMÁTICO DE ARTEFACTOS MLOps")
+    print(f" ATENEO+ — APROVISIONAMIENTO AUTOMÁTICO DE ARTEFACTOS MLOps ({version})")
     print("=" * 70)
     if hf_model:
         print(f"Modelo Hugging Face:    {hf_model}")
@@ -237,9 +249,7 @@ def setup_artifacts(source_path: Path, hf_model: str = "", hf_chroma: str = "", 
     print(f"Destino de datos:       {BACKEND_DATA_DIR}\n")
 
     os.makedirs(MODELS_DIR, exist_ok=True)
-    os.makedirs(CHROMA_DIR, exist_ok=True)
-
-    target_model_dir = MODELS_DIR / "ateneo-bge-m3-ecuador-v3"
+    os.makedirs(chroma_dir, exist_ok=True)
 
     # 1. Modelo: Hugging Face o Archivo Local
     if target_model_dir.exists() and (target_model_dir / "model.safetensors").exists() and not force:
@@ -270,19 +280,19 @@ def setup_artifacts(source_path: Path, hf_model: str = "", hf_chroma: str = "", 
         sanitize_model_configs(target_model_dir)
 
     # 2. ChromaDB: Hugging Face o Archivo Local
-    if (CHROMA_DIR / "chroma.sqlite3").exists() and not force:
-        print("-> ChromaDB v2 ya existe localmente. Omitiendo descarga...")
+    if (chroma_dir / "chroma.sqlite3").exists() and not force:
+        print(f"-> ChromaDB {version} ya existe localmente. Omitiendo descarga...")
     elif hf_chroma:
         download_target = BACKEND_DATA_DIR / "hf_chroma_tmp"
         if download_from_hf(hf_chroma, download_target, repo_type="dataset"):
             found_zip = list(download_target.glob("*.zip"))
             if found_zip:
                 for zf in found_zip:
-                    extract_chroma_zip(zf, BACKEND_DATA_DIR, CHROMA_DIR)
+                    extract_chroma_zip(zf, BACKEND_DATA_DIR, chroma_dir)
             elif (download_target / "chroma.sqlite3").exists():
                 import shutil
                 for item in download_target.iterdir():
-                    shutil.move(str(item), str(CHROMA_DIR / item.name))
+                    shutil.move(str(item), str(chroma_dir / item.name))
             # Limpiar temporal
             import shutil
             shutil.rmtree(download_target, ignore_errors=True)
@@ -297,17 +307,17 @@ def setup_artifacts(source_path: Path, hf_model: str = "", hf_chroma: str = "", 
                     break
 
         if zip_chroma and zip_chroma.exists():
-            extract_chroma_zip(zip_chroma, BACKEND_DATA_DIR, CHROMA_DIR)
-        elif (CHROMA_DIR / "chroma.sqlite3").exists():
-            print("\n-> ChromaDB ya existe en backend/data/chroma_db_v2.")
+            extract_chroma_zip(zip_chroma, BACKEND_DATA_DIR, chroma_dir)
+        elif (chroma_dir / "chroma.sqlite3").exists():
+            print(f"\n-> ChromaDB ya existe en {chroma_dir}.")
         else:
             print("\n-> [INFO] No se encontró archivo .zip de ChromaDB para descomprimir.")
 
-    if (CHROMA_DIR / "chroma.sqlite3").exists():
-        rebuild_chroma_fts5(CHROMA_DIR)
+    if (chroma_dir / "chroma.sqlite3").exists():
+        rebuild_chroma_fts5(chroma_dir)
 
     # 3. Asegurar .gitkeep
-    gitkeep = CHROMA_DIR / ".gitkeep"
+    gitkeep = chroma_dir / ".gitkeep"
     if not gitkeep.exists():
         with open(gitkeep, "w", encoding="utf-8") as f:
             f.write("# Mantener directorio en git\n")
@@ -321,10 +331,14 @@ def setup_artifacts(source_path: Path, hf_model: str = "", hf_chroma: str = "", 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Aprovisionar artefactos MLOps en Ateneo+")
     parser.add_argument("source", nargs="?", default="", help="Ruta al directorio de descargas o archivo de artefacto")
-    parser.add_argument("--hf-model", default="doiceladev/ateneo-bge-m3-ecuador-v3", help="Repo ID de Hugging Face para el modelo")
-    parser.add_argument("--hf-chroma", default="doiceladev/ateneo-chroma-v3", help="Repo ID de Hugging Face para la base ChromaDB v3")
+    parser.add_argument("--version", choices=["v3", "v4"], default="v3", help="Versión del pipeline MLOps a aprovisionar (v3 estable o v4 post-A100)")
+    parser.add_argument("--hf-model", default="", help="Repo ID de Hugging Face para el modelo (opcional, deriva de --version)")
+    parser.add_argument("--hf-chroma", default="", help="Repo ID de Hugging Face para ChromaDB (opcional, deriva de --version)")
     parser.add_argument("--force", action="store_true", help="Forzar re-descarga aunque los archivos existan")
     args = parser.parse_args()
+
+    hf_model = args.hf_model or f"doiceladev/ateneo-bge-m3-ecuador-{args.version}"
+    hf_chroma = args.hf_chroma or f"doiceladev/ateneo-chroma-{args.version}"
 
     search_path = Path(args.source) if args.source else Path.home() / "Descargas"
     if not search_path.exists():
@@ -332,6 +346,6 @@ if __name__ == "__main__":
     if not search_path.exists():
         search_path = BACKEND_DATA_DIR
 
-    setup_artifacts(search_path, hf_model=args.hf_model, hf_chroma=args.hf_chroma, force=args.force)
+    setup_artifacts(search_path, hf_model=hf_model, hf_chroma=hf_chroma, force=args.force, version=args.version)
 
 

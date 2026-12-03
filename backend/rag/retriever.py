@@ -556,7 +556,7 @@ def retrieve_top_k_chunks(
         query_embedding = model.encode([dense_query]).tolist()
         where_filter = None
         if canonical_guia:
-            if CHROMA_COLLECTION_NAME in ("gpc_msp_v2", "gpc_msp_v3"):
+            if CHROMA_COLLECTION_NAME in ("gpc_msp_v2", "gpc_msp_v3", "gpc_msp_v4"):
                 if canonical_guia.endswith(".pdf"):
                     where_filter = {"gpc_id": canonical_guia}
                 else:

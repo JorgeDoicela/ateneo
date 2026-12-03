@@ -404,7 +404,8 @@ class LibraryService:
             if len(hits) >= top_k:
                 break
 
-        # Complementar con documentos normativos adicionales (Ciclo Básico / AIEPI / CNMB) para cobertura 51/51
+        # TODO(v4-a100): Una vez ejecutado colab_v4_a100_train_and_publish.ipynb + scripts/finalize_v4_release.py,
+        # los 51/51 documentos estarán vectorizados en gpc_msp_v4 y _search_non_rag_documents retornará vacío automáticamente.
         extra_hits = self._search_non_rag_documents(
             query=query,
             level=level,
@@ -415,9 +416,11 @@ class LibraryService:
             combined.sort(key=lambda h: h.score, reverse=True)
             hits = combined[:top_k]
 
+        from core.config import CHROMA_COLLECTION_NAME
+        active_ver = "v4" if CHROMA_COLLECTION_NAME == "gpc_msp_v4" else "v3"
         return LibrarySearchResponseDTO(
             query=query,
-            engine="Ateneo-BGE-M3 v3 + BM25 + RRF (ChromaDB v3 + Texto Completo MSP)",
+            engine=f"Ateneo-BGE-M3 {active_ver} + BM25 + RRF ({CHROMA_COLLECTION_NAME})",
             level_filter=level,
             total_hits=len(hits),
             hits=hits,
