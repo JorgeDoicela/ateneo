@@ -13,7 +13,7 @@ export const StructureInspectorCard: React.FC = () => {
   const selected = selectedStructureId ? organ.structureMap[selectedStructureId] : null;
 
   return (
-    <div className="border-b border-slate-200/80 pb-4 mb-4">
+    <div className="border-b border-slate-200/60 pb-4 mb-4">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2 min-w-0">
           <Crosshair className="w-4 h-4 text-[#0b57d0] shrink-0" />

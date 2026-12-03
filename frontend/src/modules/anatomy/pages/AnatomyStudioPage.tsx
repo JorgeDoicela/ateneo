@@ -183,7 +183,7 @@ export const AnatomyStudioPage: React.FC = () => {
               : 'bg-transparent rounded-[28px] min-h-[540px] lg:min-h-0 lg:h-full'
           }`}
         >
-          <div className="absolute inset-0 w-full h-full">
+          <div className="relative h-[340px] sm:h-[390px] lg:absolute lg:inset-0 w-full lg:h-full">
             <Suspense
               fallback={
                 <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-500">
@@ -196,7 +196,7 @@ export const AnatomyStudioPage: React.FC = () => {
             </Suspense>
           </div>
 
-          <div className="relative z-10 mt-auto pointer-events-auto">
+          <div className="relative z-10 lg:mt-auto pointer-events-auto">
             <AnatomyControlDock
               isFullscreen={isFullscreen}
               onToggleFullscreen={handleToggleFullscreen}
@@ -207,12 +207,12 @@ export const AnatomyStudioPage: React.FC = () => {
         {/* Columna Derecha: Ficha Anatómica + Pestañas Planas (Tutor IA / Práctica 3D) */}
         <section
           aria-label="Tutor IA y Evaluación Anatómica"
-          className="lg:col-span-5 xl:col-span-4 bg-white/65 backdrop-blur-xl rounded-[28px] shadow-sm border border-white/80 p-5 sm:p-6 flex flex-col lg:h-full lg:min-h-0"
+          className="lg:col-span-5 xl:col-span-4 bg-white/45 backdrop-blur-2xl rounded-[28px] shadow-sm shadow-indigo-500/5 border border-white/70 p-5 sm:p-6 flex flex-col lg:h-full lg:min-h-0"
         >
-          <StructureInspectorCard />
+            <StructureInspectorCard />
 
-          {/* Pestañas planas canónicas de Ateneo+ */}
-          <div className="flex items-center gap-6 border-b border-slate-200 mb-4">
+            {/* Pestañas planas canónicas de Ateneo+ */}
+            <div className="flex items-center gap-6 border-b border-slate-200/60 mb-4">
             <button
               type="button"
               onClick={() => setActiveTab('tutor')}

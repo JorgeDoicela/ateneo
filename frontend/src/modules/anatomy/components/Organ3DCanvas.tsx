@@ -439,8 +439,6 @@ const OrganModelScene: React.FC<OrganModelSceneProps> = ({ organId }) => {
     setHoveredStructure(null);
   };
 
-  const hoveredInfo = hoveredStructureId ? organ.structureMap[hoveredStructureId] : null;
-
   return (
     <>
       <ambientLight intensity={0.58} color="#f8fafc" />
@@ -498,17 +496,6 @@ const OrganModelScene: React.FC<OrganModelSceneProps> = ({ organId }) => {
           })}
       </group>
 
-      {hoveredInfo && !showExplodeLabels && (
-        <Html position={[0, 1.42 + explodeAmount * 0.45, 0]} center style={{ pointerEvents: 'none' }}>
-          <div className="bg-slate-900/90 backdrop-blur-md text-white px-3 py-1.5 rounded-full text-xs font-medium shadow-lg whitespace-nowrap border border-white/15">
-            <span>{hoveredInfo.name}</span>
-            <span className="text-cyan-300 ml-1.5 text-[11px] italic">
-              {hoveredInfo.latinName}
-            </span>
-          </div>
-        </Html>
-      )}
-
       <ContactShadows
         position={[0, -1.55, 0]}
         opacity={0.28}
@@ -555,31 +542,49 @@ interface Organ3DCanvasProps {
 export const Organ3DCanvas: React.FC<Organ3DCanvasProps> = ({ organId }) => {
   const storeOrganId = useAnatomyStore((s) => s.activeOrganId);
   const interactionMode = useAnatomyStore((s) => s.interactionMode);
+  const hoveredStructureId = useAnatomyStore((s) => s.hoveredStructureId);
+  const showExplodeLabels = useAnatomyStore((s) => s.showExplodeLabels);
   const resolvedOrgan = organId ?? storeOrganId;
+  const hoveredInfo = hoveredStructureId
+    ? ORGAN_REGISTRY[resolvedOrgan].structureMap[hoveredStructureId]
+    : null;
 
   return (
-    <Canvas
-      shadows="percentage"
-      dpr={[1, 1.5]}
-      gl={{
-        alpha: true,
-        antialias: true,
-        powerPreference: 'high-performance',
-        localClippingEnabled: true,
-        toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.05,
-      }}
-      onCreated={({ gl }) => {
-        gl.setClearColor(0x000000, 0);
-        gl.domElement.addEventListener('webglcontextlost', (e) => {
-          e.preventDefault();
-        });
-      }}
-      camera={{ position: [0.25, -0.05, 4.35], fov: 42, near: 0.05, far: 50 }}
-      className={`w-full h-full ${interactionMode === 'pan' ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'}`}
-    >
-      <OrganModelScene key={resolvedOrgan} organId={resolvedOrgan} />
-    </Canvas>
+    <div className="relative w-full h-full">
+      {hoveredInfo && !showExplodeLabels && (
+        <div className="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 z-20">
+          <div className="bg-white/90 backdrop-blur-xl text-slate-900 px-3.5 py-1.5 rounded-full text-xs font-semibold shadow-md shadow-indigo-500/10 whitespace-nowrap border border-slate-200/80">
+            <span>{hoveredInfo.name}</span>
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 ml-1.5 text-[11px] italic font-medium">
+              {hoveredInfo.latinName}
+            </span>
+          </div>
+        </div>
+      )}
+
+      <Canvas
+        shadows="percentage"
+        dpr={[1, 1.5]}
+        gl={{
+          alpha: true,
+          antialias: true,
+          powerPreference: 'high-performance',
+          localClippingEnabled: true,
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.05,
+        }}
+        onCreated={({ gl }) => {
+          gl.setClearColor(0x000000, 0);
+          gl.domElement.addEventListener('webglcontextlost', (e) => {
+            e.preventDefault();
+          });
+        }}
+        camera={{ position: [0.25, -0.05, 4.35], fov: 42, near: 0.05, far: 50 }}
+        className={`w-full h-full ${interactionMode === 'pan' ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'}`}
+      >
+        <OrganModelScene key={resolvedOrgan} organId={resolvedOrgan} />
+      </Canvas>
+    </div>
   );
 };
 

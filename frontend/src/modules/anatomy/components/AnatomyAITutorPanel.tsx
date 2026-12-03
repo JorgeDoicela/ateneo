@@ -180,7 +180,7 @@ export const AnatomyAITutorPanel: React.FC<AnatomyAITutorPanelProps> = ({
   return (
     <div className="flex flex-col flex-1 h-full min-h-[300px]">
       {/* Barra de modo pedagógico: Directo vs. Socrático Espacial */}
-      <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100 text-xs">
+      <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-200/60 text-xs">
         <span className="text-slate-500">
           Andamiaje espacial bidireccional activo ({organ.shortName})
         </span>
@@ -188,10 +188,10 @@ export const AnatomyAITutorPanel: React.FC<AnatomyAITutorPanelProps> = ({
           type="button"
           onClick={toggleSocraticMode}
           title="El Modo Socrático guía con preguntas progresivas sin entregar la respuesta de inmediato"
-          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-medium transition-colors cursor-pointer ${
+          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-medium backdrop-blur-sm transition-colors cursor-pointer ${
             socraticMode
-              ? 'bg-indigo-50 border-indigo-300 text-indigo-700 font-semibold'
-              : 'bg-white border-slate-200 text-slate-600 hover:border-blue-300 hover:text-[#0b57d0]'
+              ? 'bg-indigo-50/75 border-indigo-300/80 text-indigo-700 font-semibold'
+              : 'bg-white/40 border-slate-200/60 text-slate-600 hover:bg-white/75 hover:border-blue-300 hover:text-[#0b57d0]'
           }`}
         >
           <BrainCircuit className="w-3.5 h-3.5" />
@@ -214,8 +214,8 @@ export const AnatomyAITutorPanel: React.FC<AnatomyAITutorPanelProps> = ({
             <div
               className={`max-w-[92%] rounded-[20px] px-4 py-3 text-sm leading-relaxed ${
                 msg.role === 'user'
-                  ? 'bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 text-white'
-                  : 'bg-[#f0f4f9]/80 text-slate-800 border border-slate-200/60'
+                  ? 'bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 text-white shadow-sm shadow-blue-500/20'
+                  : 'bg-white/55 backdrop-blur-md text-slate-800 border border-white/75 shadow-xs'
               }`}
             >
               {msg.role === 'user' ? (
@@ -249,7 +249,7 @@ export const AnatomyAITutorPanel: React.FC<AnatomyAITutorPanelProps> = ({
             type="button"
             disabled={isStreaming}
             onClick={() => void sendQuestion(q)}
-            className="text-left text-[11px] px-3 py-1.5 rounded-full border border-slate-200/70 bg-white/55 hover:bg-white/90 hover:border-blue-300 hover:text-[#0b57d0] text-slate-600 transition-colors cursor-pointer disabled:opacity-50"
+            className="text-left text-[11px] px-3 py-1.5 rounded-full border border-slate-200/60 bg-white/40 backdrop-blur-sm hover:bg-white/80 hover:border-blue-300 hover:text-[#0b57d0] text-slate-600 transition-colors cursor-pointer disabled:opacity-50"
           >
             {q}
           </button>
@@ -264,7 +264,7 @@ export const AnatomyAITutorPanel: React.FC<AnatomyAITutorPanelProps> = ({
 
       {/* Entrada de consulta + voz */}
       <form onSubmit={handleSubmit} className="flex items-center gap-2">
-        <div className="flex-1 flex items-center gap-2 bg-[#f0f4f9]/75 rounded-full px-4 py-2 border border-slate-200/70 focus-within:bg-white/95 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition-all">
+        <div className="flex-1 flex items-center gap-2 bg-white/50 backdrop-blur-md rounded-full px-4 py-2 border border-slate-200/60 focus-within:bg-white/90 focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-500/20 transition-all">
           <input
             type="text"
             value={inputValue}
@@ -296,7 +296,7 @@ export const AnatomyAITutorPanel: React.FC<AnatomyAITutorPanelProps> = ({
         <button
           type="submit"
           disabled={isStreaming || !inputValue.trim()}
-          className="py-2.5 px-5 bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 hover:from-cyan-700 hover:via-blue-700 hover:to-indigo-700 text-white font-medium text-xs rounded-full transition-all shadow-sm disabled:opacity-50 flex items-center gap-1.5 cursor-pointer shrink-0"
+          className="py-2.5 px-5 bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 hover:from-cyan-700 hover:via-blue-700 hover:to-indigo-700 text-white font-medium text-xs rounded-full transition-all shadow-sm shadow-blue-500/20 disabled:opacity-60 disabled:saturate-75 flex items-center gap-1.5 cursor-pointer shrink-0"
         >
           {isStreaming ? (
             <Loader2 className="w-4 h-4 animate-spin" />
