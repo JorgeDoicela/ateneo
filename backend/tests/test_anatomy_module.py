@@ -138,3 +138,215 @@ def test_lungs_quiz_and_telemetry_pipeline():
     csv_resp = client.get("/api/anatomy/telemetry/export.csv?organ_id=lungs", headers=headers)
     assert csv_resp.status_code == 200
     assert "session_id,user_id,organ_id" in csv_resp.text
+
+
+def test_quiz_scoring_no_free_points_and_no_length_patch():
+    from core.llm_gateway import LLMException
+
+    # Selección incorrecta sin justificación debe recibir 0.0 (cero puntos regalados)
+    wrong_resp = client.post(
+        "/api/anatomy/quiz/evaluate",
+        json={
+            "organ_id": "heart",
+            "question_id": "heart_q_08",
+            "selected_structure_id": "Heart_LV",
+            "student_explanation": "",
+        },
+    )
+    assert wrong_resp.status_code == 200
+    wrong_data = wrong_resp.json()
+    assert wrong_data["is_structure_correct"] is False
+    assert wrong_data["spatial_score"] == 0.0
+    assert wrong_data["reasoning_score"] is None
+    assert wrong_data["reasoning_evaluated"] is False
+    assert wrong_data["score"] == 0.0
+    assert wrong_data["evaluation_mode"] == "spatial_only"
+
+    # Si falla el LLM, no debe regalar puntos por longitud de texto
+    with patch("modules.anatomy.service.llm_gateway.generate", side_effect=LLMException("quota")):
+        fallback_resp = client.post(
+            "/api/anatomy/quiz/evaluate",
+            json={
+                "organ_id": "heart",
+                "question_id": "heart_q_08",
+                "selected_structure_id": "Heart_Valve_Mitral",
+                "student_explanation": "Texto largo de prueba que antes disparaba len >= 25 de forma arbitraria.",
+            },
+        )
+    assert fallback_resp.status_code == 200
+    fb_data = fallback_resp.json()
+    assert fb_data["is_structure_correct"] is True
+    assert fb_data["spatial_score"] == 6.0
+    assert fb_data["reasoning_evaluated"] is False
+    assert fb_data["reasoning_score"] is None
+    assert fb_data["score"] == 6.0
+    assert fb_data["evaluation_mode"] == "spatial_only_llm_unavailable"
+
+
+def test_ai_generated_quiz_persistence_and_rubric_evaluation():
+    from core.llm_gateway import LLMGenerationResult
+
+    fake_gen = LLMGenerationResult(
+        text=(
+            '{"clinical_vignette": "Paciente hipertenso de 68 años con disnea paroxística nocturna.", '
+            '"prompt": "Identifica la cavidad con sobrecarga crónica de poscarga.", '
+            '"hint": "Conformadora del ápex cardíaco.", '
+            '"clinical_pearl": "La HVI es daño de órgano blanco en HTA.", '
+            '"rubric_criteria": ["Sobrecarga de presión", "Daño de órgano blanco"]}'
+        ),
+        model_used="gemini-3.8-flash",
+        fallback_occurred=False,
+        attempts=[],
+    )
+    fake_eval = LLMGenerationResult(
+        text=(
+            '{"fisiopatologia_score": 1.8, "correlacion_clinica_score": 1.7, '
+            '"strengths": ["Identifica ley de Laplace"], '
+            '"omissions": ["Falta mencionar disfunción diastólica"], '
+            '"feedback": "Razonamiento sólido sobre sobrecarga sistólica."}'
+        ),
+        model_used="gemini-3.8-flash",
+        fallback_occurred=False,
+        attempts=[],
+    )
+
+    with patch("modules.anatomy.service.llm_gateway.generate", return_value=fake_gen):
+        gen_resp = client.post(
+            "/api/anatomy/quiz/generate",
+            json={"organ_id": "heart", "exclude_ids": [], "mode": "ai_generated", "difficulty": "Avanzado"},
+        )
+    assert gen_resp.status_code == 200
+    q = gen_resp.json()
+    assert q["question_id"].startswith("ai_heart_")
+    assert q["source_type"] == "ai_generated"
+    assert q["model_used"] == "gemini-3.8-flash"
+
+    with patch("modules.anatomy.service.llm_gateway.generate", return_value=fake_eval):
+        eval_resp = client.post(
+            "/api/anatomy/quiz/evaluate",
+            json={
+                "organ_id": "heart",
+                "question_id": q["question_id"],
+                "selected_structure_id": "Heart_LV",
+                "student_explanation": "La poscarga sistémica crónica genera hipertrofia concéntrica por ley de Laplace.",
+            },
+        )
+    assert eval_resp.status_code == 200
+    ev = eval_resp.json()
+    assert ev["evaluation_mode"] == "llm_rubric"
+    assert ev["reasoning_evaluated"] is True
+    assert ev["reasoning_score"] == 3.5
+    assert ev["model_used"] == "gemini-3.8-flash"
+    assert len(ev["strengths"]) == 1
+    assert len(ev["omissions"]) == 1
+
+
+def test_curated_quiz_bank_no_fabricated_gpc_titles():
+    from modules.anatomy.knowledge_base import HEART_QUIZ_BANK
+    from modules.anatomy.knowledge_base_lungs import LUNGS_QUIZ_BANK
+
+    for item in [*HEART_QUIZ_BANK, *LUNGS_QUIZ_BANK]:
+        ref = item["gpc_reference"]
+        if item["evidence_source_type"] == "clinical_anatomy":
+            assert not ref.upper().startswith("GPC "), f"Cita GPC inventada detectada: {ref}"
+        else:
+            assert "GPC Ecuador" in ref
+
+
+def test_anatomy_engine_status_endpoint():
+    resp = client.get("/api/anatomy/status")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert isinstance(data["llm_configured"], bool)
+    assert data["provider"] in ("gemini", "openai_compatible")
+    assert "circuit_status" in data
+    assert isinstance(data["rag_available"], bool)
+    # Garantizar que jamás se filtren secretos en la respuesta
+    assert "api_key" not in str(data).lower()
+
+
+def test_stream_tutor_reports_actual_fallback_model_and_strict_gpc_filter():
+    def fake_stream(*args, **kwargs):
+        meta = kwargs.get("stream_meta")
+        if isinstance(meta, dict):
+            meta["model_used"] = "gemini-3.5-flash-fallback"
+            meta["fallback_occurred"] = True
+        yield "El nodo sinoauricular inicia la despolarización auricular en la aurícula derecha. "
+        yield '[[DIRECTIVES:[{"action":"focus_structure","target":"Heart_Conduction_System"}]]]'
+
+    with patch("modules.anatomy.service.llm_gateway.generate_stream", side_effect=fake_stream):
+        resp = client.post(
+            "/api/anatomy/tutor/stream",
+            json={
+                "organ_id": "heart",
+                "question": "Muestra el sistema de conducción eléctrica y su relación con el ECG",
+                "selected_structure_id": None,
+                "pathology_mode": "normal",
+                "bpm": 72,
+                "cutaway_active": False,
+                "explode_amount": 0.0,
+                "socratic_mode": False,
+                "history": [],
+            },
+        )
+    assert resp.status_code == 200
+    body = resp.text
+    assert '"model_used": "gemini-3.5-flash-fallback"' in body
+    assert '"fallback_occurred": true' in body
+    assert '"evidence_source_type": "clinical_anatomy"' in body
+    assert '"cita_normativa"' not in body
+
+
+def test_stream_tutor_intent_aware_fallback_on_fatal_llm_error():
+    from core.llm_gateway import FatalLLMException
+
+    with patch(
+        "modules.anatomy.service.llm_gateway.generate_stream",
+        side_effect=FatalLLMException("GEMINI_API_KEY no está configurada"),
+    ):
+        resp = client.post(
+            "/api/anatomy/tutor/stream",
+            json={
+                "organ_id": "heart",
+                "question": "Separa las secciones del corazón para ver las válvulas y el tabique interventricular",
+                "selected_structure_id": None,
+                "pathology_mode": "normal",
+                "bpm": 72,
+                "cutaway_active": False,
+                "explode_amount": 0.0,
+                "socratic_mode": False,
+                "history": [],
+            },
+        )
+    assert resp.status_code == 200
+    body = resp.text
+    assert '"inference_mode": "deterministic_fallback"' in body
+    assert '"fallback_reason": "llm_not_configured"' in body
+    assert '"action": "set_explode"' in body
+    assert '"Heart_Septum"' in body
+
+
+def test_quiz_attempt_persistence_and_telemetry_summary_metrics():
+    eval_resp = client.post(
+        "/api/anatomy/quiz/evaluate",
+        json={
+            "organ_id": "heart",
+            "question_id": "heart_q_08",
+            "selected_structure_id": "Heart_Valve_Mitral",
+            "student_explanation": "",
+        },
+    )
+    assert eval_resp.status_code == 200
+    ev = eval_resp.json()
+    assert ev["attempt_id"] is not None
+    assert ev["is_structure_correct"] is True
+
+    from auth.security import create_access_token, DEMO_USERS_DB
+    docente_token = create_access_token(DEMO_USERS_DB["docente@ateneo.edu.ec"])
+    headers = {"Authorization": f"Bearer {docente_token}"}
+
+    sum_resp = client.get("/api/anatomy/telemetry/summary?organ_id=heart", headers=headers)
+    assert sum_resp.status_code == 200
+    summary = sum_resp.json()
+    assert summary["total_quiz_attempts"] >= 1
+    assert summary["avg_spatial_score"] is not None

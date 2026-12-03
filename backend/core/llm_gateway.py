@@ -222,6 +222,39 @@ class ResilientLLMGateway:
         self._circuit_states.clear()
         self._opened_until.clear()
 
+    def get_runtime_status(self) -> Dict[str, Any]:
+        """
+        Retorna un diagnóstico seguro (sin secretos) del proveedor LLM, configuración de API key,
+        modelo primario disponible y estado de circuit breakers.
+        """
+        provider = getattr(settings, "llm_provider", "gemini").lower()
+        cascade = settings.get_models_cascade()
+        cb_status = self.get_circuit_breakers_status()
+
+        if provider in ("openai_compatible", "custom_local", "vllm", "ollama", "custom"):
+            llm_configured = bool(getattr(settings, "custom_llm_base_url", "").strip())
+            provider_label = "openai_compatible"
+        else:
+            llm_configured = bool(settings.gemini_api_key.strip())
+            provider_label = "gemini"
+
+        active_model = None
+        for model_name in cascade:
+            m_info = cb_status["models"].get(model_name, {})
+            if m_info.get("status") != CircuitStatus.OPEN.value:
+                active_model = model_name
+                break
+
+        return {
+            "llm_configured": llm_configured,
+            "provider": provider_label,
+            "primary_model": cascade[0] if cascade else None,
+            "active_model": active_model,
+            "circuit_status": cb_status["status"],
+            "active_models_count": cb_status["active_models"],
+            "total_models_count": cb_status["total_models"],
+        }
+
     def generate(
         self,
         prompt: str,
@@ -421,7 +454,8 @@ class ResilientLLMGateway:
         self,
         prompt: str,
         system_instruction: Optional[str] = None,
-        temperature: float = 0.2
+        temperature: float = 0.2,
+        stream_meta: Optional[Dict[str, Any]] = None,
     ):
         """Transmite tokens en streaming según el proveedor configurado."""
         provider = getattr(settings, "llm_provider", "gemini").lower()
@@ -429,23 +463,27 @@ class ResilientLLMGateway:
             return self._generate_openai_compatible_stream(
                 prompt=prompt,
                 system_instruction=system_instruction,
-                temperature=temperature
+                temperature=temperature,
+                stream_meta=stream_meta,
             )
         return self._generate_gemini_stream(
             prompt=prompt,
             system_instruction=system_instruction,
-            temperature=temperature
+            temperature=temperature,
+            stream_meta=stream_meta,
         )
 
     def _generate_gemini_stream(
         self,
         prompt: str,
         system_instruction: Optional[str] = None,
-        temperature: float = 0.2
+        temperature: float = 0.2,
+        stream_meta: Optional[Dict[str, Any]] = None,
     ):
         """Streaming de tokens nativo a través de Google Gemini."""
         client = self._get_client()
         models_cascade = settings.get_models_cascade()
+        primary_model = models_cascade[0] if models_cascade else None
         config_kwargs: Dict[str, Any] = {"temperature": temperature}
         if system_instruction:
             config_kwargs["system_instruction"] = system_instruction
@@ -463,14 +501,19 @@ class ResilientLLMGateway:
                     config=gen_config
                 )
 
-                def _stream_iterator():
+                if stream_meta is not None:
+                    stream_meta["model_used"] = model_name
+                    stream_meta["fallback_occurred"] = model_name != primary_model
+                    stream_meta["provider"] = "gemini"
+
+                def _stream_iterator(_stream=response_stream, _model=model_name):
                     try:
-                        for chunk in response_stream:
+                        for chunk in _stream:
                             if chunk.text:
                                 yield chunk.text
-                        self._record_success(model_name)
+                        self._record_success(_model)
                     except Exception as stream_err:
-                        self._record_failure(model_name, stream_err)
+                        self._record_failure(_model, stream_err)
                         raise
 
                 return _stream_iterator()
@@ -486,7 +529,8 @@ class ResilientLLMGateway:
         self,
         prompt: str,
         system_instruction: Optional[str] = None,
-        temperature: float = 0.2
+        temperature: float = 0.2,
+        stream_meta: Optional[Dict[str, Any]] = None,
     ):
         """Streaming de tokens estándar SSE para modelos OpenAI-Compatible (vLLM, Ollama, etc.)."""
         base_url = getattr(settings, "custom_llm_base_url", "http://localhost:11434/v1").rstrip("/")
@@ -499,6 +543,7 @@ class ResilientLLMGateway:
             "Authorization": f"Bearer {api_key}"
         }
         models_cascade = settings.get_models_cascade()
+        primary_model = models_cascade[0] if models_cascade else None
         messages: List[Dict[str, Any]] = []
         if system_instruction:
             messages.append({"role": "system", "content": system_instruction})
@@ -525,6 +570,11 @@ class ResilientLLMGateway:
                     client.close()
                     raise FatalLLMException(f"Error de autenticación fatal en endpoint {url}: HTTP {resp.status_code}")
                 resp.raise_for_status()
+
+                if stream_meta is not None:
+                    stream_meta["model_used"] = model_name
+                    stream_meta["fallback_occurred"] = model_name != primary_model
+                    stream_meta["provider"] = "openai_compatible"
 
                 def _stream_iterator(_client=client, _ctx=stream_ctx, _resp=resp, _model=model_name):
                     try:

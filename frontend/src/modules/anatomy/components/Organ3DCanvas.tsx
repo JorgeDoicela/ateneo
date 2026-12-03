@@ -3,9 +3,11 @@ import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { OrbitControls, Environment, ContactShadows, useGLTF, Html } from '@react-three/drei';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
+import { useNavigate } from 'react-router-dom';
 import { useAnatomyStore } from '../store/useAnatomyStore';
 import { ORGAN_REGISTRY } from '../data/organRegistry';
 import type { OrganId } from '../types/anatomy';
+import WebGLCanvasBoundary from '../../spatial/components/WebGLCanvasBoundary';
 
 interface MeshMeta {
   mesh: THREE.Mesh;
@@ -540,6 +542,7 @@ interface Organ3DCanvasProps {
 }
 
 export const Organ3DCanvas: React.FC<Organ3DCanvasProps> = ({ organId }) => {
+  const navigate = useNavigate();
   const storeOrganId = useAnatomyStore((s) => s.activeOrganId);
   const interactionMode = useAnatomyStore((s) => s.interactionMode);
   const hoveredStructureId = useAnatomyStore((s) => s.hoveredStructureId);
@@ -562,28 +565,30 @@ export const Organ3DCanvas: React.FC<Organ3DCanvasProps> = ({ organId }) => {
         </div>
       )}
 
-      <Canvas
-        shadows="percentage"
-        dpr={[1, 1.5]}
-        gl={{
-          alpha: true,
-          antialias: true,
-          powerPreference: 'high-performance',
-          localClippingEnabled: true,
-          toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.05,
-        }}
-        onCreated={({ gl }) => {
-          gl.setClearColor(0x000000, 0);
-          gl.domElement.addEventListener('webglcontextlost', (e) => {
-            e.preventDefault();
-          });
-        }}
-        camera={{ position: [0.25, -0.05, 4.35], fov: 42, near: 0.05, far: 50 }}
-        className={`w-full h-full ${interactionMode === 'pan' ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'}`}
-      >
-        <OrganModelScene key={resolvedOrgan} organId={resolvedOrgan} />
-      </Canvas>
+      <WebGLCanvasBoundary onBackToCatalog={() => navigate('/cases')}>
+        <Canvas
+          shadows="percentage"
+          dpr={[1, 1.5]}
+          gl={{
+            alpha: true,
+            antialias: true,
+            powerPreference: 'high-performance',
+            localClippingEnabled: true,
+            toneMapping: THREE.ACESFilmicToneMapping,
+            toneMappingExposure: 1.05,
+          }}
+          onCreated={({ gl }) => {
+            gl.setClearColor(0x000000, 0);
+            gl.domElement.addEventListener('webglcontextlost', (e) => {
+              e.preventDefault();
+            });
+          }}
+          camera={{ position: [0.25, -0.05, 4.35], fov: 42, near: 0.05, far: 50 }}
+          className={`w-full h-full ${interactionMode === 'pan' ? 'cursor-grab active:cursor-grabbing' : 'cursor-default'}`}
+        >
+          <OrganModelScene key={resolvedOrgan} organId={resolvedOrgan} />
+        </Canvas>
+      </WebGLCanvasBoundary>
     </div>
   );
 };

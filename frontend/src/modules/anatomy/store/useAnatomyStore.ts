@@ -24,6 +24,7 @@ interface AnatomyState {
   interactionMode: 'rotate' | 'pan';
   pathologyMode: PathologyMode;
   activeTab: AnatomyStudioTab;
+  pendingTutorPrompt: string | null;
   visibleLayers: Record<string, boolean>;
   cameraResetTrigger: number;
 
@@ -46,6 +47,7 @@ interface AnatomyState {
   toggleInteractionMode: () => void;
   setPathologyMode: (mode: PathologyMode) => void;
   setActiveTab: (tab: AnatomyStudioTab) => void;
+  setPendingTutorPrompt: (prompt: string | null) => void;
   toggleLayer: (layer: string) => void;
   triggerCameraReset: () => void;
   applyDirectives: (directives: SpatialDirective[]) => void;
@@ -69,6 +71,7 @@ export const useAnatomyStore = create<AnatomyState>((set) => ({
   interactionMode: 'rotate',
   pathologyMode: 'normal',
   activeTab: 'tutor',
+  pendingTutorPrompt: null,
   visibleLayers: { ...ORGAN_REGISTRY.heart.defaultLayers },
   cameraResetTrigger: 0,
 
@@ -221,6 +224,8 @@ export const useAnatomyStore = create<AnatomyState>((set) => ({
 
   setActiveTab: (tab) => set({ activeTab: tab }),
 
+  setPendingTutorPrompt: (prompt) => set({ pendingTutorPrompt: prompt }),
+
   toggleLayer: (layer) =>
     set((state) => ({
       visibleLayers: {
@@ -313,6 +318,8 @@ export const useAnatomyStore = create<AnatomyState>((set) => ({
         showExplodeLabels: false,
         auscultationActive: false,
         pathologyMode: 'normal',
+        activeTab: 'tutor',
+        pendingTutorPrompt: null,
         visibleLayers: { ...entry.defaultLayers },
       };
     }),

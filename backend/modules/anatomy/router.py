@@ -5,12 +5,14 @@ from sqlalchemy.orm import Session
 
 from auth.security import get_optional_current_user, require_roles
 from core.database import get_db
+from core.llm_gateway import LLMException
 from core.rate_limiter import rate_limit_inference
 from models.schemas import UserResponse, UserRole
 from rag.security_guard import security_guard
 from modules.anatomy.dependencies import get_anatomy_tutor_service
 from modules.anatomy.service import AnatomyTutorService
 from modules.anatomy.schemas import (
+    AnatomyEngineStatusDTO,
     OrganDescriptorDTO,
     OrganSummaryDTO,
     AnatomyTutorRequest,
@@ -24,6 +26,14 @@ from modules.anatomy.schemas import (
 )
 
 router = APIRouter(prefix="", tags=["Anatomía 3D Interactiva"])
+
+
+@router.get("/status", response_model=AnatomyEngineStatusDTO)
+async def get_anatomy_engine_status(
+    service: AnatomyTutorService = Depends(get_anatomy_tutor_service),
+):
+    """Retorna el estado operativo seguro del motor IA y RAG del estudio anatómico 3D."""
+    return service.get_engine_status()
 
 
 @router.get("/organs", response_model=List[OrganSummaryDTO])
@@ -86,13 +96,24 @@ async def stream_anatomy_tutor(
 async def generate_anatomy_quiz(
     payload: AnatomyQuizRequest,
     _user: UserResponse | None = Depends(get_optional_current_user),
+    db: Session = Depends(get_db),
     service: AnatomyTutorService = Depends(get_anatomy_tutor_service),
 ):
-    """Genera un reto clínico-anatómico para resolver haciendo clic sobre el modelo 3D."""
-    question = service.generate_quiz_question(
-        organ_id=payload.organ_id,
-        exclude_ids=payload.exclude_ids,
-    )
+    """Genera un reto clínico-anatómico (banco validado o generación dinámica con IA + RAG)."""
+    try:
+        question = service.generate_quiz_question(
+            organ_id=payload.organ_id,
+            exclude_ids=payload.exclude_ids,
+            difficulty=payload.difficulty,
+            mode=payload.mode,
+            db=db,
+        )
+    except LLMException as err:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"El generador de retos IA no está disponible en este momento: {err}",
+        ) from err
+
     if not question:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -104,10 +125,11 @@ async def generate_anatomy_quiz(
 @router.post("/quiz/evaluate", response_model=AnatomyQuizEvaluateResponse, dependencies=[Depends(rate_limit_inference)])
 async def evaluate_anatomy_quiz(
     payload: AnatomyQuizEvaluateRequest,
-    _user: UserResponse | None = Depends(get_optional_current_user),
+    user: UserResponse | None = Depends(get_optional_current_user),
+    db: Session = Depends(get_db),
     service: AnatomyTutorService = Depends(get_anatomy_tutor_service),
 ):
-    """Evalúa la selección 3D del estudiante y su justificación clínica."""
+    """Evalúa la selección 3D del estudiante y su justificación clínica con rúbrica analítica."""
     if payload.student_explanation:
         scan = security_guard.inspect_input(payload.student_explanation)
         if not scan.is_safe:
@@ -116,7 +138,7 @@ async def evaluate_anatomy_quiz(
                 detail="Justificación rechazada por política de seguridad clínica.",
             )
         payload.student_explanation = scan.sanitized_text
-    result = service.evaluate_quiz(payload)
+    result = service.evaluate_quiz(payload, db=db, user_id=user.id if user else None)
     if not result:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

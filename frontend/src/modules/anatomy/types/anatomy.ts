@@ -111,12 +111,29 @@ export interface OrganRegistryEntry {
   welcomeMessage: string;
 }
 
+export type AnatomyQuizDifficulty = 'Básico' | 'Intermedio' | 'Avanzado';
+export type AnatomyQuizMode = 'curated' | 'ai_generated';
+
+export interface AnatomyEngineStatus {
+  llm_configured: boolean;
+  provider: string;
+  primary_model: string | null;
+  active_model: string | null;
+  circuit_status: string;
+  rag_available: boolean;
+}
+
 export interface AnatomyChatMessage {
   id: string;
   role: 'user' | 'assistant';
   content: string;
   citation?: { guia: string; pagina: number };
   directives?: SpatialDirective[];
+  inferenceMode?: 'llm_rag' | 'llm_only' | 'deterministic_fallback';
+  evidenceSourceType?: 'gpc_ecuador' | 'clinical_anatomy';
+  fallbackReason?: string | null;
+  fallbackOccurred?: boolean;
+  modelUsed?: string | null;
   isStreaming?: boolean;
 }
 
@@ -126,20 +143,35 @@ export interface AnatomyQuizQuestion {
   clinical_vignette: string;
   prompt: string;
   hint: string;
-  difficulty: 'Básico' | 'Intermedio' | 'Avanzado';
+  difficulty: AnatomyQuizDifficulty;
   gpc_reference: string;
+  evidence_source_type?: 'gpc_ecuador' | 'clinical_anatomy';
+  source_type?: AnatomyQuizMode;
+  requires_internal_view?: boolean;
+  bank_size?: number;
+  model_used?: string | null;
 }
 
 export interface AnatomyQuizEvaluation {
   is_structure_correct: boolean;
   score: number;
+  spatial_score?: number;
+  reasoning_score?: number | null;
+  reasoning_evaluated?: boolean;
+  evaluation_mode?: 'llm_rubric' | 'spatial_only' | 'spatial_only_llm_unavailable';
+  model_used?: string | null;
   expected_structure_id: string;
   expected_structure_name: string;
   selected_structure_name: string;
   feedback: string;
+  strengths?: string[];
+  omissions?: string[];
   clinical_pearl: string;
   gpc_citation: string;
+  gpc_excerpt?: string | null;
   xp_awarded: number;
+  xp_persisted?: boolean;
+  attempt_id?: string | null;
   directives: SpatialDirective[];
 }
 

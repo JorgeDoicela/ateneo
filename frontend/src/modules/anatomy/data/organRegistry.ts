@@ -53,7 +53,7 @@ export const ORGAN_REGISTRY: Record<OrganId, OrganRegistryEntry> = {
       'Muestra el sistema de conducción eléctrica y su relación con el ECG',
     ],
     welcomeMessage:
-      'Soy tu tutor de anatomía cardiovascular en **Ateneo+**. Haz clic sobre cualquier cavidad, arteria coronaria o válvula del modelo 3D y pregúntame sobre su anatomía, hemodinámica o correlación con las Guías de Práctica Clínica (GPC Ecuador).',
+      'Soy tu tutor de anatomía cardiovascular en **Ateneo+**. Selecciona cualquier cavidad, arteria coronaria o válvula en el modelo 3D y pregúntame sobre su anatomía, hemodinámica o correlación clínica.',
   },
   lungs: {
     id: 'lungs',

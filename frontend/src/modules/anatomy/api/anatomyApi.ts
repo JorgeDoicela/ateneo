@@ -1,6 +1,9 @@
 import { getBaseApiUrl, getAuthHeaders, httpClient } from '../../../core/http/httpClient';
 import type {
+  AnatomyEngineStatus,
+  AnatomyQuizDifficulty,
   AnatomyQuizEvaluation,
+  AnatomyQuizMode,
   AnatomyQuizQuestion,
   AnatomyTelemetryEventPayload,
   OrganId,
@@ -26,7 +29,15 @@ export interface AnatomyStreamCallbacks {
   onDirectives?: (directives: SpatialDirective[]) => void;
   onComplete: (
     fullText: string,
-    metadata?: { citation?: { guia: string; pagina: number }; directives?: SpatialDirective[] }
+    metadata?: {
+      citation?: { guia: string; pagina: number };
+      directives?: SpatialDirective[];
+      inferenceMode?: 'llm_rag' | 'llm_only' | 'deterministic_fallback';
+      evidenceSourceType?: 'gpc_ecuador' | 'clinical_anatomy';
+      fallbackReason?: string | null;
+      fallbackOccurred?: boolean;
+      modelUsed?: string | null;
+    }
   ) => void;
   onError: (error: Error) => void;
 }
@@ -38,6 +49,16 @@ interface RawAnatomyStreamEvent {
   done?: boolean;
   error?: string;
   cita_normativa?: { guia: string; pagina: number };
+  inference_mode?: 'llm_rag' | 'llm_only' | 'deterministic_fallback';
+  evidence_source_type?: 'gpc_ecuador' | 'clinical_anatomy';
+  fallback_reason?: string | null;
+  fallback_occurred?: boolean;
+  model_used?: string | null;
+}
+
+export async function getAnatomyEngineStatus(): Promise<AnatomyEngineStatus> {
+  const { data } = await httpClient.get<AnatomyEngineStatus>('/api/anatomy/status');
+  return data;
 }
 
 export async function streamAnatomyTutorTurn(
@@ -75,6 +96,11 @@ export async function streamAnatomyTutorTurn(
     let buffer = '';
     let collectedDirectives: SpatialDirective[] = [];
     let citation: { guia: string; pagina: number } | undefined;
+    let inferenceMode: 'llm_rag' | 'llm_only' | 'deterministic_fallback' | undefined;
+    let evidenceSourceType: 'gpc_ecuador' | 'clinical_anatomy' | undefined;
+    let fallbackReason: string | null | undefined;
+    let fallbackOccurred: boolean | undefined;
+    let modelUsed: string | null | undefined;
 
     while (true) {
       const { done, value } = await reader.read();
@@ -106,8 +132,25 @@ export async function streamAnatomyTutorTurn(
         if (parsed.error) {
           throw new Error(parsed.error);
         }
-        if (parsed.done && parsed.cita_normativa) {
-          citation = parsed.cita_normativa;
+        if (parsed.done) {
+          if (parsed.cita_normativa) {
+            citation = parsed.cita_normativa;
+          }
+          if (parsed.inference_mode) {
+            inferenceMode = parsed.inference_mode;
+          }
+          if (parsed.evidence_source_type) {
+            evidenceSourceType = parsed.evidence_source_type;
+          }
+          if (parsed.fallback_reason !== undefined) {
+            fallbackReason = parsed.fallback_reason;
+          }
+          if (parsed.fallback_occurred !== undefined) {
+            fallbackOccurred = parsed.fallback_occurred;
+          }
+          if (parsed.model_used !== undefined) {
+            modelUsed = parsed.model_used;
+          }
         }
       }
     }
@@ -115,6 +158,11 @@ export async function streamAnatomyTutorTurn(
     callbacks.onComplete(accumulated, {
       citation,
       directives: collectedDirectives,
+      inferenceMode,
+      evidenceSourceType,
+      fallbackReason,
+      fallbackOccurred,
+      modelUsed,
     });
   } catch (err: unknown) {
     if (err instanceof Error && err.name === 'AbortError') return;
@@ -124,11 +172,17 @@ export async function streamAnatomyTutorTurn(
 
 export async function generateAnatomyQuizQuestion(
   organId: OrganId,
-  excludeIds: string[]
+  excludeIds: string[],
+  options?: {
+    difficulty?: AnatomyQuizDifficulty | null;
+    mode?: AnatomyQuizMode;
+  }
 ): Promise<AnatomyQuizQuestion> {
   const { data } = await httpClient.post<AnatomyQuizQuestion>('/api/anatomy/quiz/generate', {
     organ_id: organId,
     exclude_ids: excludeIds,
+    difficulty: options?.difficulty ?? null,
+    mode: options?.mode ?? 'curated',
   });
   return data;
 }

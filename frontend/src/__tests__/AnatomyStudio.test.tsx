@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import AnatomyStudioPage from '../modules/anatomy/pages/AnatomyStudioPage';
 import { useAnatomyStore } from '../modules/anatomy/store/useAnatomyStore';
@@ -12,6 +12,14 @@ vi.mock('../modules/anatomy/components/Organ3DCanvas', () => ({
 }));
 
 vi.mock('../modules/anatomy/api/anatomyApi', () => ({
+  getAnatomyEngineStatus: vi.fn().mockResolvedValue({
+    llm_configured: true,
+    provider: 'gemini',
+    primary_model: 'gemini-3.8-flash',
+    active_model: 'gemini-3.8-flash',
+    circuit_status: 'OPERATIONAL',
+    rag_available: true,
+  }),
   streamAnatomyTutorTurn: vi.fn(),
   sendAnatomyTelemetryBatch: vi.fn().mockResolvedValue(undefined),
   generateAnatomyQuizQuestion: vi.fn().mockImplementation((organId: string) =>
@@ -46,7 +54,7 @@ describe('AnatomyStudioPage Multi-Órgano (Corazón + Sistema Respiratorio)', ()
     );
 
     expect(screen.getByText(/Estudio Anatómico 3D — Corazón Humano/i)).toBeInTheDocument();
-    expect(screen.getByText(/Volver al Catálogo de Casos/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Volver al Catálogo de Casos/i })).toBeInTheDocument();
     expect(screen.getByTestId('mock-organ-3d-canvas')).toHaveTextContent('heart');
   });
 
@@ -75,7 +83,7 @@ describe('AnatomyStudioPage Multi-Órgano (Corazón + Sistema Respiratorio)', ()
       </MemoryRouter>
     );
 
-    expect(screen.getByText(/Volver al Hospital 3D/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Volver al Hospital 3D/i })).toBeInTheDocument();
   });
 
   it('aplica directivas espaciales 3D, neumotórax (activa pleura), despiece y aislamiento en el store', () => {
@@ -117,5 +125,31 @@ describe('AnatomyStudioPage Multi-Órgano (Corazón + Sistema Respiratorio)', ()
     expect(
       await screen.findByText(/Paciente de 34 años con tos de 4 semanas y cavitación apical derecha/i)
     ).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Banco Validado/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Generar con IA/i })).toBeInTheDocument();
+  });
+
+  it('oculta la ficha anatómica en Práctica 3D para preservar la integridad evaluativa y elimina jerga interna', async () => {
+    render(
+      <MemoryRouter initialEntries={['/anatomy/heart']}>
+        <Routes>
+          <Route path="/anatomy/:organId" element={<AnatomyStudioPage />} />
+        </Routes>
+      </MemoryRouter>
+    );
+
+    expect(screen.queryByText(/Andamiaje espacial bidireccional/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Tutor IA conectado/i)).not.toBeInTheDocument();
+
+    act(() => {
+      useAnatomyStore.getState().setSelectedStructure('Heart_Coronary_LAD');
+    });
+    expect(await screen.findByRole('button', { name: /Ver ficha anatómica/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /Práctica en el 3D/i }));
+    expect(
+      await screen.findByText(/Modo evaluación: ficha anatómica oculta durante la práctica/i)
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Ver ficha anatómica/i })).not.toBeInTheDocument();
   });
 });

@@ -20,6 +20,7 @@ import MobileTouchControls from '../components/MobileTouchControls';
 import LandscapeOrientationNotice from '../components/LandscapeOrientationNotice';
 import WelcomeAerialSign from '../components/WelcomeAerialSign';
 import AnatomyStationBadge from '../components/AnatomyStationBadge';
+import WebGLCanvasBoundary from '../components/WebGLCanvasBoundary';
 
 export const Hospital3DPage: React.FC = () => {
   const navigate = useNavigate();
@@ -142,7 +143,8 @@ export const Hospital3DPage: React.FC = () => {
       }`}
     >
       {/* 1. Canvas WebGL/WebGPU Tridimensional con Iluminación PBR y ACES Filmic Tone Mapping */}
-      <Canvas
+      <WebGLCanvasBoundary onBackToCatalog={() => navigate('/cases')}>
+        <Canvas
         shadows="percentage"
         dpr={[1, 1.5]}
         gl={{
@@ -232,7 +234,8 @@ export const Hospital3DPage: React.FC = () => {
               onClick={() => openBedInspection(bed.id)}
             />
           ))}
-      </Canvas>
+        </Canvas>
+      </WebGLCanvasBoundary>
 
       {/* 2. HUD Superior: Navegación, Triaje y Pantalla Completa (Liquid Glassmorphism Ateneo+) */}
       <div className="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none z-10">

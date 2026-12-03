@@ -1,13 +1,6 @@
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import {
-  ArrowLeft,
-  HeartPulse,
-  Wind,
-  MessageSquare,
-  Target,
-  Loader2,
-} from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { useAnatomyStore } from '../store/useAnatomyStore';
 import { ORGAN_LIST, ORGAN_REGISTRY } from '../data/organRegistry';
 import type { OrganId } from '../types/anatomy';
@@ -34,6 +27,7 @@ export const AnatomyStudioPage: React.FC = () => {
   const returnTimerRef = useRef<number | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isReturningToHospital, setIsReturningToHospital] = useState(false);
+  const [hasOpenedQuiz, setHasOpenedQuiz] = useState(false);
 
   const activeOrganId = useAnatomyStore((s) => s.activeOrganId);
   const setActiveOrgan = useAnatomyStore((s) => s.setActiveOrgan);
@@ -41,6 +35,12 @@ export const AnatomyStudioPage: React.FC = () => {
   const setActiveTab = useAnatomyStore((s) => s.setActiveTab);
   const pathologyMode = useAnatomyStore((s) => s.pathologyMode);
   const resetStudio = useAnatomyStore((s) => s.resetStudio);
+
+  useEffect(() => {
+    if (activeTab === 'quiz') {
+      setHasOpenedQuiz(true);
+    }
+  }, [activeTab]);
 
   const { recordEvent } = useAnatomyTelemetry();
 
@@ -144,18 +144,13 @@ export const AnatomyStudioPage: React.FC = () => {
                   aria-selected={isSelected}
                   type="button"
                   onClick={() => handleSelectOrgan(item.id)}
-                  className={`pb-2 text-xs sm:text-sm flex items-center gap-1.5 border-b-2 -mb-[1px] transition-colors cursor-pointer ${
+                  className={`pb-2 text-xs sm:text-sm border-b-2 -mb-[1px] transition-colors cursor-pointer ${
                     isSelected
                       ? 'border-cyan-600 text-[#0b57d0] font-semibold'
                       : 'border-transparent text-slate-500 hover:text-slate-800 font-medium'
                   }`}
                 >
-                  {item.id === 'lungs' ? (
-                    <Wind className="w-4 h-4" />
-                  ) : (
-                    <HeartPulse className="w-4 h-4" />
-                  )}
-                  <span>{item.name}</span>
+                  {item.name}
                 </button>
               );
             })}
@@ -186,8 +181,7 @@ export const AnatomyStudioPage: React.FC = () => {
           <div className="relative h-[340px] sm:h-[390px] lg:absolute lg:inset-0 w-full lg:h-full">
             <Suspense
               fallback={
-                <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-slate-500">
-                  <Loader2 className="w-7 h-7 text-[#0b57d0] animate-spin" />
+                <div className="w-full h-full flex items-center justify-center text-slate-500">
                   <span className="text-xs">Cargando modelo anatómico 3D...</span>
                 </div>
               }
@@ -216,48 +210,61 @@ export const AnatomyStudioPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('tutor')}
-              className={`pb-2.5 text-sm flex items-center gap-1.5 border-b-2 -mb-[2px] transition-colors cursor-pointer ${
+              className={`pb-2.5 text-sm border-b-2 -mb-[2px] transition-colors cursor-pointer ${
                 activeTab === 'tutor'
                   ? 'border-cyan-600 text-cyan-700 font-semibold'
                   : 'border-transparent text-slate-500 hover:text-slate-800 font-medium'
               }`}
             >
-              <MessageSquare className="w-4 h-4" />
-              <span>Tutor IA Anatómico</span>
+              Tutor IA Anatómico
             </button>
 
             <button
               type="button"
               onClick={() => setActiveTab('quiz')}
-              className={`pb-2.5 text-sm flex items-center gap-1.5 border-b-2 -mb-[2px] transition-colors cursor-pointer ${
+              className={`pb-2.5 text-sm border-b-2 -mb-[2px] transition-colors cursor-pointer ${
                 activeTab === 'quiz'
                   ? 'border-blue-600 text-blue-700 font-semibold'
                   : 'border-transparent text-slate-500 hover:text-slate-800 font-medium'
               }`}
             >
-              <Target className="w-4 h-4" />
-              <span>Práctica en el 3D</span>
+              Práctica en el 3D
             </button>
           </div>
 
+          {/* Preservación de estado entre pestañas: Tutor y Práctica no se destruyen al alternar */}
           <div className="flex-1 min-h-0 flex flex-col">
-            {activeTab === 'tutor' ? (
+            <div className={activeTab === 'tutor' ? 'flex-1 min-h-0 flex flex-col' : 'hidden'}>
               <AnatomyAITutorPanel
-                onQuestionSent={(question) =>
-                  recordEvent('tutor_question', { metadata: { length: question.length } })
-                }
-              />
-            ) : (
-              <AnatomyQuizPanel
-                onQuizEvaluated={(res) =>
-                  recordEvent('quiz_attempt', {
-                    structure_id: res.selectedStructureId,
-                    is_correct: res.isCorrect,
-                    score: res.score,
-                    metadata: { question_id: res.questionId },
+                onTurnCompleted={(telemetry) =>
+                  recordEvent('tutor_question', {
+                    metadata: {
+                      length: telemetry.questionLength,
+                      inference_mode: telemetry.inferenceMode ?? null,
+                      model_used: telemetry.modelUsed ?? null,
+                      directives_count: telemetry.directivesCount,
+                      gpc_cited: telemetry.gpcCited,
+                      socratic_mode: telemetry.socraticMode,
+                      latency_ms: telemetry.latencyMs,
+                    },
                   })
                 }
               />
+            </div>
+
+            {hasOpenedQuiz && (
+              <div className={activeTab === 'quiz' ? 'flex-1 min-h-0 flex flex-col' : 'hidden'}>
+                <AnatomyQuizPanel
+                  onQuizEvaluated={(res) =>
+                    recordEvent('quiz_attempt', {
+                      structure_id: res.selectedStructureId,
+                      is_correct: res.isCorrect,
+                      score: res.score,
+                      metadata: { question_id: res.questionId },
+                    })
+                  }
+                />
+              </div>
             )}
           </div>
         </section>
