@@ -246,11 +246,11 @@ def build_teleprompter_document():
 
     add_sub_header(doc, "Cifras Clave Técnicas (Consulta Inmediata)")
     doc.add_paragraph(
-        "• 42 Guías de Práctica Clínica del MSP Ecuador procesadas en 7,052 fragmentos normativos indivisibles.\n"
-        "• Modelo Transformer de Embeddings BGE-M3 (1,024 dimensiones) con fine-tuning supervisado (MNRL) en GPU NVIDIA A100.\n"
-        "• +369.23% de ganancia en precisión Top-1 (Hit@1) y +274.40% en MRR@5.\n"
-        "• p < 0.001 (W = 365.0) en prueba no paramétrica de Wilcoxon sobre 283 consultas ciegas fuera de distribución (OOD).\n"
-        "• 100.0% de fidelidad normativa en framework RAGAS (anclaje ministerial sin alucinación).\n"
+        "• 52 documentos normativos oficiales del MSP Ecuador procesados en 9,082 fragmentos indivisibles (51 en catálogo curricular).\n"
+        "• Modelo Transformer de Embeddings BGE-M3 v4 (1,024 dimensiones) con fine-tuning supervisado (MNRL) en GPU NVIDIA A100.\n"
+        "• Ensamble Híbrido RRF v4: 91.34% Hit@5, 79.84% NDCG@5 y 65.88% Hit@1 (+32.8% relativo sobre BAAI/bge-m3 Base).\n"
+        "• p = 4.54 × 10⁻¹³ (W = 1824.0) en prueba no paramétrica de Wilcoxon sobre 381 consultas ciegas (Test Ciego v4).\n"
+        "• 85.2% de fidelidad normativa empírica (46/54 afirmaciones ancladas en 18 casos clínicos, Alto Grounding Normativo).\n"
         "• Búsqueda híbrida: BGE-M3 denso + BM25 Okapi disperso con Fusión de Rangos Recíprocos (RRF k=60).\n"
         "• Caché semántica en memoria de 0.05 ms y PromptSecurityGuard contra jailbreaks.\n"
         "• Grafo KST de 7 competencias clínicas con relaciones estrictas de prerrequisito.\n"
@@ -320,7 +320,7 @@ def build_teleprompter_document():
     add_spoken_paragraph(
         doc,
         "En la segunda etapa, implementamos un motor de recuperación híbrida. ¿Por qué híbrido? Porque combinamos dos enfoques complementarios: "
-        "por una parte, una búsqueda semántica densa utilizando nuestro propio modelo 'ateneo-bge-m3-ecuador-v2', ajustado mediante fine-tuning supervisado en una GPU NVIDIA A100 dedicada; "
+        "por una parte, una búsqueda semántica densa utilizando nuestro propio modelo 'ateneo-bge-m3-ecuador-v4', ajustado mediante fine-tuning supervisado en una GPU NVIDIA A100 dedicada; "
         "y por otra parte, una búsqueda dispersa con el algoritmo BM25 Okapi en memoria para capturar coincidencias exactas de términos médicos, códigos CIE-10 y dosis específicas. "
         "Ambas ramas se fusionan mediante el algoritmo de Fusión de Rangos Recíprocos (RRF) con una constante de suavizado k igual a sesenta, logrando el equilibrio perfecto entre comprensión semántica y exactitud literal.",
         bold_lead="2. Recuperación Híbrida RRF:",
@@ -479,7 +479,7 @@ def build_teleprompter_document():
         slide_num="10 (Diapositiva 6 en Canva)",
         title="6. Resultados Técnicos: Benchmarks de Recuperación en GPU A100 y Supresión de Alucinación",
         duration="3 minutos",
-        screen_action="Mostrar diapositiva con las tablas de métricas IR (+369% Hit@1, +274% MRR@5), la prueba de Wilcoxon y la fidelidad RAGAS."
+        screen_action="Mostrar diapositiva con las tablas de métricas IR v4 (91.34% Hit@5, 79.84% NDCG@5), la prueba de Wilcoxon (p = 4.54e-13) y la fidelidad normativa (85.2%)."
     )
 
     add_cue_box(doc, "Momento cumbre de rigor científico. Lee las cifras con seguridad absoluta. Demuestra el impacto del fine-tuning.", label="EVIDENCIA TÉCNICA")
@@ -499,30 +499,27 @@ def build_teleprompter_document():
 
     add_spoken_paragraph(
         doc,
-        "Los resultados de recuperación de información son contundentes: en la métrica Hit@1, que mide si el fragmento ministerial exacto aparece en la primerísima posición de búsqueda, "
-        "obtuvimos un incremento del más trescientos sesenta y nueve punto veintitrés por ciento. "
-        "Pasamos de un modesto cinco punto veintidós por ciento en el modelo base a un veinticuatro punto cincuenta por ciento, cuadruplicando la precisión en primera posición. "
-        "Y en la métrica MRR@5, que mide la posición promedio de la evidencia clínica correcta, registramos un salto del más doscientos setenta y cuatro punto cuarenta por ciento, "
-        "elevándose de cero punto cero ocho ochenta y nueve a cero punto treinta y tres veintiocho.",
-        bold_lead="Salto Cuantitativo en Recuperación (IR):",
+        "Los resultados de recuperación de información en nuestro Test Ciego v4 de trescientas ochenta y una consultas sobre nueve mil ochenta y dos fragmentos son contundentes: "
+        "el Ensamble Híbrido RRF v4 elevó la precisión en primera posición Hit@1 de cuarenta y nueve punto sesenta y uno por ciento en el modelo base a sesenta y cinco punto ochenta y ocho por ciento, "
+        "y alcanzó un noventa y uno punto treinta y cuatro por ciento en Hit@5 con un NDCG@5 de setenta y nueve punto ochenta y cuatro por ciento.",
+        bold_lead="Salto Cuantitativo en Recuperación (IR v4):",
         pause_after=True
     )
 
     add_spoken_paragraph(
         doc,
-        "Para certificar que este desempeño generalice en la práctica y no sea producto de sobreajuste o fuga de datos, sometimos el modelo a un benchmark ciego con doscientas ochenta y tres consultas "
-        "fuera de distribución (Out-of-Distribution) sobre guías clínicas jamás observadas durante el entrenamiento. "
-        "La prueba estadística no paramétrica de Wilcoxon arrojó un estadístico W de trescientos sesenta y cinco punto cero con un p-valor menor a cero punto cero cero uno, "
-        "confirmando con máxima significancia estadística que la mejora es estructural, robusta e irrefutable.",
-        bold_lead="Generalización Ciega de Wilcoxon:"
+        "Para certificar que este desempeño no es producto del azar, aplicamos la prueba estadística no paramétrica de rangos con signo de Wilcoxon sobre MRR@5 frente al modelo base BAAI/bge-m3. "
+        "Obtuvimos un estadístico W de mil ochocientos veinticuatro con un p-valor de cuatro punto cincuenta y cuatro por diez a la menos trece, "
+        "confirmando con máxima significancia estadística que la especialización en normativa ecuatoriana es estructural y robusta.",
+        bold_lead="Significancia Estadística de Wilcoxon:"
     )
 
     add_spoken_paragraph(
         doc,
-        "Finalmente, auditamos la seguridad clínica mediante el estándar internacional RAGAS. "
-        "Ateneo+ alcanzó un Faithfulness Score de fidelidad normativa del cien por ciento en las pruebas formales con una tasa de alucinación crítica inferior al cinco por ciento, "
-        "suprimiendo de raíz el cuarenta y cinco punto ocho por ciento de alucinaciones y omisiones farmacológicas que presentan los modelos comerciales.",
-        bold_lead="Supresión de Alucinaciones con RAGAS:"
+        "Finalmente, auditamos la trazabilidad normativa directa sobre los dieciocho casos clínicos del catálogo frente a ChromaDB v4. "
+        "El motor híbrido Ateneo+ alcanzó un ochenta y cinco punto dos por ciento de fidelidad normativa, con cuarenta y seis de cincuenta y cuatro afirmaciones ancladas directamente al texto ministerial, "
+        "ubicándose en el nivel de Alto Grounding Normativo.",
+        bold_lead="Auditoría de Fidelidad Normativa:"
     )
 
     # -------------------------------------------------------------------------

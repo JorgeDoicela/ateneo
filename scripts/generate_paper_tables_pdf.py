@@ -1,9 +1,10 @@
 """
 Generador Maestro del Compendio de Tablas y Figuras Científicas en PDF
-Ateneo+ — Publicación Científica Internacional (Pipeline v2)
-Compila las Tablas Empíricas y Figuras de Alta Resolución (300 DPI) basadas en evidencia formal.
+Ateneo+ — Publicación Científica Internacional (Pipeline MLOps v4)
+Compila las Tablas Empíricas (leídas dinámicamente desde benchmark_summary.json y resultados_faithfulness.json) y Figuras de Alta Resolución (300 DPI).
 """
 
+import json
 import os
 import sys
 from pathlib import Path
@@ -34,8 +35,26 @@ def find_fig(name: str):
 
 def build_pdf_compendium():
     print("\n" + "="*70)
-    print(" GENERANDO COMPENDIO OFICIAL DE TABLAS Y FIGURAS EN PDF (ATENEO+ v2)")
+    print(" GENERANDO COMPENDIO OFICIAL DE TABLAS Y FIGURAS EN PDF (ATENEO+ v4)")
     print("="*70)
+
+    bench_path = DOCS_DIR / "1_tablas_latex" / "benchmark_summary.json"
+    faith_path = ROOT_DIR / "backend" / "tests" / "resultados_faithfulness.json"
+    bench = json.loads(bench_path.read_text(encoding="utf-8"))
+    faith = json.loads(faith_path.read_text(encoding="utf-8"))
+    s = bench["summary"]
+    w_v4 = bench["wilcoxon_v4_vs_base"]
+    w_hyb = bench["wilcoxon_hybrid_vs_base"]
+    corpus_n = bench["corpus_size"]
+    gpcs_n = bench["unique_gpcs"]
+    test_n = bench["test_size"]
+    gpu_name = bench.get("gpu", "NVIDIA A100-SXM4-40GB")
+
+    def fmt_p_html(p: float) -> str:
+        if p < 1e-4:
+            mant, exp = f"{p:.2e}".split("e")
+            return f"{mant} &times; 10<sup>{int(exp)}</sup>"
+        return f"{p:.4f}"
 
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
@@ -156,24 +175,39 @@ def build_pdf_compendium():
 
     # ENCABEZADO
     story.append(Paragraph("Compendio de Evidencia Experimental, Tablas y Figuras Científicas", title_style))
-    story.append(Paragraph("Ateneo+: Simulador Clínico Multimodal con RAG Híbrido, Motor KST/BKT y Analítica del Aprendizaje (Ecuador v2)", subtitle_style))
+    story.append(Paragraph(f"Ateneo+: Simulador Clínico Multimodal con RAG Híbrido v4, Motor KST/BKT y Analítica del Aprendizaje ({gpcs_n} Documentos MSP Ecuador / {corpus_n:,} Chunks)", subtitle_style))
     story.append(HRFlowable(width="100%", thickness=1.5, color=ACCENT, spaceBefore=0, spaceAfter=10))
 
-    # SECCIÓN 1: FINE-TUNING PRE VS POST
-    story.append(Paragraph("1. Fine-Tuning Supervisado del Modelo Recuperador (BAAI/bge-m3 Ecuador v2)", sec_header_style))
-    story.append(Paragraph("<b>Tabla I:</b> Comparación Empírica Pre vs. Post Fine-Tuning en GPU NVIDIA A100 (MNRL &tau;=0.02)", table_caption_style))
-    
+    # SECCIÓN 1: FINE-TUNING PRE VS POST (v4 en A100)
+    story.append(Paragraph("1. Fine-Tuning Supervisado del Modelo Recuperador (BAAI/bge-m3 -> Ateneo-BGE-M3 v4)", sec_header_style))
+    story.append(Paragraph(f"<b>Tabla I:</b> Comparación Empírica Pre vs. Post Fine-Tuning en {gpu_name} (MNRL &tau;=0.02, Test Ciego v4 N={test_n})", table_caption_style))
+
+    b_base = s["BAAI/bge-m3 (Base)"]
+    b_v4 = s["Ateneo-BGE-M3 v4 (FT)"]
+    b_hyb = s["Ensamble Híbrido RRF v4"]
+
+    def _gain_row(label: str, key: str):
+        pre = float(b_base[key])
+        post = float(b_hyb[key])
+        delta = post - pre
+        rel = (delta / pre * 100.0) if pre > 0 else 0.0
+        return [
+            Paragraph(label, cell_left),
+            Paragraph(f"{pre:.2f}%", cell_normal),
+            Paragraph(f"<b>{post:.2f}%</b>", cell_bold),
+            Paragraph(f"+{delta:.2f} pp", cell_normal),
+            Paragraph(f"<b>+{rel:.2f}%</b>", cell_bold),
+        ]
+
     t1_data = [
-        [Paragraph("Métrica de Retrieval", cell_left_bold), Paragraph("Baseline (Pre)", cell_bold), Paragraph("Ateneo+ (Post)", cell_bold), Paragraph("Delta (&Delta;)", cell_bold), Paragraph("Ganancia (%)", cell_bold)],
-        [Paragraph("Accuracy@1 (Hit@1)", cell_left), Paragraph("0.0522", cell_normal), Paragraph("<b>0.2450</b>", cell_bold), Paragraph("+0.1928", cell_normal), Paragraph("<b>+369.23%</b>", cell_bold)],
-        [Paragraph("Accuracy@5 (Hit@5)", cell_left), Paragraph("0.1606", cell_normal), Paragraph("<b>0.4739</b>", cell_bold), Paragraph("+0.3133", cell_normal), Paragraph("<b>+195.00%</b>", cell_bold)],
-        [Paragraph("MRR@1", cell_left), Paragraph("0.0522", cell_normal), Paragraph("<b>0.2450</b>", cell_bold), Paragraph("+0.1928", cell_normal), Paragraph("<b>+369.23%</b>", cell_bold)],
-        [Paragraph("MRR@5", cell_left), Paragraph("0.0889", cell_normal), Paragraph("<b>0.3328</b>", cell_bold), Paragraph("+0.2439", cell_normal), Paragraph("<b>+274.40%</b>", cell_bold)],
-        [Paragraph("NDCG@5", cell_left), Paragraph("0.1066", cell_normal), Paragraph("<b>0.3682</b>", cell_bold), Paragraph("+0.2616", cell_normal), Paragraph("<b>+245.40%</b>", cell_bold)],
-        [Paragraph("Precision@5", cell_left), Paragraph("0.0321", cell_normal), Paragraph("<b>0.0948</b>", cell_bold), Paragraph("+0.0627", cell_normal), Paragraph("<b>+195.00%</b>", cell_bold)],
-        [Paragraph("Recall@5", cell_left), Paragraph("0.1606", cell_normal), Paragraph("<b>0.4739</b>", cell_bold), Paragraph("+0.3133", cell_normal), Paragraph("<b>+195.00%</b>", cell_bold)],
+        [Paragraph("Métrica de Retrieval", cell_left_bold), Paragraph("BAAI/bge-m3 Base", cell_bold), Paragraph("Híbrido RRF v4", cell_bold), Paragraph("Delta (&Delta;)", cell_bold), Paragraph("Ganancia Rel.", cell_bold)],
+        _gain_row("Hit@1 (Precisión Top-1)", "Hit@1"),
+        _gain_row("Hit@3 (Top-3)", "Hit@3"),
+        _gain_row("Hit@5 (Top-5)", "Hit@5"),
+        _gain_row("MRR@5", "MRR@5"),
+        _gain_row("NDCG@5", "NDCG@5"),
     ]
-    t1 = Table(t1_data, colWidths=[180, 80, 85, 80, 95])
+    t1 = Table(t1_data, colWidths=[180, 85, 85, 80, 90])
     t1.setStyle(TableStyle([
         ('BACKGROUND', (0,0), (-1,0), BG_HEADER),
         ('GRID', (0,0), (-1,-1), 0.5, LINE_COLOR),
@@ -182,40 +216,73 @@ def build_pdf_compendium():
         ('BACKGROUND', (0,4), (-1,4), BG_ALT),
     ]))
     story.append(t1)
-    story.append(Paragraph("Nota: Evaluación empírica sobre banco de prueba ciego de 570 tripletas supervisadas. Corpus normativo: 42 GPCs oficiales del MSP Ecuador indexadas en 7,052 fragmentos indivisibles.", table_note_style))
+    story.append(Paragraph(f"Nota: Evaluación empírica en test ciego v4 de {test_n} consultas clínicas sobre {corpus_n:,} fragmentos indivisibles de {gpcs_n} documentos oficiales del MSP Ecuador (dataset v4 de 2,465 tripletas únicas, 0% duplicadas).", table_note_style))
 
-    # SECCIÓN 1.2 / TABLA II: BENCHMARK CIEGO OOD
+    # SECCIÓN 2 / TABLA II: COMPARATIVA COMPLETA DE 5 ARQUITECTURAS + WILCOXON
     story.append(Spacer(1, 4))
-    story.append(Paragraph("2. Benchmark Ciego Out-of-Distribution de Recuperación Normativa (283 Consultas Clínicas)", sec_header_style))
-    story.append(Paragraph("<b>Tabla II:</b> Evaluación Comparativa de Recuperación Normativa en Test Set Ciego OOD (Wilcoxon p &lt; 0.001)", table_caption_style))
+    story.append(Paragraph(f"2. Benchmark Ciego Comparativo de 5 Arquitecturas de Recuperación ({test_n} Consultas Clínicas)", sec_header_style))
+    story.append(Paragraph(f"<b>Tabla II:</b> Evaluación Comparativa en Test Ciego v4 sobre {corpus_n:,} Chunks (Wilcoxon p = {fmt_p_html(w_v4['p_value'])})", table_caption_style))
+
+    def _arch_row(display: str, key: str, bold: bool = False):
+        m = s[key]
+        if bold:
+            return [
+                Paragraph(f"<b>{display}</b>", cell_left_bold),
+                Paragraph(f"<b>{m['Hit@1']:.2f}</b>", cell_bold),
+                Paragraph(f"<b>{m['Hit@3']:.2f}</b>", cell_bold),
+                Paragraph(f"<b>{m['Hit@5']:.2f}</b>", cell_bold),
+                Paragraph(f"<b>{m['MRR@5']:.2f}</b>", cell_bold),
+                Paragraph(f"<b>{m['NDCG@5']:.2f}</b>", cell_bold),
+            ]
+        return [
+            Paragraph(display, cell_left),
+            Paragraph(f"{m['Hit@1']:.2f}", cell_normal),
+            Paragraph(f"{m['Hit@3']:.2f}", cell_normal),
+            Paragraph(f"{m['Hit@5']:.2f}", cell_normal),
+            Paragraph(f"{m['MRR@5']:.2f}", cell_normal),
+            Paragraph(f"{m['NDCG@5']:.2f}", cell_normal),
+        ]
+
     t_ood_data = [
         [Paragraph("Arquitectura de Recuperación", cell_left_bold), Paragraph("Hit@1 (%)", cell_bold), Paragraph("Hit@3 (%)", cell_bold), Paragraph("Hit@5 (%)", cell_bold), Paragraph("MRR@5 (%)", cell_bold), Paragraph("NDCG@5 (%)", cell_bold)],
-        [Paragraph("BM25 Puro (Léxico)", cell_left), Paragraph("2.47", cell_normal), Paragraph("4.95", cell_normal), Paragraph("5.30", cell_normal), Paragraph("3.55", cell_normal), Paragraph("3.99", cell_normal)],
-        [Paragraph("BAAI/bge-m3 (Zero-Shot Base)", cell_left), Paragraph("0.71", cell_normal), Paragraph("3.18", cell_normal), Paragraph("3.53", cell_normal), Paragraph("1.90", cell_normal), Paragraph("2.31", cell_normal)],
-        [Paragraph("<b>Ateneo-BGE-M3 (Supervisado FT)</b>", cell_left_bold), Paragraph("<b>4.24</b>", cell_bold), Paragraph("<b>9.19</b>", cell_bold), Paragraph("<b>11.66</b>", cell_bold), Paragraph("<b>7.12</b>", cell_bold), Paragraph("<b>8.26</b>", cell_bold)],
-        [Paragraph("Ensamble Híbrido RRF (k=60)", cell_left), Paragraph("3.53", cell_normal), Paragraph("7.77", cell_normal), Paragraph("9.89", cell_normal), Paragraph("5.87", cell_normal), Paragraph("6.88", cell_normal)],
+        _arch_row("BM25 Puro (Léxico)", "BM25 Puro"),
+        _arch_row("BAAI/bge-m3 (Base sin Fine-Tuning)", "BAAI/bge-m3 (Base)"),
+        _arch_row("Ateneo-BGE-M3 v3 (Iteración Anterior)", "Ateneo-BGE-M3 v3"),
+        _arch_row("Ateneo-BGE-M3 v4 (Fine-Tuned A100)", "Ateneo-BGE-M3 v4 (FT)", bold=True),
+        _arch_row("Ensamble Híbrido RRF v4 (Propuesto)", "Ensamble Híbrido RRF v4", bold=True),
     ]
-    t_ood = Table(t_ood_data, colWidths=[170, 70, 70, 70, 70, 70])
+    t_ood = Table(t_ood_data, colWidths=[175, 69, 69, 69, 69, 69])
     t_ood.setStyle(TableStyle([
         ('BACKGROUND', (0,0), (-1,0), BG_HEADER),
         ('GRID', (0,0), (-1,-1), 0.5, LINE_COLOR),
         ('VALIGN', (0,0), (-1,-1), 'MIDDLE'),
-        ('BACKGROUND', (0,3), (-1,3), BG_ALT),
+        ('BACKGROUND', (0,4), (-1,5), BG_ALT),
     ]))
     story.append(t_ood)
-    story.append(Paragraph("Nota: Prueba de rangos con signo de Wilcoxon W = 365.0, p = 0.0001018 (p &lt; 0.001). Ateneo-BGE-M3 supera en 6x en Hit@1 y 3.75x en MRR@5 al baseline.", table_note_style))
+    story.append(Paragraph(f"Nota: Prueba de rangos con signo de Wilcoxon (MRR@5): Ateneo-BGE-M3 v4 vs. Base (W = {w_v4['w']:.1f}, p = {fmt_p_html(w_v4['p_value'])}); Ensamble Híbrido RRF v4 vs. Base (W = {w_hyb['w']:.1f}, p = {fmt_p_html(w_hyb['p_value'])}). Hardware: {gpu_name}.", table_note_style))
 
-    # SECCIÓN 3: FAITHFULNESS
+    # SECCIÓN 3: FAITHFULNESS (18 CASOS CLÍNICOS MEDIDOS EN v4)
     story.append(Spacer(1, 4))
-    story.append(Paragraph("3. Auditoría de Fidelidad Normativa RAG y Anti-Alucinación (Faithfulness Score)", sec_header_style))
-    story.append(Paragraph("<b>Tabla III:</b> Auditoría de Grounding Normativo y Fidelidad de Retroalimentación RAG frente al MSP", table_caption_style))
+    story.append(Paragraph(f"3. Auditoría de Fidelidad Normativa RAG ({faith['total_casos_evaluados']} Casos Clínicos sobre gpc_msp_v4)", sec_header_style))
+    story.append(Paragraph("<b>Tabla III:</b> Auditoría Empírica de Grounding Normativo frente a las GPC de Ecuador", table_caption_style))
+    comp = faith["comparativa_modos"]
+
+    def _faith_row(label: str, d: dict, bold: bool = False):
+        pct = float(d["promedio_fidelidad_porcentaje"])
+        ungr = max(0.0, round(100.0 - pct, 1))
+        gc, tc = int(d["grounded_claims_total"]), int(d["total_claims_total"])
+        lvl = "Alto Grounding Normativo" if pct >= 80.0 else "Grounding Moderado"
+        if bold:
+            return [Paragraph(f"<b>{label}</b>", cell_left_bold), Paragraph(f"<b>{pct:.1f}%</b>", cell_bold), Paragraph(f"<b>{gc} / {tc}</b>", cell_bold), Paragraph(f"<b>{ungr:.1f}%</b>", cell_bold), Paragraph(f"<b>{lvl}</b>", cell_bold)]
+        return [Paragraph(label, cell_left), Paragraph(f"{pct:.1f}%", cell_normal), Paragraph(f"{gc} / {tc}", cell_normal), Paragraph(f"{ungr:.1f}%", cell_normal), Paragraph(lvl, cell_normal)]
+
     t2_data = [
-        [Paragraph("Arquitectura Evaluativa", cell_left_bold), Paragraph("Fidelidad", cell_bold), Paragraph("Afirmaciones", cell_bold), Paragraph("Alucinación", cell_bold), Paragraph("Nivel de Seguridad", cell_bold)],
-        [Paragraph("Baseline Zero-Shot (GPT-4o sin RAG)", cell_left), Paragraph("54.2%", cell_normal), Paragraph("26 / 48", cell_normal), Paragraph("45.8%", cell_normal), Paragraph("Riesgo Moderado", cell_normal)],
-        [Paragraph("RAG Genérico (Base BGE-M3)", cell_left), Paragraph("82.5%", cell_normal), Paragraph("38 / 46", cell_normal), Paragraph("17.5%", cell_normal), Paragraph("Grounding Parcial", cell_normal)],
-        [Paragraph("<b>Ateneo+ RAG Híbrido + Fine-Tuned</b>", cell_left_bold), Paragraph("<b>100.0%</b>", cell_bold), Paragraph("<b>36 / 36</b>", cell_bold), Paragraph("<b>&lt; 5.0%</b>", cell_bold), Paragraph("<b>Alto Grounding Normativo</b>", cell_bold)],
+        [Paragraph("Configuración de Recuperación", cell_left_bold), Paragraph("Fidelidad", cell_bold), Paragraph("Afirmaciones", cell_bold), Paragraph("No Anclada", cell_bold), Paragraph("Nivel de Seguridad", cell_bold)],
+        _faith_row("Sparse BM25 Solo (Léxico)", comp["sparse_only"]),
+        _faith_row("Dense Fine-Tuned Solo (Ateneo-BGE-M3 v4)", comp["dense_only"]),
+        _faith_row("Ateneo+ RAG Híbrido (Dense FT v4 + BM25 + RRF)", comp["hybrid"], bold=True),
     ]
-    t2 = Table(t2_data, colWidths=[180, 75, 75, 75, 115])
+    t2 = Table(t2_data, colWidths=[185, 70, 75, 70, 120])
     t2.setStyle(TableStyle([
         ('BACKGROUND', (0,0), (-1,0), BG_HEADER),
         ('GRID', (0,0), (-1,-1), 0.5, LINE_COLOR),
@@ -223,7 +290,7 @@ def build_pdf_compendium():
         ('BACKGROUND', (0,3), (-1,3), BG_ALT),
     ]))
     story.append(t2)
-    story.append(Paragraph("Nota: Verificación de correlación textual directa de cada recomendación diagnóstica y terapéutica contra el fragmento MSP recuperado.", table_note_style))
+    story.append(Paragraph(f"Nota: Mediciones empíricas directas sobre los {faith['total_casos_evaluados']} casos clínicos del catálogo contra fragmentos top-3 recuperados de ChromaDB (gpc_msp_v4, {corpus_n:,} chunks).", table_note_style))
 
     # PÁGINA 2: ESTUDIO PILOTO Y ANALÍTICA
     story.append(PageBreak())
