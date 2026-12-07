@@ -86,7 +86,7 @@ CURATED_DOCS: List[Dict[str, Any]] = [
         "cie10_codes": [],
         "competencies": ["Bioética clínica", "Derechos del paciente", "Documentación médico-legal"],
         "related_case_ids": [],
-        "rag_indexed": False,
+        "rag_indexed": True,
     },
     {
         "id": "doc_manual_inmunizaciones_msp",
@@ -99,7 +99,7 @@ CURATED_DOCS: List[Dict[str, Any]] = [
         "cie10_codes": ["Z23", "Z27"],
         "competencies": ["Esquema Nacional de Vacunación", "Cadena de frío", "Inmunología aplicada"],
         "related_case_ids": [],
-        "rag_indexed": False,
+        "rag_indexed": True,
     },
     {
         "id": "doc_bioseguridad_vacunacion_msp",
@@ -112,7 +112,7 @@ CURATED_DOCS: List[Dict[str, Any]] = [
         "cie10_codes": ["Z29"],
         "competencies": ["Bioseguridad hospitalaria", "Promoción de la salud", "Prevención primaria"],
         "related_case_ids": [],
-        "rag_indexed": False,
+        "rag_indexed": True,
     },
     {
         "id": "doc_atencion_integral_ninez_msp",
@@ -125,7 +125,7 @@ CURATED_DOCS: List[Dict[str, Any]] = [
         "cie10_codes": ["Z00.1"],
         "competencies": ["Control de niño sano", "Antropometría pediátrica", "Desarrollo infantil"],
         "related_case_ids": [],
-        "rag_indexed": False,
+        "rag_indexed": True,
     },
     {
         "id": "doc_estrategia_salud_mental_msp",
@@ -138,7 +138,7 @@ CURATED_DOCS: List[Dict[str, Any]] = [
         "cie10_codes": ["F99"],
         "competencies": ["Salud mental comunitaria", "Tamizaje psicosocial", "Enfoque MAIS-FCI"],
         "related_case_ids": ["case_depresion_01"],
-        "rag_indexed": False,
+        "rag_indexed": True,
     },
     {
         "id": "doc_alimentacion_gestante_lactancia",
@@ -219,7 +219,7 @@ CURATED_DOCS: List[Dict[str, Any]] = [
         "cie10_codes": [],
         "competencies": ["Farmacología normativa CNMB", "Uso racional de medicamentos"],
         "related_case_ids": [],
-        "rag_indexed": False,
+        "rag_indexed": True,
     },
     {
         "id": "doc_gpc_control_prenatal",
@@ -362,7 +362,7 @@ CURATED_DOCS: List[Dict[str, Any]] = [
         "cie10_codes": ["F10", "F19"],
         "competencies": ["Salud mental y adicciones", "Intervención interdisciplinaria"],
         "related_case_ids": [],
-        "rag_indexed": False,
+        "rag_indexed": True,
     },
     # =========================================================================
     # NIVEL 3 — CICLO CLÍNICO Y ESPECIALIDADES (7.º – 10.º Semestre)
@@ -378,7 +378,7 @@ CURATED_DOCS: List[Dict[str, Any]] = [
         "cie10_codes": ["J06", "A09", "E46"],
         "competencies": ["Metodología AIEPI", "Signos generales de peligro", "Manejo pediátrico integral"],
         "related_case_ids": ["case_nac_01"],
-        "rag_indexed": False,
+        "rag_indexed": True,
     },
     {
         "id": "doc_gpc_tuberculosis_2018",

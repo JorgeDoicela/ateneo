@@ -10,25 +10,25 @@ Por directriz de gobernanza y restricciones de infraestructura, los archivos bin
 
 | Artefacto | Archivo Comprimido | Tamaño Comprimido | Tamaño Descomprimido | Ubicación Canónica en Repositorio | Función en el Sistema |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Modelo Fine-Tuned BGE-M3** | `ateneo-bge-m3-ecuador-v2.tar.gz` | 1.80 GB | 2.27 GB | `backend/data/models/ateneo-bge-m3-ecuador-v2/` | Inferencia densa para recuperación semántica (1,024 dimensiones) |
-| **Base Vectorial HNSW** | `chroma_db_v2_ateneo.zip` | 61.47 MB | 83.07 MB | `backend/data/chroma_db_v2/` | Colección persistente `gpc_msp_v2` con 7,052 fragmentos normativos MSP |
+| **Modelo Fine-Tuned BGE-M3 v4** | `doiceladev/ateneo-bge-m3-ecuador-v4` | ~2.18 GB | 2.16 GB (`model.safetensors`) | `backend/data/models/ateneo-bge-m3-ecuador-v4/` | Inferencia densa para recuperación semántica (1,024 dimensiones, A100) |
+| **Base Vectorial HNSW v4** | `chroma_db_v4.zip` (`doiceladev/ateneo-chroma-v4`) | 64.0 MB | ~88 MB | `backend/data/chroma_db_v4/` | Colección persistente `gpc_msp_v4` (`chromadb 0.6.3`) con 9,082 fragmentos de 52 documentos oficiales MSP |
 
 ```mermaid
 flowchart TD
-    subgraph AlmacenamientoExterno ["Almacenamiento Externo / MLOps Pipeline"]
-        A["ateneo-bge-m3-ecuador-v2.tar.gz (1.80 GB)"]
-        B["chroma_db_v2_ateneo.zip (61.47 MB)"]
+    subgraph AlmacenamientoExterno ["Almacenamiento Externo / Hugging Face Hub (v4)"]
+        A["doiceladev/ateneo-bge-m3-ecuador-v4 (2.16 GB)"]
+        B["doiceladev/ateneo-chroma-v4 / chroma_db_v4.zip (64 MB)"]
     end
 
     subgraph Aprovisionamiento ["Script de Aprovisionamiento: setup_mlops_artifacts.py"]
-        C["Extracción y Descompresión"]
+        C["Descarga y Extracción"]
         D["Sanitización Idempotente de JSONs"]
         E["Reconstrucción FTS5 en SQLite"]
     end
 
     subgraph BackendData ["backend/data/ (Excluido de Git vía .gitignore)"]
-        F["models/ateneo-bge-m3-ecuador-v2/ (model.safetensors)"]
-        G["chroma_db_v2/ (chroma.sqlite3, HNSW)"]
+        F["models/ateneo-bge-m3-ecuador-v4/ (model.safetensors)"]
+        G["chroma_db_v4/ (chroma.sqlite3, HNSW 0.6.3)"]
     end
 
     subgraph Runtime ["Ejecución Contenerizada (Docker)"]
@@ -53,36 +53,35 @@ flowchart TD
 
 ### Método 1: Aprovisionamiento Automatizado (Recomendado)
 
-El repositorio incluye la utilidad [`scripts/setup_mlops_artifacts.py`](file:///home/jorge/Escritorio/Proyectos/ateneo/scripts/setup_mlops_artifacts.py) que automatiza la extracción, normalización de metadatos y certificación de paridad.
+El repositorio incluye la utilidad [`scripts/setup_mlops_artifacts.py`](../../scripts/setup_mlops_artifacts.py) que automatiza la descarga desde Hugging Face Hub (o extracción local), normalización de metadatos y certificación de paridad.
 
 ```bash
 # 1. Clonar el repositorio
-git clone https://github.com/JorgeDoicela/ateneo.git
-cd ateneo
+git clone https://github.com/JorgeDoicela/clinical_rag.git
+cd clinical_rag
 
-# 2. Copiar o descargar los dos artefactos comprimidos en una carpeta (ejemplo: ~/Descargas o /tmp/artifacts)
-# 3. Ejecutar el script apuntando a la carpeta donde residen los comprimidos:
-python scripts/setup_mlops_artifacts.py ~/Descargas
+# 2. Aprovisionar artefactos MLOps v4 (descarga modelo y ChromaDB v4 desde Hugging Face)
+python scripts/setup_mlops_artifacts.py --version v4
 ```
 
 El script ejecuta de forma automática:
-1. Detección de los archivos `ateneo-bge-m3-ecuador-v2.tar.gz` y `chroma_db_v2_ateneo.zip`.
-2. Extracción controlada en `backend/data/models/` y `backend/data/chroma_db_v2/`.
+1. Descarga de `doiceladev/ateneo-bge-m3-ecuador-v4` y `doiceladev/ateneo-chroma-v4` (`chroma_db_v4.zip`).
+2. Extracción controlada en `backend/data/models/ateneo-bge-m3-ecuador-v4/` y `backend/data/chroma_db_v4/`.
 3. Normalización de metadatos del modelo:
    * `modules.json`: Ajuste a los namespaces canónicos `sentence_transformers.models.Transformer`, `Pooling` y `Normalize`.
-   * `sentence_bert_config.json`: Restablecimiento de parámetros estándar `{"max_seq_length": 8192, "do_lower_case": false}`.
+   * `sentence_bert_config.json`: Restablecimiento de parámetros estándar `{"max_seq_length": 512, "do_lower_case": false}`.
    * `1_Pooling/config.json`: Sustitución de `embedding_dimension` por `word_embedding_dimension: 1024`.
 4. Reconstrucción del índice invertido FTS5 en `chroma.sqlite3`:
    ```sql
    INSERT INTO embedding_fulltext_search(embedding_fulltext_search) VALUES('rebuild');
    ```
-5. Verificación de integridad SQLite (`PRAGMA integrity_check = ok`) y conteo de 7,052 vectores.
+5. Verificación de integridad SQLite (`PRAGMA integrity_check = ok`) y conteo de **9,082 vectores**.
 
 ---
 
 ### Método 2: Descompresión Manual y Auto-Reparación en Backend
 
-Si el operador del servidor opta por descomprimir manualmente los archivos sin ejecutar el script de Python, el backend cuenta con mecanismos de **auto-reparación preventiva** en [`backend/rag/retriever.py`](file:///home/jorge/Escritorio/Proyectos/ateneo/backend/rag/retriever.py) (`_sanitize_model_metadata_if_needed` y `_ensure_chroma_sqlite_integrity`).
+Si el operador del servidor opta por descomprimir manualmente los archivos sin ejecutar el script de Python, el backend cuenta con mecanismos de **auto-reparación preventiva** en [`backend/rag/retriever.py`](../../backend/rag/retriever.py) (`_sanitize_model_metadata_if_needed` y `_ensure_chroma_sqlite_integrity`).
 
 #### Pasos Manuales:
 

@@ -21,7 +21,8 @@ vi.mock('@react-three/fiber', () => ({
 }));
 
 vi.mock('@react-three/drei', () => ({
-  Environment: () => null,
+  Environment: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
+  Lightformer: () => null,
   ContactShadows: () => null,
   Sky: () => null,
   Html: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>,
@@ -40,9 +41,14 @@ vi.mock('@react-three/drei', () => ({
 
 // Mock de react-router-dom
 const mockNavigate = vi.fn();
-vi.mock('react-router-dom', () => ({
-  useNavigate: () => mockNavigate
-}));
+vi.mock('react-router-dom', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('react-router-dom')>();
+  return {
+    ...actual,
+    useNavigate: () => mockNavigate,
+    useLocation: () => ({ pathname: '/hospital-3d', search: '', hash: '', state: null, key: 'test' }),
+  };
+});
 
 // Mock del hook useCases
 vi.mock('../modules/cases/hooks/useCases', () => ({

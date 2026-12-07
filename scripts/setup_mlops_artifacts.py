@@ -331,7 +331,7 @@ def setup_artifacts(
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Aprovisionar artefactos MLOps en Ateneo+")
     parser.add_argument("source", nargs="?", default="", help="Ruta al directorio de descargas o archivo de artefacto")
-    parser.add_argument("--version", choices=["v3", "v4"], default="v3", help="Versión del pipeline MLOps a aprovisionar (v3 estable o v4 post-A100)")
+    parser.add_argument("--version", choices=["v3", "v4"], default="v4", help="Versión del pipeline MLOps a aprovisionar (v4 estable post-A100 o v3)")
     parser.add_argument("--hf-model", default="", help="Repo ID de Hugging Face para el modelo (opcional, deriva de --version)")
     parser.add_argument("--hf-chroma", default="", help="Repo ID de Hugging Face para ChromaDB (opcional, deriva de --version)")
     parser.add_argument("--force", action="store_true", help="Forzar re-descarga aunque los archivos existan")

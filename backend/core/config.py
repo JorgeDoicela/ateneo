@@ -66,9 +66,7 @@ class AppSettings(BaseModel):
         )
     )
 
-    # Rutas del Core (Prioridad v4 -> v3 -> v2 -> v1 para activación automática post-A100)
-    # TODO(v4-a100): Ejecutar backend/ingestion_v2/colab_v4_a100_train_and_publish.ipynb en Colab A100
-    # y luego `python scripts/finalize_v4_release.py` para aprovisionar chroma_db_v4 (9,082 chunks / 51 docs).
+    # Rutas del Core (Prioridad v4 -> v3 -> v2 -> v1)
     chroma_persist_path: str = Field(
         default_factory=lambda: str(
             BASE_DIR / os.getenv(

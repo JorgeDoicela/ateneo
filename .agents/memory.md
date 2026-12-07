@@ -2255,17 +2255,14 @@ Este archivo almacena el contexto operativo, decisiones de interfaz y lecciones 
 
 ---
 
-## Checkpoint de Continuación — MLOps v3/v4 y Biblioteca Clínica Curricular (51 PDFs MSP Ecuador)
+## Checkpoint Consolidado — MLOps v4 (NVIDIA A100) y Biblioteca Clínica Curricular (2026-12-07)
 
-* **Estado consolidado en `main` (`a562e77`):**
-  * **Producción actual activa (`v3`):** Modelo `doiceladev/ateneo-bge-m3-ecuador-v3` (A100-80GB, `70.96%` Hit@1 / `90.10%` Hit@5 / `78.11%` MRR@5) + `doiceladev/ateneo-chroma-v3` (6,895 embeddings).
-  * **Biblioteca Clínica Curricular (`/library` + `/api/library`):** 51 documentos oficiales reales del MSP Ecuador (4,348 páginas en `backend/data/raw_pdfs/`, niveles 1–4 desde 1.º semestre hasta Internado/CACES), visor PDF con `#page=N`, descarga directa, casos vinculados y búsqueda 51/51.
-  * **Pipeline `v4` ya generado y alineado (con autodetección `v4 -> v3`):**
-    * Corpus + BM25: `backend/data/extracted/chunks_corpus_v3.json` y `bm25_index_v3.pkl` (**9,082 chunks / 51 documentos**).
-    * Dataset `v4` generado: `backend/data/datasets/retrieval_{train,val,test_blind}_v4.json` (**2,465 tripletas únicas**: 1,719 train / 365 val / 381 test, 0% duplicadas) + `checksums_v4.sha256`.
-    * Scripts listos: `scripts/colab_train_and_eval_v4.py`, `backend/ingestion_v2/colab_v4_a100_train_and_publish.ipynb`, `scripts/finalize_v4_release.py`, `scripts/setup_mlops_artifacts.py --version v4`.
-    * Código alineado con `# TODO(v4-a100)`: `backend/core/config.py`, `backend/rag/retriever.py`, `backend/modules/library/service.py`, `.env.example`.
-* **Pasos exactos para completar `v4` cuando haya NVIDIA A100 disponible:**
-  1. Abrir `backend/ingestion_v2/colab_v4_a100_train_and_publish.ipynb` en **Google Colab Web** con **GPU A100 (RAM alta)**, pulsar **Ejecutar todas** e ingresar `HF_TOKEN` (`doiceladev`). Publicará automáticamente `doiceladev/ateneo-bge-m3-ecuador-v4` y `doiceladev/ateneo-chroma-v4` (~11 min).
-  2. En local, ejecutar `backend\.venv\Scripts\python.exe scripts/finalize_v4_release.py` (descarga `v4`, marca 51/51 `rag_indexed: true`, actualiza tablas LaTeX con métricas reales y corre benchmarks/tests).
-  3. Actualizar en `.env` local: `CHROMA_PERSIST_PATH=./data/chroma_db_v4` y `CHROMA_COLLECTION_NAME=gpc_msp_v4` (o eliminar esas dos líneas para usar la autodetección `v4 -> v3` de `config.py`).
+* **Estado consolidado en `main` (`v4` completado e integrado):**
+  * **Modelo y ChromaDB activos (`v4`):** `backend/data/models/ateneo-bge-m3-ecuador-v4` (2,165 MB, entrenado en `NVIDIA A100-SXM4-40GB`, `bf16`, `batch_size=32`, `seq_len=512`, `MNRL` $\tau=0.02$, 5 épocas, `gradient_checkpointing=True`) + `backend/data/chroma_db_v4` (`gpc_msp_v4`, `chromadb 0.6.3` nativo, **9,082 vectores** sobre **52 PDFs reales**, `PRAGMA integrity_check: ok`).
+  * **Resultados empíricos Test Ciego `v4` (`N = 381` consultas, 9,082 chunks):**
+    * `Ateneo-BGE-M3 v4 (FT)`: Hit@1 `65.62%` | Hit@3 `84.51%` | Hit@5 `89.50%` | MRR@5 `75.23%` | NDCG@5 `78.83%` (Wilcoxon vs. Base: $W = 1824.0$, $p = 4.54 \times 10^{-13}$).
+    * `Ensamble Híbrido RRF v4`: Hit@1 `65.88%` | Hit@3 `85.30%` | Hit@5 **`91.34%`** | MRR@5 `75.98%` | NDCG@5 **`79.84%`** (Wilcoxon vs. Base: $W = 2825.5$, $p = 2.00 \times 10^{-12}$).
+    * `Faithfulness Score` (18 casos clínicos): `85.2%` (`46 / 54`, *Alto Grounding Normativo*).
+  * **Biblioteca Clínica Curricular (`/library`):** **51/51 documentos** con `rag_indexed: true` en `backend/data/library_catalog.json`.
+  * **Limpieza y certificación:** eliminados `backend/scratch/`, 7 scripts obsoletos `v2`/`v3`, notebook `v3` y binarios locales previos. Suites verificadas: Backend `147/147` pytest PASS, Frontend `0` errores TS, `46/46` suites (`223/223` tests Vitest PASS) y `vite build` PWA limpio.
+  * **Único paso externo opcional (requiere `HF_TOKEN` de escritura):** ejecutar `backend\.venv\Scripts\python.exe scripts/upload_to_huggingface.py --username doiceladev --version v4 --token <HF_TOKEN>` para publicar `doiceladev/ateneo-bge-m3-ecuador-v4` y `doiceladev/ateneo-chroma-v4`.

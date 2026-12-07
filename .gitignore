@@ -43,6 +43,8 @@ backend/data/chroma_db_v2/*
 !backend/data/chroma_db_v2/.gitkeep
 backend/data/chroma_db_v3/*
 !backend/data/chroma_db_v3/.gitkeep
+backend/data/chroma_db_v4/*
+!backend/data/chroma_db_v4/.gitkeep
 backend/data/raw_pdfs/*.pdf
 backend/data/raw_pdfs/**/*.pdf
 

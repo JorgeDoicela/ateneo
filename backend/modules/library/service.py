@@ -238,7 +238,7 @@ class LibraryService:
         return None
 
     def _ensure_non_rag_pages_index(self) -> List[Dict[str, Any]]:
-        """Indexa de forma perezosa (en memoria) las páginas de documentos oficiales no incluidos en ChromaDB v3."""
+        """Indexa de forma perezosa (en memoria) las páginas de documentos oficiales aún no incluidos en ChromaDB."""
         if self._non_rag_pages_cache is not None:
             return self._non_rag_pages_cache
 
@@ -404,8 +404,7 @@ class LibraryService:
             if len(hits) >= top_k:
                 break
 
-        # TODO(v4-a100): Una vez ejecutado colab_v4_a100_train_and_publish.ipynb + scripts/finalize_v4_release.py,
-        # los 51/51 documentos estarán vectorizados en gpc_msp_v4 y _search_non_rag_documents retornará vacío automáticamente.
+        # Complemento defensivo solo si algún documento del catálogo no estuviera indexado en ChromaDB
         extra_hits = self._search_non_rag_documents(
             query=query,
             level=level,

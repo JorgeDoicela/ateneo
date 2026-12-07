@@ -225,6 +225,7 @@ def generate_faithfulness_latex_table(results: Dict[str, Any]):
     from rag.retriever import get_chroma_client, CHROMA_COLLECTION_NAME
     collection_name = CHROMA_COLLECTION_NAME
     collection_tex = str(collection_name).replace("_", "\\_")
+    model_ver = "v4" if collection_name == "gpc_msp_v4" else ("v3" if collection_name == "gpc_msp_v3" else "v2")
     try:
         total_chunks = get_chroma_client().get_or_create_collection(collection_name).count()
     except Exception:
@@ -242,8 +243,8 @@ def generate_faithfulness_latex_table(results: Dict[str, Any]):
 \\textbf{{Configuración de Recuperación}} & \\textbf{{Fidelidad (Faithfulness)}} & \\textbf{{Afirmaciones Grounded}} & \\textbf{{Tasa No Anclada}} & \\textbf{{Nivel de Seguridad}} \\\\
 \\hline
 {_row("Sparse BM25 Solo (Léxico)", sp)}
-{_row("Dense Fine-Tuned Solo (Ateneo-BGE-M3 v3)", dn)}
-{_row("Ateneo+ RAG Híbrido (Dense FT v3 + BM25 + RRF)", hy, bold=True)}
+{_row(f"Dense Fine-Tuned Solo (Ateneo-BGE-M3 {model_ver})", dn)}
+{_row(f"Ateneo+ RAG Híbrido (Dense FT {model_ver} + BM25 + RRF)", hy, bold=True)}
 \\hline
 \\end{{tabular}}
 \\vspace{{1mm}}

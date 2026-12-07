@@ -1,25 +1,25 @@
 % ==============================================================================
-% TABLA DE BENCHMARK CIENTÍFICO PRE vs POST FINE-TUNING (ATENEO+ v3)
-% Evaluado en Test Ciego (303 consultas clínicas sobre 6895 chunks de 44 GPCs MSP Ecuador)
+% TABLA DE BENCHMARK CIENTÍFICO PRE vs POST FINE-TUNING (ATENEO+ v4)
+% Evaluado en Test Ciego (381 consultas clínicas sobre 9082 chunks de 52 documentos MSP Ecuador)
 % ==============================================================================
 \begin{table*}[t]
 \centering
-\caption{Evaluación Comparativa en Test Ciego v3 (303 consultas clínicas sobre 6895 fragmentos de 44 GPCs oficiales de Ecuador)}
-\label{tab:pre_post_ft_bge_m3_v3}
+\caption{Evaluación Comparativa en Test Ciego v4 (381 consultas clínicas sobre 9082 fragmentos de 52 documentos oficiales de Ecuador)}
+\label{tab:pre_post_ft_bge_m3_v4}
 \begin{tabular}{lccccc}
 \toprule
 \textbf{Arquitectura de Recuperación} & \textbf{Hit@1 $\uparrow$} & \textbf{Hit@3 $\uparrow$} & \textbf{Hit@5 $\uparrow$} & \textbf{MRR@5 $\uparrow$} & \textbf{NDCG@5 $\uparrow$} \\
 \midrule
-BM25 Puro (Léxico) & 51.16\% & 68.32\% & 74.26\% & 60.61\% & 64.05\% \\
-BAAI/bge-m3 (Base sin Fine-Tuning) & 53.47\% & 73.60\% & 80.86\% & 64.09\% & 68.29\% \\
-Ateneo-BGE-M3 v2 (Iteración Anterior) & 17.16\% & 29.37\% & 36.63\% & 24.24\% & 27.32\% \\
-\textbf{Ateneo-BGE-M3 v3 (Fine-Tuned A100)} & \textbf{70.96\%} & \textbf{85.15\%} & \textbf{90.10\%} & \textbf{78.11\%} & \textbf{81.11\%} \\
-\textbf{Ensamble Híbrido RRF v3 (Propuesto)} & \textbf{67.66\%} & \textbf{85.48\%} & \textbf{90.43\%} & \textbf{76.85\%} & \textbf{80.27\%} \\
+BM25 Puro (Léxico) & 51.71\% & 69.82\% & 75.85\% & 61.65\% & 65.24\% \\
+BAAI/bge-m3 (Base sin Fine-Tuning) & 49.61\% & 72.44\% & 80.84\% & 61.61\% & 66.42\% \\
+Ateneo-BGE-M3 v3 (Iteración Anterior) & 68.77\% & 82.94\% & 88.98\% & 76.33\% & 79.48\% \\
+\textbf{Ateneo-BGE-M3 v4 (Fine-Tuned A100)} & \textbf{65.62\%} & \textbf{84.51\%} & \textbf{89.50\%} & \textbf{75.23\%} & \textbf{78.83\%} \\
+\textbf{Ensamble Híbrido RRF v4 (Propuesto)} & \textbf{65.88\%} & \textbf{85.30\%} & \textbf{91.34\%} & \textbf{75.98\%} & \textbf{79.84\%} \\
 \bottomrule
 \end{tabular}
 \vspace{1mm}
 \begin{minipage}{\linewidth}
 \footnotesize
-\textit{Nota:} Prueba estadística de Wilcoxon Signed-Rank sobre MRR@5: Ateneo-BGE-M3 v3 vs. BAAI/bge-m3 Base ($W = 922.0$, $p = 1.009e-10$); Ensamble Híbrido RRF v3 vs. Base ($W = 1733.5$, $p = 2.685e-08$). Hardware de entrenamiento: NVIDIA A100-SXM4-80GB.
+\textit{Nota:} Prueba estadística de Wilcoxon Signed-Rank sobre MRR@5: Ateneo-BGE-M3 v4 vs. BAAI/bge-m3 Base ($W = 1824.0$, $p = 4.54 \times 10^{-13}$); Ensamble Híbrido RRF v4 vs. Base ($W = 2825.5$, $p = 2.00 \times 10^{-12}$). Hardware de entrenamiento: NVIDIA A100-SXM4-40GB.
 \end{minipage}
 \end{table*}

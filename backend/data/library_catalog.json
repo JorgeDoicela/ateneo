@@ -141,7 +141,7 @@
         "Desarrollo infantil"
       ],
       "related_case_ids": [],
-      "rag_indexed": false
+      "rag_indexed": true
     },
     {
       "id": "doc_estrategia_salud_mental_msp",
@@ -169,7 +169,7 @@
       "related_case_ids": [
         "case_depresion_01"
       ],
-      "rag_indexed": false
+      "rag_indexed": true
     },
     {
       "id": "doc_alimentacion_gestante_lactancia",
@@ -225,7 +225,7 @@
         "Inmunología aplicada"
       ],
       "related_case_ids": [],
-      "rag_indexed": false
+      "rag_indexed": true
     },
     {
       "id": "doc_consentimiento_informado_msp",
@@ -249,7 +249,7 @@
         "Documentación médico-legal"
       ],
       "related_case_ids": [],
-      "rag_indexed": false
+      "rag_indexed": true
     },
     {
       "id": "doc_bioseguridad_vacunacion_msp",
@@ -275,7 +275,7 @@
         "Prevención primaria"
       ],
       "related_case_ids": [],
-      "rag_indexed": false
+      "rag_indexed": true
     },
     {
       "id": "doc_supervision_adolescentes_2014",
@@ -608,7 +608,7 @@
         "Intervención interdisciplinaria"
       ],
       "related_case_ids": [],
-      "rag_indexed": false
+      "rag_indexed": true
     },
     {
       "id": "doc_normativa_cnmb_2026",
@@ -631,7 +631,7 @@
         "Uso racional de medicamentos"
       ],
       "related_case_ids": [],
-      "rag_indexed": false
+      "rag_indexed": true
     },
     {
       "id": "doc_gpc_aborto_terapeutico",
@@ -1013,7 +1013,7 @@
       "related_case_ids": [
         "case_nac_01"
       ],
-      "rag_indexed": false
+      "rag_indexed": true
     },
     {
       "id": "doc_gpc_tea_2017",

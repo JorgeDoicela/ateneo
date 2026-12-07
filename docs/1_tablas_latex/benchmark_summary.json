@@ -1,58 +1,58 @@
 {
-  "corpus_size": 6895,
-  "unique_gpcs": 44,
-  "train_size": 1388,
-  "val_size": 296,
-  "test_size": 303,
-  "gpu": "NVIDIA A100-SXM4-80GB",
-  "elapsed_minutes": 9.41,
+  "corpus_size": 9082,
+  "unique_gpcs": 52,
+  "train_size": 1719,
+  "val_size": 365,
+  "test_size": 381,
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "elapsed_minutes": 12.34,
   "summary": {
     "BM25 Puro": {
-      "Hit@1": 51.16,
-      "Hit@3": 68.32,
-      "Hit@5": 74.26,
-      "MRR@5": 60.61,
-      "NDCG@5": 64.05
+      "Hit@1": 51.71,
+      "Hit@3": 69.82,
+      "Hit@5": 75.85,
+      "MRR@5": 61.65,
+      "NDCG@5": 65.24
     },
     "BAAI/bge-m3 (Base)": {
-      "Hit@1": 53.47,
-      "Hit@3": 73.6,
-      "Hit@5": 80.86,
-      "MRR@5": 64.09,
-      "NDCG@5": 68.29
+      "Hit@1": 49.61,
+      "Hit@3": 72.44,
+      "Hit@5": 80.84,
+      "MRR@5": 61.61,
+      "NDCG@5": 66.42
     },
-    "Ateneo-BGE-M3 v2": {
-      "Hit@1": 17.16,
-      "Hit@3": 29.37,
-      "Hit@5": 36.63,
-      "MRR@5": 24.24,
-      "NDCG@5": 27.32
+    "Ateneo-BGE-M3 v3": {
+      "Hit@1": 68.77,
+      "Hit@3": 82.94,
+      "Hit@5": 88.98,
+      "MRR@5": 76.33,
+      "NDCG@5": 79.48
     },
-    "Ateneo-BGE-M3 v3 (FT)": {
-      "Hit@1": 70.96,
-      "Hit@3": 85.15,
-      "Hit@5": 90.1,
-      "MRR@5": 78.11,
-      "NDCG@5": 81.11
+    "Ateneo-BGE-M3 v4 (FT)": {
+      "Hit@1": 65.62,
+      "Hit@3": 84.51,
+      "Hit@5": 89.5,
+      "MRR@5": 75.23,
+      "NDCG@5": 78.83
     },
-    "Ensamble Híbrido RRF v3": {
-      "Hit@1": 67.66,
-      "Hit@3": 85.48,
-      "Hit@5": 90.43,
-      "MRR@5": 76.85,
-      "NDCG@5": 80.27
+    "Ensamble Híbrido RRF v4": {
+      "Hit@1": 65.88,
+      "Hit@3": 85.3,
+      "Hit@5": 91.34,
+      "MRR@5": 75.98,
+      "NDCG@5": 79.84
     }
   },
-  "wilcoxon_v3_vs_base": {
-    "w": 922.0,
-    "p_value": 1.0093379307633487e-10
+  "wilcoxon_v4_vs_base": {
+    "w": 1824.0,
+    "p_value": 4.543041809566813e-13
   },
   "wilcoxon_hybrid_vs_base": {
-    "w": 1733.5,
-    "p_value": 2.6851746045029538e-08
+    "w": 2825.5,
+    "p_value": 1.997000751931919e-12
   },
-  "wilcoxon_v3_vs_v2": {
-    "w": 291.5,
-    "p_value": 1.821392240280421e-38
+  "wilcoxon_v4_vs_v3": {
+    "w": 1471.0,
+    "p_value": 0.21431499239542418
   }
 }

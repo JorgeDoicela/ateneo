@@ -6,11 +6,11 @@
   "comparativa_modos": {
     "sparse_only": {
       "retrieval_mode": "sparse_only",
-      "promedio_faithfulness_score": 0.8519,
-      "promedio_fidelidad_porcentaje": 85.19,
+      "promedio_faithfulness_score": 0.8704,
+      "promedio_fidelidad_porcentaje": 87.04,
       "total_casos_evaluados": 18,
       "casos_alto_grounding": 11,
-      "grounded_claims_total": 46,
+      "grounded_claims_total": 47,
       "total_claims_total": 54
     },
     "dense_only": {
@@ -18,7 +18,7 @@
       "promedio_faithfulness_score": 0.7778,
       "promedio_fidelidad_porcentaje": 77.78,
       "total_casos_evaluados": 18,
-      "casos_alto_grounding": 8,
+      "casos_alto_grounding": 7,
       "grounded_claims_total": 42,
       "total_claims_total": 54
     },
@@ -197,21 +197,21 @@
       "case_id": "case_dm2_01",
       "titulo": "Adulto con Diabetes Mellitus Tipo 2 de Reciente Diagnóstico y Riesgo Cardiometabólico",
       "guia_asociada": "GPC_Diabetes_Mellitus_Tipo_2_2017.pdf",
-      "faithfulness_score": 1.0,
-      "grounded_claims": 3,
-      "total_claims": 3,
-      "grounded_pct": 100.0,
-      "nivel": "Alto Grounding Normativo (Anti-Alucinación)"
-    },
-    {
-      "case_id": "case_ivu_embarazo_01",
-      "titulo": "Gestante de 22 Semanas con Cistitis Aguda y Prevención de Pielonefritis",
-      "guia_asociada": "GPC_Infeccion_vias_urinarias_embarazo_MSP.pdf",
       "faithfulness_score": 0.6667,
       "grounded_claims": 2,
       "total_claims": 3,
       "grounded_pct": 66.7,
       "nivel": "Moderado Grounding Normativo"
+    },
+    {
+      "case_id": "case_ivu_embarazo_01",
+      "titulo": "Gestante de 22 Semanas con Cistitis Aguda y Prevención de Pielonefritis",
+      "guia_asociada": "GPC_Infeccion_vias_urinarias_embarazo_MSP.pdf",
+      "faithfulness_score": 1.0,
+      "grounded_claims": 3,
+      "total_claims": 3,
+      "grounded_pct": 100.0,
+      "nivel": "Alto Grounding Normativo (Anti-Alucinación)"
     }
   ]
 }

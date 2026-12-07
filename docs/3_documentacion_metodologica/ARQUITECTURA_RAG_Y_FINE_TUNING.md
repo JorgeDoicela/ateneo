@@ -52,20 +52,31 @@ El sistema **Ateneo+ (v1.0.0)** implementa una arquitectura de Recuperación Aum
 Para superar las limitaciones del suavizado semántico en términos médicos exactos (fármacos, dosis como *"500 mg"* o acrónimos como *"CURB-65"*), Ateneo implementa **Reciprocal Rank Fusion**:
 
 ### 2.1 Búsqueda Densa (Dense Vector Search)
-* **Backbone:** Modelo denso supervisado `ateneo-bge-m3-ecuador-v2` re-entrenado en GPU NVIDIA A100 (80GB VRAM) mediante pérdida MNRL ($\tau=0.02$) sobre el banco de 1,710 tripletas del MSP Ecuador (1,024 dimensiones latentes, métrica coseno), con fallback de alta disponibilidad a `BAAI/bge-m3`.
-* **Persistencia Vectorial (ChromaDB v2):** Colección persistente `gpc_msp_v2` ubicada en `backend/data/chroma_db_v2/` con índice HNSW optimizado (`cosine`, $M=16$, $ef=64$) y base relacional SQLite en modo WAL con verificación de integridad FTS5.
-* **Proyección:** Captura la intención médica general y la semántica profunda de las 42 Guías de Práctica Clínica oficiales (7,052 fragmentos normativos indivisibles).
+* **Backbone:** Modelo denso supervisado `ateneo-bge-m3-ecuador-v4` re-entrenado en GPU `NVIDIA A100-SXM4-40GB` mediante pérdida MNRL ($\tau=0.02$, `bf16`, `batch_size=32`, `max_seq_length=512`, 5 épocas) sobre el banco `v4` de 2,465 tripletas únicas (1,719 train / 365 val / 381 test ciego) del MSP Ecuador (1,024 dimensiones latentes, métrica coseno), con autodetección descendente `v4 -> v3 -> v2 -> BAAI/bge-m3`.
+* **Persistencia Vectorial (ChromaDB v4):** Colección persistente `gpc_msp_v4` ubicada en `backend/data/chroma_db_v4/` (`chromadb 0.6.3`) con índice HNSW optimizado (`cosine`, $M=16$, $ef=100$) y base relacional SQLite con verificación de integridad FTS5 (`PRAGMA integrity_check: ok`).
+* **Proyección:** Captura la semántica clínica de **52 documentos normativos oficiales del Ecuador** (**9,082 fragmentos** indivisibles cubriendo Ciclo Básico, AIEPI, CNMB y 45+ GPCs del MSP; 51 documentos vigentes publicados en el catálogo curricular de `/library`).
 
 ### 2.2 Búsqueda Léxica Dispersa (Sparse BM25 Search)
-* **Algoritmo:** `BM25Okapi` ($k_1=1.5, b=0.75$) implementado en `backend/data/extracted/bm25_index_v2.pkl` (14.00 MB).
+* **Algoritmo:** `BM25Okapi` ($k_1=1.5, b=0.75$) implementado en `backend/data/extracted/bm25_index_v3.pkl` sobre los 9,082 fragmentos deduplicados (`chunks_corpus_v3.json`).
 * **Tokenización Especializada:** Sensible a terminología nosológica, guiones de patologías y unidades posológicas exactas (`mg/kg/h`, `cmH2O`, acrónimos `CURB-65`, `HELLP`).
 * **Función:** Recupera de forma determinista coincidencias exactas de fármacos, criterios de riesgo y dosis numéricas.
 
-### 2.3 Algoritmo de Fusión RRF ($k=60$)
+### 2.3 Algoritmo de Fusión RRF ($k=60$) y Resultados Empíricos Consolidados (v4)
 Para cada documento candidato $d$ presente en los resultados densos o léxicos:
 $$\text{RRF\_Score}(d) = \frac{1}{60 + \text{rank}_{\text{dense}}(d)} + \frac{1}{60 + \text{rank}_{\text{bm25}}(d)}$$
 
-Los fragmentos se ordenan de forma descendente según su $\text{RRF\_Score}$, garantizando que el documento Top-1 posea tanto relevancia semántica contextual como precisión léxica exacta. En el Test Set Ciego Out-of-Distribution ($N=283$ consultas sobre guías no vistas), este ensamble alcanza Hit@5 de $9.89\%$ y MRR@5 de $5.87\%$, mientras que el modelo denso supervisado alcanza Hit@5 de $11.66\%$ y MRR@5 de $7.12\%$ ($+274.7\%$ vs modelo base, Wilcoxon $W=365.0, p=0.0001018$).
+En el **Test Ciego `v4`** ($N = 381$ consultas clínicas sobre 9,082 fragmentos de 52 documentos oficiales del Ecuador, ver [tabla_pre_post_fine_tuning_bge_m3.tex](../1_tablas_latex/tabla_pre_post_fine_tuning_bge_m3.tex)):
+
+| Arquitectura de Recuperación | Hit@1 | Hit@3 | Hit@5 | MRR@5 | NDCG@5 |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| BM25 Puro (Léxico) | 51.71% | 69.82% | 75.85% | 61.65% | 65.24% |
+| BAAI/bge-m3 (Base sin Fine-Tuning) | 49.61% | 72.44% | 80.84% | 61.61% | 66.42% |
+| Ateneo-BGE-M3 v3 (Iteración Anterior) | 68.77% | 82.94% | 88.98% | 76.33% | 79.48% |
+| **Ateneo-BGE-M3 v4 (Fine-Tuned A100)** | **65.62%** | **84.51%** | **89.50%** | **75.23%** | **78.83%** |
+| **Ensamble Híbrido RRF v4 (Propuesto)** | **65.88%** | **85.30%** | **91.34%** | **75.98%** | **79.84%** |
+
+* **Significancia Estadística (Wilcoxon Signed-Rank sobre MRR@5):** `Ateneo-BGE-M3 v4` vs. `BAAI/bge-m3 Base` ($W = 1824.0$, $p = 4.54 \times 10^{-13}$); `Ensamble Híbrido RRF v4` vs. `Base` ($W = 2825.5$, $p = 2.00 \times 10^{-12}$).
+* **Fidelidad Normativa (Faithfulness Score en 18 casos clínicos, [tabla_faithfulness_paper.tex](../1_tablas_latex/tabla_faithfulness_paper.tex)):** `Ateneo+ RAG Híbrido (Dense FT v4 + BM25 + RRF)` alcanza **85.2%** (`46 / 54` afirmaciones ancladas, nivel *Alto Grounding Normativo*).
 
 ---
 
@@ -235,5 +246,35 @@ graph TD
 | `case_aborto_01` | Diagnóstico y Tratamiento del Aborto Espontáneo | 17 | 0.03041 | 5 / 5 | PASS |
 
 La suite está acoplada al ejecutor de integración continua local (`backend/tests/run_all_tests.py`), certificando que cualquier modificación futura en los extractores o modelos vectoriales mantenga el 100% de concordancia normativa.
+
+---
+
+## 10. Iteración MLOps `v4` (NVIDIA A100-SXM4-40GB, 52 Documentos MSP Ecuador / 9,082 Fragmentos)
+
+La iteración `v4` consolida la cobertura normativa curricular completa desde Ciclo Básico hasta Internado Rotativo / CACES sobre **9,082 fragmentos** provenientes de **52 documentos oficiales** del Ecuador (los 51 documentos vigentes del catálogo `/library` más la 1.ª edición histórica `GPC_tuberculosis_2016.pdf`).
+
+### 10.1 Protocolo de Entrenamiento Contrastivo (`v4`)
+- **Modelo base:** `BAAI/bge-m3` (`1,024` dimensiones).
+- **Dataset reproducible (`v4`):** `2,465` tripletas clínicas únicas con minería semántica de *Hard Negatives* (`1,719` train / `365` val / `381` test ciego, `0%` duplicadas, verificación SHA-256 en `backend/data/datasets/checksums_v4.sha256`).
+- **Configuración en GPU:** `NVIDIA A100-SXM4-40GB`, `MultipleNegativesRankingLoss` ($\tau = 0.02$), `bfloat16`, `batch_size = 32` (31 *in-batch negatives*), `max_seq_length = 512`, `gradient_checkpointing = True`, `AdamW`, `lr = 2e-5`, `warmup_ratio = 0.10`, 5 épocas completas.
+- **Índice vectorial:** `ChromaDB v4` (`chromadb==0.6.3`, colección `gpc_msp_v4`, espacio coseno HNSW, `9,082` vectores, `PRAGMA integrity_check = ok`).
+
+### 10.2 Resultados Empíricos en Test Ciego `v4` (`N = 381` consultas sobre `9,082` fragmentos)
+
+| Arquitectura de Recuperación | Hit@1 | Hit@3 | Hit@5 | MRR@5 | NDCG@5 |
+|---|---:|---:|---:|---:|---:|
+| BM25 Puro (Léxico) | 51.71% | 69.82% | 75.85% | 61.65% | 65.24% |
+| BAAI/bge-m3 (Base sin Fine-Tuning) | 49.61% | 72.44% | 80.84% | 61.61% | 66.42% |
+| Ateneo-BGE-M3 v3 (Iteración Anterior) | 68.77% | 82.94% | 88.98% | 76.33% | 79.48% |
+| **Ateneo-BGE-M3 v4 (Fine-Tuned A100)** | **65.62%** | **84.51%** | **89.50%** | **75.23%** | **78.83%** |
+| **Ensamble Híbrido RRF v4 (Propuesto)** | **65.88%** | **85.30%** | **91.34%** | **75.98%** | **79.84%** |
+
+- **Significancia estadística (Wilcoxon Signed-Rank sobre MRR@5):**
+  - `Ateneo-BGE-M3 v4` vs. `BAAI/bge-m3 Base`: $W = 1824.0$, $p = 4.54 \times 10^{-13}$.
+  - `Ensamble Híbrido RRF v4` vs. `BAAI/bge-m3 Base`: $W = 2825.5$, $p = 2.00 \times 10^{-12}$.
+- **Auditoría de Grounding Normativo (18 casos clínicos, top-3 de `gpc_msp_v4`):**
+  - `Ateneo+ RAG Híbrido (Dense FT v4 + BM25 + RRF)`: **85.2%** (`46 / 54` afirmaciones ancladas, *Alto Grounding Normativo*).
+- **Artefactos LaTeX sincronizados:** [tabla_pre_post_fine_tuning_bge_m3.tex](../1_tablas_latex/tabla_pre_post_fine_tuning_bge_m3.tex), [tabla_faithfulness_paper.tex](../1_tablas_latex/tabla_faithfulness_paper.tex) y [benchmark_summary.json](../1_tablas_latex/benchmark_summary.json).
+
 
 

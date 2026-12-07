@@ -50,6 +50,12 @@ def update_latex_benchmark_table(bench: dict) -> None:
             f"{m['Hit@5']:.2f}\\% & {m['MRR@5']:.2f}\\% & {m['NDCG@5']:.2f}\\% \\\\"
         )
 
+    def fmt_p_latex(p: float) -> str:
+        if p < 1e-4:
+            mant, exp = f"{p:.2e}".split("e")
+            return f"{mant} \\times 10^{{{int(exp)}}}"
+        return f"{p:.4f}"
+
     tex = rf"""% ==============================================================================
 % TABLA DE BENCHMARK CIENTÍFICO PRE vs POST FINE-TUNING (ATENEO+ v4)
 % Evaluado en Test Ciego ({test_n} consultas clínicas sobre {corpus_n} chunks de {gpcs_n} documentos MSP Ecuador)
@@ -72,7 +78,7 @@ def update_latex_benchmark_table(bench: dict) -> None:
 \vspace{{1mm}}
 \begin{{minipage}}{{\linewidth}}
 \footnotesize
-\textit{{Nota:}} Prueba estadística de Wilcoxon Signed-Rank sobre MRR@5: Ateneo-BGE-M3 v4 vs. BAAI/bge-m3 Base ($W = {w['w']:.1f}$, $p = {w['p_value']:.4g}$); Ensamble Híbrido RRF v4 vs. Base ($W = {w_hyb['w']:.1f}$, $p = {w_hyb['p_value']:.4g}$). Hardware de entrenamiento: {bench.get('gpu', 'NVIDIA A100-SXM4-80GB')}.
+\textit{{Nota:}} Prueba estadística de Wilcoxon Signed-Rank sobre MRR@5: Ateneo-BGE-M3 v4 vs. BAAI/bge-m3 Base ($W = {w['w']:.1f}$, $p = {fmt_p_latex(w['p_value'])}$); Ensamble Híbrido RRF v4 vs. Base ($W = {w_hyb['w']:.1f}$, $p = {fmt_p_latex(w_hyb['p_value'])}$). Hardware de entrenamiento: {bench.get('gpu', 'NVIDIA A100-SXM4-80GB')}.
 \end{{minipage}}
 \end{{table*}}
 """

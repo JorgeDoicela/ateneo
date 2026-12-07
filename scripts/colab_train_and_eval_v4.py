@@ -2,14 +2,14 @@
 """
 Ateneo+ — Pipeline GPU en Google Colab para:
   1. Fine-Tuning Contrastivo (MNRL) de BAAI/bge-m3 -> ateneo-bge-m3-ecuador-v4
-  2. Evaluación Científica Comparativa en Test Ciego v3 (9,082 chunks / 51 documentos MSP Ecuador):
+  2. Evaluación Científica Comparativa en Test Ciego v4 (9,082 chunks / 51 documentos MSP Ecuador):
        - BM25 Puro
        - BAAI/bge-m3 (Base)
        - Ateneo-BGE-M3 v3 (doiceladev/ateneo-bge-m3-ecuador-v3)
        - Ateneo-BGE-M3 v4 (Fine-Tuned)
-       - Ensamble Híbrido RRF v4 (Dense v3 + BM25 + RRF k=60)
+       - Ensamble Híbrido RRF v4 (Dense v4 + BM25 + RRF k=60)
      + Prueba de Wilcoxon Signed-Rank.
-  3. Indexación completa de ChromaDB v3 (gpc_msp_v4) + compresión chroma_db_v4.zip.
+  3. Indexación completa de ChromaDB v4 (gpc_msp_v4) + compresión chroma_db_v4.zip.
   4. Publicación automática a Hugging Face Hub (doiceladev/ateneo-bge-m3-ecuador-v4 y doiceladev/ateneo-chroma-v4).
 """
 
@@ -112,7 +112,7 @@ def build_val_evaluator(val_data: List[Dict[str, Any]]) -> InformationRetrievalE
         queries=queries,
         corpus=corpus,
         relevant_docs=relevant,
-        name="ateneo_ecuador_v3_val",
+        name="ateneo_ecuador_v4_val",
         mrr_at_k=[5, 10],
         ndcg_at_k=[5, 10],
         accuracy_at_k=[1, 3, 5],
@@ -219,14 +219,14 @@ def eval_hybrid_rrf(
     return ranks
 
 
-def index_chromadb_v3(model: SentenceTransformer, corpus: List[Dict[str, Any]]) -> None:
+def index_chromadb_v4(model: SentenceTransformer, corpus: List[Dict[str, Any]]) -> None:
     import chromadb
 
     if CHROMA_OUT_DIR.exists():
         shutil.rmtree(CHROMA_OUT_DIR)
     CHROMA_OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    print(f"\n[CHROMA] Indexando {len(corpus)} chunks en ChromaDB v3 (gpc_msp_v4)...", flush=True)
+    print(f"\n[CHROMA] Indexando {len(corpus)} chunks en ChromaDB v4 (gpc_msp_v4)...", flush=True)
     client = chromadb.PersistentClient(path=str(CHROMA_OUT_DIR))
     col = client.create_collection(name="gpc_msp_v4", metadata={"hnsw:space": "cosine"})
 
@@ -291,6 +291,9 @@ def publish_to_hf(benchmark: Dict[str, Any]) -> None:
     # Model Card científica
     s = benchmark["summary"]
     w = benchmark["wilcoxon_v4_vs_base"]
+    w_v3 = benchmark["wilcoxon_v4_vs_v3"]
+    corpus_n = benchmark["corpus_size"]
+    gpcs_n = benchmark["unique_gpcs"]
     card = f"""---
 language:
 - es
@@ -305,11 +308,11 @@ tags:
 - bge-m3
 ---
 
-# Ateneo-BGE-M3-Ecuador v3
+# Ateneo-BGE-M3-Ecuador v4
 
-Modelo de embeddings clínicos en español ajustado mediante aprendizaje contrastivo (`MultipleNegativesRankingLoss`, $\\tau=0.02$) sobre **44 Guías de Práctica Clínica (GPC) oficiales del Ministerio de Salud Pública del Ecuador** (`6,895` fragmentos deduplicados, incluyendo Diabetes Mellitus Tipo 2, Diabetes en el Embarazo e Infección de Vías Urinarias en el Embarazo).
+Modelo de embeddings clínicos en español ajustado mediante aprendizaje contrastivo (`MultipleNegativesRankingLoss`, $\\tau=0.02$) sobre **{gpcs_n} documentos normativos oficiales de medicina del Ecuador** (`{corpus_n:,}` fragmentos deduplicados cubriendo desde Ciclo Básico hasta Internado Rotativo / CACES: GPCs del MSP, AIEPI, CNMB y protocolos clínicos nacionales).
 
-## Evaluación Comparativa en Test Ciego v3 (`N = {benchmark['test_size']}` consultas clínicas sobre `6,895` chunks)
+## Evaluación Comparativa en Test Ciego v4 (`N = {benchmark['test_size']}` consultas clínicas sobre `{corpus_n:,}` chunks)
 
 | Modelo / Arquitectura | Hit@1 (%) | Hit@3 (%) | Hit@5 (%) | MRR@5 (%) | NDCG@5 (%) |
 |---|---:|---:|---:|---:|---:|
@@ -319,7 +322,9 @@ Modelo de embeddings clínicos en español ajustado mediante aprendizaje contras
 | **Ateneo-BGE-M3 v4 (FT)** | **{s['Ateneo-BGE-M3 v4 (FT)']['Hit@1']}** | **{s['Ateneo-BGE-M3 v4 (FT)']['Hit@3']}** | **{s['Ateneo-BGE-M3 v4 (FT)']['Hit@5']}** | **{s['Ateneo-BGE-M3 v4 (FT)']['MRR@5']}** | **{s['Ateneo-BGE-M3 v4 (FT)']['NDCG@5']}** |
 | **Ensamble Híbrido RRF v4** | **{s['Ensamble Híbrido RRF v4']['Hit@1']}** | **{s['Ensamble Híbrido RRF v4']['Hit@3']}** | **{s['Ensamble Híbrido RRF v4']['Hit@5']}** | **{s['Ensamble Híbrido RRF v4']['MRR@5']}** | **{s['Ensamble Híbrido RRF v4']['NDCG@5']}** |
 
-Prueba de Wilcoxon Signed-Rank (MRR@5, v3 vs BAAI/bge-m3 Base): `W = {w['w']}`, `p = {w['p_value']:.6g}`.
+Prueba de Wilcoxon Signed-Rank (MRR@5):
+- `v4` vs `BAAI/bge-m3 Base`: `W = {w['w']}`, `p = {w['p_value']:.6g}`
+- `v4` vs `Ateneo-BGE-M3 v3`: `W = {w_v3['w']}`, `p = {w_v3['p_value']:.6g}`
 """
     (MODEL_OUT_DIR / "README.md").write_text(card, encoding="utf-8")
 
@@ -329,33 +334,33 @@ Prueba de Wilcoxon Signed-Rank (MRR@5, v3 vs BAAI/bge-m3 Base): `W = {w['w']}`, 
         folder_path=str(MODEL_OUT_DIR),
         repo_id=model_repo,
         repo_type="model",
-        commit_message="Upload ateneo-bge-m3-ecuador-v4 trained on 44 official Ecuador MSP GPCs",
+        commit_message=f"Upload ateneo-bge-m3-ecuador-v4 trained on {gpcs_n} official Ecuador MSP documents ({corpus_n} chunks)",
     )
     print(f"[HF] Modelo publicado: https://huggingface.co/{model_repo}", flush=True)
 
-    print(f"[HF] Subiendo ChromaDB v3 + benchmark a {chroma_repo}...", flush=True)
+    print(f"[HF] Subiendo ChromaDB v4 + benchmark a {chroma_repo}...", flush=True)
     api.create_repo(repo_id=chroma_repo, repo_type="dataset", exist_ok=True, private=False)
     api.upload_file(
         path_or_fileobj=str(CHROMA_ZIP_PATH),
         path_in_repo="chroma_db_v4.zip",
         repo_id=chroma_repo,
         repo_type="dataset",
-        commit_message="Upload ChromaDB v3 index (6,895 chunks, 44 official Ecuador MSP GPCs)",
+        commit_message=f"Upload ChromaDB v4 index ({corpus_n} chunks, {gpcs_n} official Ecuador MSP documents)",
     )
     api.upload_file(
         path_or_fileobj=str(BENCHMARK_OUT_PATH),
         path_in_repo="benchmark_v4_results.json",
         repo_id=chroma_repo,
         repo_type="dataset",
-        commit_message="Upload empirical blind test benchmark v3 results",
+        commit_message="Upload empirical blind test benchmark v4 results",
     )
-    print(f"[HF] Dataset ChromaDB v3 publicado: https://huggingface.co/datasets/{chroma_repo}", flush=True)
+    print(f"[HF] Dataset ChromaDB v4 publicado: https://huggingface.co/datasets/{chroma_repo}", flush=True)
 
 
 def main() -> None:
     t_start = time.time()
     print("=" * 72)
-    print(" ATENEO+ v3 — ENTRENAMIENTO GPU & BENCHMARK CIENTÍFICO (44 GPCs ECUADOR)")
+    print(" ATENEO+ v4 — ENTRENAMIENTO GPU & BENCHMARK CIENTÍFICO (51 DOCS ECUADOR)")
     print("=" * 72, flush=True)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     gpu_name = torch.cuda.get_device_name(0) if device == "cuda" else "CPU"
@@ -383,7 +388,8 @@ def main() -> None:
     ])
     val_evaluator = build_val_evaluator(val_data)
 
-    # En A100 (40/80GB): MNRL puro con AdamW, bf16 nativo, max_seq_length=512 y 5 épocas completas
+    # En A100-80GB (>=60GB): MNRL puro sin gradient checkpointing.
+    # En A100-40GB (20-60GB): mismo MNRL puro (bs=32, bf16, seq=512, 5 épocas) con gradient_checkpointing=True (~16GB VRAM).
     if vram_gb < 20:
         loss = CachedMultipleNegativesRankingLoss(model=model, scale=50.0, mini_batch_size=4)
         bs, grad_acc, epochs = 32, 1, 4
@@ -393,10 +399,12 @@ def main() -> None:
         loss = MultipleNegativesRankingLoss(model=model, scale=50.0)
         bs, grad_acc, epochs = 32, 1, 5
         optim_name = "adamw_torch"
-        grad_ckpt = False
-    print(f"[TRAIN] VRAM={vram_gb:.1f}GB -> seq_len={model.max_seq_length}, epochs={epochs}, batch_size={bs}, optim={optim_name}, bf16={use_bf16}", flush=True)
+        grad_ckpt = vram_gb < 60
+        if grad_ckpt and hasattr(model[0].auto_model, "gradient_checkpointing_enable"):
+            model[0].auto_model.gradient_checkpointing_enable()
+    print(f"[TRAIN] VRAM={vram_gb:.1f}GB -> seq_len={model.max_seq_length}, epochs={epochs}, batch_size={bs}, optim={optim_name}, bf16={use_bf16}, grad_ckpt={grad_ckpt}", flush=True)
 
-    ckpt_dir = WORK_DIR / "checkpoints_v3"
+    ckpt_dir = WORK_DIR / "checkpoints_v4"
     args = SentenceTransformerTrainingArguments(
         output_dir=str(ckpt_dir),
         num_train_epochs=epochs,
@@ -415,7 +423,7 @@ def main() -> None:
         save_strategy="epoch",
         save_total_limit=1,
         load_best_model_at_end=True,
-        metric_for_best_model="eval_ateneo_ecuador_v3_val_cosine_mrr@10",
+        metric_for_best_model="eval_ateneo_ecuador_v4_val_cosine_mrr@10",
         greater_is_better=True,
         logging_steps=10,
         seed=SEED,
@@ -435,10 +443,10 @@ def main() -> None:
         shutil.rmtree(MODEL_OUT_DIR)
     model.save_pretrained(str(MODEL_OUT_DIR))
     sanitize_st_configs(MODEL_OUT_DIR)
-    print(f"[TRAIN] Modelo v3 guardado y sanitizado en {MODEL_OUT_DIR}", flush=True)
+    print(f"[TRAIN] Modelo v4 guardado y sanitizado en {MODEL_OUT_DIR}", flush=True)
 
-    # 2. Benchmark Científico Completo en Test Ciego v3 sobre 6,895 chunks
-    print("\n[BENCHMARK] Evaluando 5 arquitecturas en Test Ciego v3 (corpus=6,895 chunks)...", flush=True)
+    # 2. Benchmark Científico Completo en Test Ciego v4 sobre los 9,082 chunks (51 documentos)
+    print(f"\n[BENCHMARK] Evaluando 5 arquitecturas en Test Ciego v4 (corpus={len(corpus)} chunks)...", flush=True)
     corpus_texts = [c["texto"] for c in corpus]
     corpus_ids = [c["chunk_id"] for c in corpus]
 
@@ -454,24 +462,24 @@ def main() -> None:
     torch.cuda.empty_cache()
 
     print("  3/5 Ateneo-BGE-M3 v3...", flush=True)
-    v2_model = SentenceTransformer(f"{HF_NAMESPACE}/ateneo-bge-m3-ecuador-v2", device=device)
-    v2_model.max_seq_length = 512
-    v2_ranks, _ = eval_dense_on_corpus(v2_model, corpus_texts, corpus_ids, test_data)
-    del v2_model
+    v3_model = SentenceTransformer(f"{HF_NAMESPACE}/ateneo-bge-m3-ecuador-v3", device=device)
+    v3_model.max_seq_length = 512
+    v3_ranks, _ = eval_dense_on_corpus(v3_model, corpus_texts, corpus_ids, test_data)
+    del v3_model
     torch.cuda.empty_cache()
 
     print("  4/5 Ateneo-BGE-M3 v4 (FT)...", flush=True)
-    v3_ranks, v3_top20 = eval_dense_on_corpus(model, corpus_texts, corpus_ids, test_data)
+    v4_ranks, v4_top20 = eval_dense_on_corpus(model, corpus_texts, corpus_ids, test_data)
 
     print("  5/5 Ensamble Híbrido RRF v4...", flush=True)
-    hybrid_ranks = eval_hybrid_rrf(v3_top20, bm25_top20, corpus_ids, test_data, k_rrf=60.0)
+    hybrid_ranks = eval_hybrid_rrf(v4_top20, bm25_top20, corpus_ids, test_data, k_rrf=60.0)
 
     def _rr(rs):
         return [1.0 / r if 1 <= r <= 5 else 0.0 for r in rs]
 
-    w_v3_base, p_v3_base = wilcoxon(_rr(v3_ranks), _rr(base_ranks))
+    w_v4_base, p_v4_base = wilcoxon(_rr(v4_ranks), _rr(base_ranks))
     w_hyb_base, p_hyb_base = wilcoxon(_rr(hybrid_ranks), _rr(base_ranks))
-    w_v3_v2, p_v3_v2 = wilcoxon(_rr(v3_ranks), _rr(v2_ranks))
+    w_v4_v3, p_v4_v3 = wilcoxon(_rr(v4_ranks), _rr(v3_ranks))
 
     benchmark = {
         "corpus_size": len(corpus),
@@ -484,24 +492,24 @@ def main() -> None:
         "summary": {
             "BM25 Puro": compute_ir_metrics(bm25_ranks),
             "BAAI/bge-m3 (Base)": compute_ir_metrics(base_ranks),
-            "Ateneo-BGE-M3 v3": compute_ir_metrics(v2_ranks),
-            "Ateneo-BGE-M3 v4 (FT)": compute_ir_metrics(v3_ranks),
+            "Ateneo-BGE-M3 v3": compute_ir_metrics(v3_ranks),
+            "Ateneo-BGE-M3 v4 (FT)": compute_ir_metrics(v4_ranks),
             "Ensamble Híbrido RRF v4": compute_ir_metrics(hybrid_ranks),
         },
-        "wilcoxon_v4_vs_base": {"w": float(w_v3_base), "p_value": float(p_v3_base)},
+        "wilcoxon_v4_vs_base": {"w": float(w_v4_base), "p_value": float(p_v4_base)},
         "wilcoxon_hybrid_vs_base": {"w": float(w_hyb_base), "p_value": float(p_hyb_base)},
-        "wilcoxon_v4_vs_v3": {"w": float(w_v3_v2), "p_value": float(p_v3_v2)},
+        "wilcoxon_v4_vs_v3": {"w": float(w_v4_v3), "p_value": float(p_v4_v3)},
     }
     BENCHMARK_OUT_PATH.write_text(json.dumps(benchmark, indent=2, ensure_ascii=False), encoding="utf-8")
-    print("\n=== RESUMEN BENCHMARK CIENTÍFICO v3 ===", flush=True)
+    print("\n=== RESUMEN BENCHMARK CIENTÍFICO v4 ===", flush=True)
     print(json.dumps(benchmark, indent=2, ensure_ascii=False), flush=True)
 
-    # 3. Re-indexar ChromaDB v3 con el modelo v3
-    index_chromadb_v3(model, corpus)
+    # 3. Re-indexar ChromaDB v4 con el modelo v4
+    index_chromadb_v4(model, corpus)
 
     # 4. Publicar en Hugging Face Hub
     publish_to_hf(benchmark)
-    print(f"\n[ALL DONE] Pipeline completo v3 finalizado en {(time.time()-t_start)/60:.2f} min.", flush=True)
+    print(f"\n[ALL DONE] Pipeline completo v4 finalizado en {(time.time()-t_start)/60:.2f} min.", flush=True)
 
 
 if __name__ == "__main__":
