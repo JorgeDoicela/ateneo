@@ -29,6 +29,7 @@ export type PathologyMode =
   | 'neumotorax_der';
 
 export type AnatomyStudioTab = 'tutor' | 'quiz';
+export type AnatomyKnowledgeMode = 'auto' | 'anatomy_only' | 'gpc_rag';
 
 export type AuscultationSoundType =
   | 'vesicular'

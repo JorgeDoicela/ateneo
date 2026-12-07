@@ -118,6 +118,15 @@ describe('AnatomyStudioPage Multi-Órgano (Corazón + Sistema Respiratorio)', ()
     fireEvent.click(screen.getByRole('button', { name: /Modo Socrático/i }));
     expect(useAnatomyStore.getState().socraticMode).toBe(true);
 
+    // Selector de modo de conocimiento: Auto -> Anatomía (independiente) -> GPC (RAG v4)
+    expect(useAnatomyStore.getState().knowledgeMode).toBe('auto');
+    fireEvent.click(screen.getByRole('button', { name: /^Anatomía$/i }));
+    expect(useAnatomyStore.getState().knowledgeMode).toBe('anatomy_only');
+    fireEvent.click(screen.getByRole('button', { name: /^GPC$/i }));
+    expect(useAnatomyStore.getState().knowledgeMode).toBe('gpc_rag');
+    fireEvent.click(screen.getByRole('button', { name: /^Auto$/i }));
+    expect(useAnatomyStore.getState().knowledgeMode).toBe('auto');
+
     fireEvent.click(screen.getByRole('tab', { name: /Sistema Respiratorio/i }));
     expect(await screen.findByText(/Estudio Anatómico 3D — Sistema Respiratorio/i)).toBeInTheDocument();
 

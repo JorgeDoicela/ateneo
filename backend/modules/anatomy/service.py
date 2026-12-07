@@ -168,11 +168,18 @@ class AnatomyTutorService:
         query: str,
         structure_name: Optional[str] = None,
         pathology_mode: Optional[str] = None,
+        knowledge_mode: str = "auto",
     ) -> Tuple[str, Optional[Dict[str, Any]]]:
         """
         Recupera evidencia real del corpus GPC Ecuador filtrada estrictamente al dominio
-        clínico del órgano activo. Evita citas irrelevantes o fuera de dominio.
+        clínico del órgano activo según `knowledge_mode`:
+          - `anatomy_only`: desacopla el RAG (0 llamadas a ChromaDB/BM25, estudio 3D independiente).
+          - `auto`: enrutamiento selectivo; solo consulta RAG si existe pertinencia clínica normada.
+          - `gpc_rag`: consulta RAG filtrada estrictamente al órgano activo aunque no haya trigger léxico.
         """
+        if knowledge_mode == "anatomy_only":
+            return "", None
+
         allowed_terms = ORGAN_RELEVANT_GPC_TERMS.get(organ_id, ())
         if not allowed_terms:
             return "", None
@@ -184,11 +191,12 @@ class AnatomyTutorService:
             enriched_parts.append(PATHOLOGY_LABELS.get(pathology_mode, pathology_mode))
         enriched_query = " ".join(p for p in enriched_parts if p)
 
-        # Exigir pertinencia temática clínica antes de vincular una GPC Ecuador
-        query_norm = _normalize_text(enriched_query)
-        triggers = GPC_RELEVANCE_TRIGGERS.get(organ_id, ())
-        if triggers and not any(t in query_norm for t in triggers):
-            return "", None
+        # En modo `auto`, exigir pertinencia temática clínica antes de vincular una GPC Ecuador
+        if knowledge_mode == "auto":
+            query_norm = _normalize_text(enriched_query)
+            triggers = GPC_RELEVANCE_TRIGGERS.get(organ_id, ())
+            if triggers and not any(t in query_norm for t in triggers):
+                return "", None
 
         try:
             from rag.retriever import retrieve_top_k_chunks
@@ -259,10 +267,19 @@ class AnatomyTutorService:
             else '"set_bpm" (value=45..150 lpm)'
         )
 
+        mode_instruction = (
+            "MODO ESTUDIO ANATÓMICO INDEPENDIENTE: Concéntrate estrictamente en anatomía descriptiva, "
+            "fisiología, hemodinámica/mecánica, semiología y orientación espacial en el modelo 3D. "
+            "No cites ni inventes referencias a Guías de Práctica Clínica.\n"
+            if req.knowledge_mode == "anatomy_only"
+            else ""
+        )
+
         system_instruction = (
             f"Eres el Tutor de Anatomía Clínica 3D de Ateneo+ especializado en {organ_meta['name']}. "
             "Responde siempre en español con rigor anatómico, fisiológico y semiológico, tono sobrio, "
             "sin emojis y sin lenguaje promocional (máximo 3-4 párrafos o viñetas técnicas).\n"
+            f"{mode_instruction}"
             f"{socratic_block}"
             "Cuando sea pedagógicamente útil mover, separar o resaltar el modelo 3D, añade AL FINAL "
             "de tu respuesta una única línea con el formato exacto:\n"
@@ -502,10 +519,14 @@ class AnatomyTutorService:
             query=req.question,
             structure_name=selected_struct["name"] if selected_struct else None,
             pathology_mode=req.pathology_mode,
+            knowledge_mode=req.knowledge_mode,
         )
         system_instruction, prompt = self._build_tutor_prompts(req, gpc_context)
 
-        start_payload: Dict[str, Any] = {"event": "start"}
+        start_payload: Dict[str, Any] = {
+            "event": "start",
+            "knowledge_mode": req.knowledge_mode,
+        }
         if citation:
             start_payload["guia"] = citation["guia"]
             start_payload["pagina"] = citation["pagina"]
@@ -563,6 +584,7 @@ class AnatomyTutorService:
             resolved_model = stream_meta.get("model_used") or (cascade[0] if cascade else None)
             done_payload: Dict[str, Any] = {
                 "done": True,
+                "knowledge_mode": req.knowledge_mode,
                 "inference_mode": "llm_rag" if citation else "llm_only",
                 "evidence_source_type": "gpc_ecuador" if citation else "clinical_anatomy",
                 "model_used": resolved_model,

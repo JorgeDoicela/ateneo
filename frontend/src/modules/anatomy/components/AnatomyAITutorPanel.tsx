@@ -8,6 +8,7 @@ import {
 import type {
   AnatomyChatMessage,
   AnatomyEngineStatus,
+  AnatomyKnowledgeMode,
   SpatialDirective,
 } from '../types/anatomy';
 import { ClinicalMarkdownRenderer } from '../../../core/ui/ClinicalMarkdownRenderer';
@@ -71,8 +72,10 @@ export const AnatomyAITutorPanel: React.FC<AnatomyAITutorPanelProps> = ({
   const cutawayActive = useAnatomyStore((s) => s.cutawayActive);
   const explodeAmount = useAnatomyStore((s) => s.explodeAmount);
   const socraticMode = useAnatomyStore((s) => s.socraticMode);
+  const knowledgeMode = useAnatomyStore((s) => s.knowledgeMode);
   const pendingTutorPrompt = useAnatomyStore((s) => s.pendingTutorPrompt);
   const toggleSocraticMode = useAnatomyStore((s) => s.toggleSocraticMode);
+  const setKnowledgeMode = useAnatomyStore((s) => s.setKnowledgeMode);
   const applyDirectives = useAnatomyStore((s) => s.applyDirectives);
   const setPendingTutorPrompt = useAnatomyStore((s) => s.setPendingTutorPrompt);
 
@@ -205,6 +208,7 @@ export const AnatomyAITutorPanel: React.FC<AnatomyAITutorPanelProps> = ({
           cutaway_active: cutawayActive,
           explode_amount: explodeAmount,
           socratic_mode: socraticMode,
+          knowledge_mode: knowledgeMode,
           history: historyForApi,
         },
         {
@@ -270,6 +274,7 @@ export const AnatomyAITutorPanel: React.FC<AnatomyAITutorPanelProps> = ({
       respiratoryRate,
       selectedStructureId,
       socraticMode,
+      knowledgeMode,
     ]
   );
 
@@ -313,13 +318,9 @@ export const AnatomyAITutorPanel: React.FC<AnatomyAITutorPanelProps> = ({
 
   return (
     <div className="flex flex-col flex-1 h-full min-h-[300px]">
-      {/* Barra superior sobria: Aviso solo si opera en respaldo + Modo Socrático + Reinicio */}
-      <div
-        className={`flex items-center gap-2 pb-2.5 mb-2.5 border-b border-slate-200/60 text-xs shrink-0 ${
-          !isLlmReady ? 'justify-between' : 'justify-end'
-        }`}
-      >
-        {!isLlmReady && (
+      {/* Barra superior sobria: Fuente (Auto / Anatomía / GPC) + Modo Socrático + Reinicio */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-200/60 text-xs shrink-0">
+        {!isLlmReady ? (
           <div
             className="flex items-center gap-1.5 text-amber-700 min-w-0"
             title={statusTooltip}
@@ -329,6 +330,50 @@ export const AnatomyAITutorPanel: React.FC<AnatomyAITutorPanelProps> = ({
               className="w-2 h-2 rounded-full shrink-0 bg-amber-500"
             />
             <span className="truncate font-medium">Modo respaldo anatómico</span>
+          </div>
+        ) : (
+          <div
+            role="group"
+            aria-label="Modo de conocimiento del tutor"
+            className="inline-flex items-center rounded-full border border-slate-200/80 bg-white/60 p-0.5 text-[11px]"
+          >
+            {(
+              [
+                {
+                  id: 'auto' as AnatomyKnowledgeMode,
+                  label: 'Auto',
+                  title: 'Híbrido selectivo: estudio anatómico libre + RAG GPC Ecuador cuando aplica',
+                },
+                {
+                  id: 'anatomy_only' as AnatomyKnowledgeMode,
+                  label: 'Anatomía',
+                  title: 'Estudio independiente 3D + Tutor IA sin consultar RAG de GPC',
+                },
+                {
+                  id: 'gpc_rag' as AnatomyKnowledgeMode,
+                  label: 'GPC',
+                  title: 'Correlación clínica activa contra ChromaDB v4 (GPC Ecuador)',
+                },
+              ]
+            ).map((opt) => {
+              const active = knowledgeMode === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setKnowledgeMode(opt.id)}
+                  aria-pressed={active}
+                  title={opt.title}
+                  className={`px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-white text-[#0b57d0] font-semibold shadow-2xs'
+                      : 'text-slate-600 hover:text-[#0b57d0] font-medium'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
           </div>
         )}
 
@@ -412,10 +457,17 @@ export const AnatomyAITutorPanel: React.FC<AnatomyAITutorPanelProps> = ({
                       </div>
                     )}
 
-                    {msg.citation && (
+                    {msg.citation ? (
                       <div className="pt-2 mt-2 border-t border-slate-200/70 text-[11px] text-indigo-700 font-medium">
                         GPC Ecuador: {msg.citation.guia} (p. {msg.citation.pagina})
                       </div>
+                    ) : (
+                      !msg.isStreaming &&
+                      msg.inferenceMode === 'llm_only' && (
+                        <div className="pt-2 mt-2 border-t border-slate-200/70 text-[11px] text-slate-500 font-medium">
+                          Fuente: Atlas Anatómico 3D + Tutor IA
+                        </div>
+                      )
                     )}
 
                     {!msg.isStreaming && msg.inferenceMode === 'deterministic_fallback' && (

@@ -1,6 +1,7 @@
 import { getBaseApiUrl, getAuthHeaders, httpClient } from '../../../core/http/httpClient';
 import type {
   AnatomyEngineStatus,
+  AnatomyKnowledgeMode,
   AnatomyQuizDifficulty,
   AnatomyQuizEvaluation,
   AnatomyQuizMode,
@@ -21,6 +22,7 @@ export interface AnatomyTutorStreamRequest {
   cutaway_active: boolean;
   explode_amount: number;
   socratic_mode: boolean;
+  knowledge_mode?: AnatomyKnowledgeMode;
   history: Array<{ role: 'user' | 'assistant'; content: string }>;
 }
 

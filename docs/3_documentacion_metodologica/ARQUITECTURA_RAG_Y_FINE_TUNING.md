@@ -78,6 +78,15 @@ En el **Test Ciego `v4`** ($N = 381$ consultas clínicas sobre 9,082 fragmentos 
 * **Significancia Estadística (Wilcoxon Signed-Rank sobre MRR@5):** `Ateneo-BGE-M3 v4` vs. `BAAI/bge-m3 Base` ($W = 1824.0$, $p = 4.54 \times 10^{-13}$); `Ensamble Híbrido RRF v4` vs. `Base` ($W = 2825.5$, $p = 2.00 \times 10^{-12}$).
 * **Fidelidad Normativa (Faithfulness Score en 18 casos clínicos, [tabla_faithfulness_paper.tex](../1_tablas_latex/tabla_faithfulness_paper.tex)):** `Ateneo+ RAG Híbrido (Dense FT v4 + BM25 + RRF)` alcanza **85.2%** (`46 / 54` afirmaciones ancladas, nivel *Alto Grounding Normativo*).
 
+### 2.4 Enrutamiento Dual Selectivo en el Estudio de Anatomía 3D (`/anatomy`)
+Para evitar citas normativas forzadas en preguntas puramente anatómicas (donde el corpus MSP Ecuador es de manejo clínico-terapéutico y no un tratado descriptivo de anatomía), el tutor interactivo 3D ([service.py](../../backend/modules/anatomy/service.py)) implementa un contrato explícito `knowledge_mode` configurable desde la interfaz ([AnatomyAITutorPanel.tsx](../../frontend/src/modules/anatomy/components/AnatomyAITutorPanel.tsx)):
+
+| Modo (`knowledge_mode`) | Comportamiento de Recuperación RAG (`gpc_msp_v4`) | Uso Pedagógico |
+| :--- | :--- | :--- |
+| **`auto`** *(predeterminado)* | Enrutamiento selectivo: omite el RAG en `0 ms` para anatomía/fisiología pura y consulta `ChromaDB v4` (filtrado al dominio del órgano) solo cuando la pregunta o patología activa tiene pertinencia clínica normada. | Integración vertical entre ciencia básica 3D y normativa MSP Ecuador sin ruido documental. |
+| **`anatomy_only`** | Desacoplamiento total del RAG (`0` consultas a ChromaDB/BM25); el tutor opera de forma independiente con el atlas anatómico curado, el LLM y directivas 3D (`[[DIRECTIVES]]`). | Estudio libre de anatomía descriptiva, fisiología y semiología en Ciclo Básico. |
+| **`gpc_rag`** | Fuerza la recuperación híbrida en `gpc_msp_v4` manteniendo el filtro estricto de dominio por órgano (`ORGAN_RELEVANT_GPC_TERMS`) para prevenir citas fuera de especialidad. | Correlación clínica explícita con las GPC oficiales del Ecuador (NAC, Tuberculosis, HTA/HVI). |
+
 ---
 
 ## 3. Extracción Estructurada de Tablas Clínicas en Markdown ([../backend/ingestion_v2/02_extract_corpus_native.py](../backend/ingestion_v2/02_extract_corpus_native.py))

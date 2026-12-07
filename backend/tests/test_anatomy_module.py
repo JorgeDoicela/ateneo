@@ -350,3 +350,66 @@ def test_quiz_attempt_persistence_and_telemetry_summary_metrics():
     summary = sum_resp.json()
     assert summary["total_quiz_attempts"] >= 1
     assert summary["avg_spatial_score"] is not None
+
+
+def test_stream_tutor_knowledge_mode_anatomy_only_bypasses_rag():
+    def fake_stream(*args, **kwargs):
+        yield "El lóbulo superior derecho posee los segmentos apical, posterior y anterior."
+
+    with patch("rag.retriever.retrieve_top_k_chunks") as mock_retrieve, patch(
+        "modules.anatomy.service.llm_gateway.generate_stream", side_effect=fake_stream
+    ):
+        resp = client.post(
+            "/api/anatomy/tutor/stream",
+            json={
+                "organ_id": "lungs",
+                "question": "¿Por qué la tuberculosis post-primaria prefiere el lóbulo superior derecho según la GPC?",
+                "selected_structure_id": "Lung_RUL",
+                "pathology_mode": "tb_apical",
+                "respiratory_rate": 22,
+                "knowledge_mode": "anatomy_only",
+                "history": [],
+            },
+        )
+    assert resp.status_code == 200
+    mock_retrieve.assert_not_called()
+    body = resp.text
+    assert '"knowledge_mode": "anatomy_only"' in body
+    assert '"inference_mode": "llm_only"' in body
+    assert '"evidence_source_type": "clinical_anatomy"' in body
+    assert '"cita_normativa"' not in body
+
+
+def test_stream_tutor_knowledge_mode_gpc_rag_forces_organ_filtered_retrieval():
+    def fake_stream(*args, **kwargs):
+        yield "La consolidación del lóbulo medio derecho genera signo de la silueta cardíaca."
+
+    fake_chunks = [
+        {
+            "guia_fuente": "GPC Neumonía Adquirida en la Comunidad (MSP Ecuador)",
+            "pagina": 24,
+            "texto": "La radiografía de tórax confirma consolidación parenquimatosa en NAC.",
+        }
+    ]
+    with patch("rag.retriever.retrieve_top_k_chunks", return_value=fake_chunks) as mock_retrieve, patch(
+        "modules.anatomy.service.llm_gateway.generate_stream", side_effect=fake_stream
+    ):
+        resp = client.post(
+            "/api/anatomy/tutor/stream",
+            json={
+                "organ_id": "lungs",
+                "question": "Explica la anatomía del lóbulo medio derecho",
+                "selected_structure_id": "Lung_RML",
+                "pathology_mode": "normal",
+                "respiratory_rate": 16,
+                "knowledge_mode": "gpc_rag",
+                "history": [],
+            },
+        )
+    assert resp.status_code == 200
+    mock_retrieve.assert_called_once()
+    body = resp.text
+    assert '"knowledge_mode": "gpc_rag"' in body
+    assert '"inference_mode": "llm_rag"' in body
+    assert '"evidence_source_type": "gpc_ecuador"' in body
+    assert '"pagina": 24' in body

@@ -70,6 +70,7 @@ class AnatomyTutorRequest(BaseModel):
     cutaway_active: bool = False
     explode_amount: float = Field(default=0.0, ge=0.0, le=1.0)
     socratic_mode: bool = False
+    knowledge_mode: Literal["auto", "anatomy_only", "gpc_rag"] = "auto"
     history: List[AnatomyTutorMessageDTO] = Field(default_factory=list, max_length=12)
 
 

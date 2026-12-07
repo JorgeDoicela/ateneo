@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type {
+  AnatomyKnowledgeMode,
   AnatomyStudioTab,
   OrganId,
   PathologyMode,
@@ -20,6 +21,7 @@ interface AnatomyState {
   isolateSelected: boolean;
   showExplodeLabels: boolean;
   socraticMode: boolean;
+  knowledgeMode: AnatomyKnowledgeMode;
   auscultationActive: boolean;
   interactionMode: 'rotate' | 'pan';
   pathologyMode: PathologyMode;
@@ -42,6 +44,7 @@ interface AnatomyState {
   toggleIsolateSelected: () => void;
   toggleExplodeLabels: () => void;
   toggleSocraticMode: () => void;
+  setKnowledgeMode: (mode: AnatomyKnowledgeMode) => void;
   toggleAuscultation: () => void;
   setAuscultationActive: (active: boolean) => void;
   toggleInteractionMode: () => void;
@@ -67,6 +70,7 @@ export const useAnatomyStore = create<AnatomyState>((set) => ({
   isolateSelected: false,
   showExplodeLabels: false,
   socraticMode: false,
+  knowledgeMode: 'auto',
   auscultationActive: false,
   interactionMode: 'rotate',
   pathologyMode: 'normal',
@@ -189,6 +193,8 @@ export const useAnatomyStore = create<AnatomyState>((set) => ({
 
   toggleSocraticMode: () =>
     set((state) => ({ socraticMode: !state.socraticMode })),
+
+  setKnowledgeMode: (mode) => set({ knowledgeMode: mode }),
 
   toggleAuscultation: () =>
     set((state) => ({ auscultationActive: !state.auscultationActive })),
