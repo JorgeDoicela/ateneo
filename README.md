@@ -4,8 +4,8 @@
 [![Status](https://img.shields.io/badge/Status-Validado-success.svg)]()
 [![Backend](https://img.shields.io/badge/FastAPI-0.115.6-009688.svg?logo=fastapi)]()
 [![Frontend](https://img.shields.io/badge/React%2018-Vite%206-61DAFB.svg?logo=react)]()
-[![Embeddings](https://img.shields.io/badge/Fine--Tuned-ateneo--bge--m3--ecuador--v2-blue.svg)]()
-[![VectorDB](https://img.shields.io/badge/ChromaDB-7%2C052%20Chunks-orange.svg)]()
+[![Embeddings](https://img.shields.io/badge/Fine--Tuned-ateneo--bge--m3--ecuador--v4-blue.svg)]()
+[![VectorDB](https://img.shields.io/badge/ChromaDB%20v4-9%2C082%20Chunks-orange.svg)]()
 [![Evaluator](https://img.shields.io/badge/Google%20Gemini-Multimodal%20Vision-8E75C2.svg)]()
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg?logo=docker)]()
 
@@ -22,9 +22,9 @@
 **Ateneo+ (Versión 1.0.0)** es la plataforma oficial de tutoría inteligente (*Intelligent Tutoring System - ITS*) clínico multimodal desarrollada y calibrada sobre el cuerpo normativo de las **Guías de Práctica Clínica (GPC) del Ministerio de Salud Pública (MSP) del Ecuador**. 
 
 > [!NOTE]
-> **Nomenclatura y Arquitectura:** La versión del producto software es **Ateneo+ v1.0.0** (Release oficial estable). Su motor de inferencia y base de conocimiento operan sobre la 2da generación del pipeline de Machine Learning ([`ateneo-bge-m3-ecuador-v2`](https://huggingface.co/doiceladev/ateneo-bge-m3-ecuador-v2) y [`chroma_db_v2`](backend/data/chroma_db_v2) con 7,052 fragmentos normativos indivisibles).
+> **Nomenclatura y Arquitectura:** La versión del producto software es **Ateneo+ v1.0.0** (Release oficial estable). Su motor de inferencia y base de conocimiento operan sobre la 4ta generación del pipeline de Machine Learning ([`doiceladev/ateneo-bge-m3-ecuador-v4`](https://huggingface.co/doiceladev/ateneo-bge-m3-ecuador-v4) y [`doiceladev/ateneo-chroma-v4`](https://huggingface.co/datasets/doiceladev/ateneo-chroma-v4) con **9,082 fragmentos normativos indivisibles** sobre **52 documentos oficiales del MSP Ecuador**; 51 documentos vigentes publicados en la Biblioteca Clínica Curricular `/library`).
 
-La plataforma contrasta de forma automatizada y en tiempo real el razonamiento clínico expresado por el estudiante (mediante texto o dictado por voz) junto con estudios diagnósticos adjuntos (Radiografías, Trazados ECG de 12 derivaciones, Hemogramas, Gasometrías y Coagulogramas) contra 7,052 fragmentos normativos oficiales indexados en una base vectorial híbrida.
+La plataforma contrasta de forma automatizada y en tiempo real el razonamiento clínico expresado por el estudiante (mediante texto o dictado por voz) junto con estudios diagnósticos paraclínicos (Radiografías, Trazados ECG de 12 derivaciones, Hemogramas, Gasometrías y Coagulogramas) contra **9,082 fragmentos normativos oficiales** indexados en una base vectorial híbrida (`ChromaDB v4` + `BM25Okapi` + `RRF k=60`), complementada con la Biblioteca Clínica Curricular (`/library`), el Simulador Hospitalario 3D (`/hospital-3d`) y el Estudio de Anatomía 3D con Tutor IA (`/anatomy`).
 
 ```text
                   ┌───────────────────────────────────────────────────────────┐
@@ -73,7 +73,7 @@ $$\text{IBF}_{\text{eje}} = 1 - \left(\frac{\bar{X}_{\text{cohorte, eje}}}{\text
 * $\text{IBF} < 0.20 \rightarrow$ **Brecha Leve / Control Formativo**.
 
 ### 2.3 Verificación de Fidelidad Normativa (Faithfulness Score)
-Algoritmo de auditoría que comprueba que cada acierto u omisión generado por la IA posea correlación semántica directa en el fragmento normativo recuperado del MSP, alcanzando **$100.0\%$ de grounding normativo** frente al $54.2\%$ del baseline GPT-4o Zero-Shot.
+Algoritmo de auditoría que comprueba que cada acierto u omisión generado por la IA posea correlación semántica directa en el fragmento normativo recuperado del MSP, alcanzando **$85.2\%$ de grounding normativo** (`46 / 54` afirmaciones ancladas en los 18 casos clínicos del catálogo frente a `gpc_msp_v4`, nivel *Alto Grounding Normativo*).
 
 ### 2.4 Fusión Multimodal Simultánea y Dictado Clínico por Voz
 * Carga y análisis concurrente de múltiples estudios diagnósticos (Rx + ECG + Gasometría) en una sola llamada a Gemini Vision API.
@@ -92,16 +92,18 @@ Algoritmo de auditoría que comprueba que cada acierto u omisión generado por l
 
 El entorno completo (Backend FastAPI + Frontend React/Vite + Base Vectorial ChromaDB + Pesos Fine-Tuned + SQLite) se ejecuta de forma contenerizada:
 
-### 3.1 Aprovisionamiento de Artefactos MLOps (Modelo y Base Vectorial)
+### 3.1 Aprovisionamiento Automático de Artefactos MLOps v4 (Hugging Face Hub)
 
-Debido al límite de 100 MB de GitHub, los artefactos pesados (`ateneo-bge-m3-ecuador-v2.tar.gz` de 1.80 GB y `chroma_db_v2_ateneo.zip` de 61.47 MB) se distribuyen desacoplados. Para aprovisionarlos en cualquier máquina o servidor con un solo comando:
+Debido al límite de 100 MB de GitHub, el modelo denso fine-tuned BGE-M3 v4 y la base vectorial `ChromaDB v4` residen oficialmente en Hugging Face Hub. Para descargarlos, verificarlos y dejarlos listos en `backend/data/` con un solo comando:
 
 ```bash
-# Ejecutar script maestro indicando la ruta donde se descargaron los archivos
-python scripts/setup_mlops_artifacts.py /ruta/a/Descargas
+python scripts/setup_mlops_artifacts.py --version v4
 ```
 
-El script descomprime los archivos en `backend/data/`, normaliza los metadatos de configuración y certifica la integridad de ChromaDB (`7,052` vectores). *(Ver guía completa en [`docs/6_despliegue_y_operaciones/GUIA_APROVISIONAMIENTO_MLOPS_Y_DESPLIEGUE_SERVIDOR.md`](./docs/6_despliegue_y_operaciones/GUIA_APROVISIONAMIENTO_MLOPS_Y_DESPLIEGUE_SERVIDOR.md))*.
+* **Modelo Oficial (`v4`):** [`doiceladev/ateneo-bge-m3-ecuador-v4`](https://huggingface.co/doiceladev/ateneo-bge-m3-ecuador-v4) (2.27 GB, entrenado en `NVIDIA A100-SXM4-40GB`).
+* **Base Vectorial Oficial (`v4`):** [`doiceladev/ateneo-chroma-v4`](https://huggingface.co/datasets/doiceladev/ateneo-chroma-v4) (`chroma_db_v4.zip`, `chromadb 0.6.3`, 9,082 fragmentos de 52 documentos oficiales MSP Ecuador).
+
+*(Ver guía completa en [`docs/6_despliegue_y_operaciones/GUIA_APROVISIONAMIENTO_MLOPS_Y_DESPLIEGUE_SERVIDOR.md`](./docs/6_despliegue_y_operaciones/GUIA_APROVISIONAMIENTO_MLOPS_Y_DESPLIEGUE_SERVIDOR.md))*.
 
 ### 3.2 Configuración Previa: Variables de Entorno (Única Fuente de Verdad)
 
@@ -117,6 +119,7 @@ Edita `.env` para configurar las credenciales y el enrutamiento de modelos:
 * `GEMINI_MODEL`: Modelo primario de inferencia (por defecto `gemini-3.8-flash`).
 * `GEMINI_FALLBACK_MODELS`: Cadena priorizada de modelos de respaldo por degradación gradual clínica (`gemini-3.7-flash,gemini-3.5-flash,gemini-flash-latest,gemini-flash-lite-latest`).
 * `GEMINI_CIRCUIT_COOLDOWN_SECONDS`: Tiempo de cuarentena del Circuit Breaker ante fallos 404/429 (por defecto `300` segundos).
+* `CHROMA_PERSIST_PATH` / `CHROMA_COLLECTION_NAME`: `./data/chroma_db_v4` y `gpc_msp_v4` (autodetección `v4 -> v3 -> v2` si se omiten).
 * `ALLOWED_ORIGINS`: Control de CORS según el entorno de despliegue:
 
 | Valor de `ALLOWED_ORIGINS` | Comportamiento | Cuándo usarlo |
@@ -124,17 +127,6 @@ Edita `.env` para configurar las credenciales y el enrutamiento de modelos:
 | `http://localhost:5174,http://127.0.0.1:5174` | Solo `localhost` en puerto publicado | Pruebas locales estándar en Docker |
 | `*` | Acepta cualquier origen | Cloudflare Tunnel, AWS, demos públicas |
 | `https://ateneo.tudominio.com` | Solo ese dominio exacto | Producción con dominio propio |
-
-### 3.2.1 Aprovisionamiento Automático de Artefactos MLOps (Hugging Face Hub)
-
-El modelo denso fine-tuned BGE-M3 y la base vectorial ChromaDB v2 residen oficialmente en Hugging Face Hub. Para descargarlos, verificarlos y dejarlos listos para Docker en un solo comando:
-
-```bash
-python3 scripts/setup_mlops_artifacts.py
-```
-
-* **Modelo Oficial:** [`doiceladev/ateneo-bge-m3-ecuador-v2`](https://huggingface.co/doiceladev/ateneo-bge-m3-ecuador-v2) (~2.27 GB).
-* **Dataset / Base Oficial:** [`doiceladev/ateneo-chroma-v2`](https://huggingface.co/doiceladev/ateneo-chroma-v2) (7,052 fragmentos normativos del MSP).
 
 ### 3.3 Levantar los Contenedores
 
@@ -431,34 +423,31 @@ docker compose exec frontend npm run test:e2e
 
 ---
 
-## 7. Resumen de Métricas del Benchmark
+## 7. Resumen de Métricas del Benchmark Científico (MLOps v4)
 
-### 7.1 Métricas Consolidadas del Sistema Ateneo+
+### 7.1 Benchmark Ciego `v4` ($N = 381$ Consultas Clínicas sobre 9,082 Chunks / 52 Documentos MSP Ecuador)
 
-| Métrica Científica | Resultado Empírico | Interpretación |
-| :--- | :---: | :--- |
-| **Hit@1 (Top-1 In-Distribution)** | **`100.0%`** | El fragmento normativo del MSP aparece en primera posición. |
-| **MRR@5 (Mean Reciprocal Rank)** | **`1.0000`** | Rango recíproco en el banco de casos clínicos de producción. |
-| **NDCG@5 (Normalized Discounted Gain)**| **`1.0000`** | Ordenamiento del recuperador híbrido RRF. |
-| **Exactitud Coseno en Validación (FT)** | **`96.48%`** | Desempeño del fine-tuning MNRL frente a consultas clínicas. |
-| **Fidelidad Normativa (Faithfulness)** | **`100.0%`** | Proporción de afirmaciones respaldadas por las GPCs oficiales. |
-| **Tasa de Validez JSON Pydantic** | **`100.0%`** | Cumplimiento del contrato de datos estructurado. |
-| **Ganancia de Aprendizaje de Hake (g)** | **`0.7400`** | Ganancia de razonamiento clínico pre vs. post-test ($g \ge 0.70$). |
-| **Significancia Estadística (p-value)** | **`p < 0.0001`** | Diferencia estadísticamente significativa con test de Wilcoxon ($t=105.26, df=24$). |
-| **Latencia Mediana (P50)** | **`7.73 s`** | Tiempo de respuesta en inferencia multimodal. |
-
-### 7.2 Benchmark Ciego Out-of-Distribution ($N = 283$ Consultas Clínicas)
-
-Evaluación comparativa rigurosa en guías completas no vistas durante el entrenamiento (*Document-Level Split*, $0\%$ Data Leakage):
+Evaluación comparativa en GPU `NVIDIA A100-SXM4-40GB` sobre el dataset `v4` (2,465 tripletas únicas, 0% duplicadas):
 
 | Arquitectura de Recuperación | Hit@1 (%) | Hit@3 (%) | Hit@5 (%) | MRR@5 (%) | NDCG@5 (%) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| BM25 Puro (Léxico) | 2.47% | 4.95% | 5.30% | 3.55% | 3.99% |
-| BAAI/bge-m3 (Zero-Shot Base) | 0.71% | 3.18% | 3.53% | 1.90% | 2.31% |
-| **Ateneo-BGE-M3 (Supervisado FT)** | **4.24%** | **9.19%** | **11.66%** | **7.12%** | **8.26%** |
-| Ensamble Híbrido RRF ($k=60$) | 3.53% | 7.77% | 9.89% | 5.87% | 6.88% |
+| BM25 Puro (Léxico) | 51.71% | 69.82% | 75.85% | 61.65% | 65.24% |
+| BAAI/bge-m3 (Base sin Fine-Tuning) | 49.61% | 72.44% | 80.84% | 61.61% | 66.42% |
+| Ateneo-BGE-M3 v3 (Iteración Anterior) | 68.77% | 82.94% | 88.98% | 76.33% | 79.48% |
+| **Ateneo-BGE-M3 v4 (Fine-Tuned A100)** | **65.62%** | **84.51%** | **89.50%** | **75.23%** | **78.83%** |
+| **Ensamble Híbrido RRF v4 (Propuesto)** | **65.88%** | **85.30%** | **91.34%** | **75.98%** | **79.84%** |
 
-*Test de Rangos con Signo de Wilcoxon: $W = 365.0, p = 0.00010186$ ($p < 0.001$, altamente significativo).*
+*Prueba de Rangos con Signo de Wilcoxon (MRR@5): `Ateneo-BGE-M3 v4` vs. `BAAI/bge-m3 Base` ($W = 1824.0$, $p = 4.54 \times 10^{-13}$); `Ensamble Híbrido RRF v4` vs. `Base` ($W = 2825.5$, $p = 2.00 \times 10^{-12}$).*
+
+### 7.2 Métricas Consolidadas de Fidelidad, Psicometría y Certificación
+
+| Métrica Científica / Ingeniería | Resultado Empírico | Interpretación |
+| :--- | :---: | :--- |
+| **Fidelidad Normativa (Faithfulness v4)** | **`85.2%`** | `46 / 54` afirmaciones ancladas en 18 casos clínicos sobre `gpc_msp_v4` (*Alto Grounding Normativo*). |
+| **Cobertura Biblioteca Curricular (`/library`)** | **`51 / 51`** | 100% de documentos oficiales indexados en ChromaDB `v4` (4,348 páginas). |
+| **Ganancia de Aprendizaje de Hake ($g$)** | **`0.7400`** | Ganancia alta de razonamiento clínico pre vs. post-test ($g \ge 0.70$, $t=105.26$, $p < 0.0001$). |
+| **Suite Backend (`pytest`)** | **`147 / 147`** | 100% PASS sobre motor `v4` (0 fallos). |
+| **Suite Frontend (`Vitest` + `tsc`)** | **`223 / 223`** | 46/46 suites PASS, 0 errores TypeScript, build PWA limpio. |
 
 ---
 
