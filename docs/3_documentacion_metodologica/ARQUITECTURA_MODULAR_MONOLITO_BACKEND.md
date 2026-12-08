@@ -22,7 +22,7 @@ El backend de Ateneo+ integra tres cargas de trabajo computacionalmente heterog�
 
 ```mermaid
 graph TD
-    subgraph Presentation_Layer [Capa de Presentación / Routers]
+    subgraph Presentation_Layer ["Capa de Presentación / Routers"]
         R_Auth["/api/auth"]
         R_Cases["/api/cases"]
         R_Eval["/api/evaluate (SSE Streaming)"]
@@ -31,7 +31,7 @@ graph TD
         R_Collab["/api/ateneo (REST + WebSockets)"]
     end
 
-    subgraph Domain_Services [Capa de Servicios de Dominio (Modules)]
+    subgraph Domain_Services ["Capa de Servicios de Dominio (Modules)"]
         S_Auth["AuthService"]
         S_Cases["CaseService"]
         S_Eval["EvaluationService"]
@@ -40,7 +40,7 @@ graph TD
         S_Collab["CollaborationService"]
     end
 
-    subgraph Repositories [Capa de Repositorios & Adaptadores]
+    subgraph Repositories ["Capa de Repositorios & Adaptadores"]
         Repo_History["HistoryRepository (SQLAlchemy)"]
         Repo_Cases["CaseRepository (JSON / DB)"]
         Repo_Collab["RoomRepository (SQLAlchemy)"]
@@ -48,7 +48,7 @@ graph TD
         Retriever_RAG["HybridRetriever (ChromaDB + BM25)"]
     end
 
-    subgraph Core_Infrastructure [Infraestructura Compartida (Core)]
+    subgraph Core_Infrastructure ["Infraestructura Compartida (Core)"]
         DB_Engine["SQLAlchemy Engine (WAL / Connection Pool)"]
         Settings["AppSettings (Pydantic 12-Factor)"]
     end

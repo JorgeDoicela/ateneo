@@ -27,9 +27,9 @@ El sistema organiza sus pruebas en 4 niveles complementarios que garantizan la i
 │ • test_api_endpoints.py (Rutas /auth, /cases, /history, /adaptive, /rooms)  │
 ├─────────────────────────────────────────────────────────────────────────────┤
 │ NIVEL 1: PRUEBAS DE FRONTEND, TIEMPO REAL Y E2E                             │
-│ • Vitest + React Testing Library (40 suites, 199 tests unitarios e integración)│
+│ • Vitest + React Testing Library (46 suites, 223 tests unitarios e integración)│
 │ • Playwright E2E Multi-Navegador (15 tests en Chrome, Edge y Mobile Pixel 5)│
-│ • test_multimodal_and_cases.py (10 casos ChromaDB, PDF ReportLab SHA-256)   │
+│ • test_multimodal_and_cases.py (18 casos ChromaDB, PDF ReportLab SHA-256)   │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -37,7 +37,7 @@ El sistema organiza sus pruebas en 4 niveles complementarios que garantizan la i
 
 ## 2. Catálogo de Pruebas de Frontend (Vitest + React Testing Library & Playwright)
 
-El frontend dispone de **40 suites de prueba y 199 especificaciones unitarias y de integración** en Vitest, junto con 4 suites E2E multi-navegador en Playwright (15 pruebas), que convalidan el árbol de componentes, simulador hospitalario 3D, auto-registro multi-tenant, imagenología DICOM, exámenes OSCE, tele-audio WebRTC, temas multi-tenancy, i18n tipado, observabilidad forense y estándar de diseño:
+El frontend dispone de **46 suites de prueba y 223 especificaciones unitarias y de integración** en Vitest, junto con 4 suites E2E multi-navegador en Playwright (15 pruebas), que convalidan el árbol de componentes, simulador hospitalario 3D, estudio de anatomía 3D, biblioteca clínica curricular, gamificación formativa, auto-registro multi-tenant, imagenología DICOM, exámenes OSCE, tele-audio WebRTC, temas multi-tenancy, i18n tipado, observabilidad forense y estándar de diseño:
 
 ### 2.1 Ejecución de Pruebas Unitarias e Integración (Vitest)
 ```bash
@@ -104,12 +104,12 @@ docker compose exec backend python tests/run_all_tests.py
 ```
 
 ### 3.2 Batería Estándar con Pytest
-Ejecuta la suite completa de 22 módulos de prueba y 108 especificaciones unitarias e integración con recolección de aserciones al 100% PASS:
+Ejecuta la suite completa de 30 módulos de prueba y 147 especificaciones unitarias e integración con recolección de aserciones al 100% PASS:
 ```bash
 backend/.venv/Scripts/pytest backend/tests/ -v
 ```
 
-### 3.3 Detalle de Suites Backend (108 Tests Aprobados)
+### 3.3 Detalle de Suites Backend (147 Tests Aprobados)
 | Archivo de Prueba | Dominio Evaluado | Detalle de Validación |
 |:---|:---|:---|
 | `test_auth_security.py` | Seguridad y RBAC | Hashing Bcrypt, ciclo de vida de tokens JWT (HMAC-SHA256) y validación de usuarios demo. |

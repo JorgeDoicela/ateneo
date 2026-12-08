@@ -36,7 +36,7 @@ Para evitar la sobreestimación del rendimiento causada por la memorización del
 
 ## 3. Auditoría de Cero Fuga de Datos (*Data Leakage Prevention*)
 
-El script de partición estratificada ([../backend/ingestion_v2/04_mine_hard_negatives.py](../backend/ingestion_v2/04_mine_hard_negatives.py)) certifica matemáticamente las siguientes condiciones de validez:
+El script de partición estratificada ([../../backend/ingestion_v2/04_mine_hard_negatives.py](../../backend/ingestion_v2/04_mine_hard_negatives.py)) certifica matemáticamente las siguientes condiciones de validez:
 1. **Intersección Vacía de Guías Clínicas:**
    $$\text{Guias}(\text{Train}) \cap \text{Guias}(\text{Test}) = \emptyset, \quad \text{Guias}(\text{Train}) \cap \text{Guias}(\text{Val}) = \emptyset$$
 2. **Cero Coincidencia Textual:** Ningún fragmento normativo positivo ($p^+$) presente en el conjunto de validación o prueba existe dentro del conjunto de entrenamiento.
@@ -51,7 +51,7 @@ Durante la construcción de tripletas $(q, p^+, n^-)$:
 
 ---
 
-## 5. Hiperparámetros de Entrenamiento en GPU Élite (NVIDIA A100)
+## 5. Hiperparámetros de Entrenamiento en GPU (NVIDIA A100)
 
 * **Backbone:** `BAAI/bge-m3` (1,024 dimensiones latentes, 560M parámetros).
 * **Ventana Contextual (`max_seq_length`):** `1024 tokens` (preservación íntegra de tablas de dosis y algoritmos).

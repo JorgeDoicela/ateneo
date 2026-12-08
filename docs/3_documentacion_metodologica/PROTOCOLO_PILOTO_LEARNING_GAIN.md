@@ -23,8 +23,8 @@ Este documento detalla el diseño metodológico, psicométrico y bioético del e
 | **Población Objetivo** | Estudiantes de 6to año / Internado Rotativo de Medicina (rotaciones de Pediatría, Gineco-Obstetricia, Medicina Interna y Emergencias). |
 | **Tamaño de Muestra ($N$)** | $N = 25$ médicos internos de pregrado en facultades de medicina del Ecuador. |
 | **Duración de la Intervención** | 2 semanas de práctica autónoma adaptativa (meta: 12 a 18 casos clínicos resueltos por estudiante). |
-| **Casos Pre-Test** | 5 casos clínicos diagnósticos y terapéuticos no resueltos previamente ([../backend/data/pilot_study/pre_test_casos.json](../backend/data/pilot_study/pre_test_casos.json)). |
-| **Casos Post-Test** | 5 casos clínicos isomórficos de idéntico nivel de complejidad nosológica ([../backend/data/pilot_study/post_test_casos.json](../backend/data/pilot_study/post_test_casos.json)). |
+| **Casos Pre-Test** | 5 casos clínicos diagnósticos y terapéuticos no resueltos previamente ([../../backend/data/pilot_study/pre_test_casos.json](../../backend/data/pilot_study/pre_test_casos.json)). |
+| **Casos Post-Test** | 5 casos clínicos isomórficos de idéntico nivel de complejidad nosológica ([../../backend/data/pilot_study/post_test_casos.json](../../backend/data/pilot_study/post_test_casos.json)). |
 
 ---
 

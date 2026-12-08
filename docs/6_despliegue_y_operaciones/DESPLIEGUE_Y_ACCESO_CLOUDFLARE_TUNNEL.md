@@ -38,7 +38,7 @@ El trafico hacia Ateneo Clinical RAG ingresa a traves del borde de Cloudflare y 
 * **Contenedores de Aplicacion:**
   * `ateneo-frontend-1`: Puerto host `5173:5173` (React + Vite)
   * `ateneo-backend-1`: Puerto host `8000:8000` (FastAPI / PyTorch / ChromaDB)
-* **Resolucion Interna de la API:** El servidor de desarrollo Vite incluye un proxy configurado en `vite.config.js` que redirige automaticamente las peticiones a `/api` y `/static` hacia `http://backend:8000`. De esta forma, el tunel solo necesita apuntar al puerto del frontend (`5173`).
+* **Resolución Interna de la API:** El servidor de desarrollo Vite incluye un proxy configurado en `vite.config.ts` que redirige automáticamente las peticiones a `/api` y `/static` hacia `http://backend:8000`. De esta forma, el túnel solo necesita apuntar al puerto del frontend (`5173`).
 
 ---
 
@@ -64,18 +64,17 @@ Verificar que ambos servicios se encuentren en estado de ejecucion saludable:
 docker compose ps
 ```
 
-### Paso 2: Iniciar el Tunel de Cloudflare
-Desde cualquier consola de PowerShell del sistema, iniciar el servicio del tunel:
+### Paso 2: Iniciar el Túnel de Cloudflare
+Desde una terminal con `cloudflared` instalado en el `PATH` del sistema, iniciar el servicio del túnel nombrado:
 
-```powershell
-cloudflared tunnel --config "C:\ProgramData\cloudflared\config.yml" run
+```bash
+cloudflared tunnel run <nombre-o-uuid-del-tunel>
 ```
 
-O mediante la suite de gestion:
-```powershell
-& "c:\Users\DESARROLLADOR\Desktop\Proyectos\diitra\scripts\despliegue\setup_cloudflare_tunnel.ps1"
+Para pruebas rápidas sin configuración persistente (Quick Tunnel efímero):
+```bash
+cloudflared tunnel --url http://localhost:5173
 ```
-(Seleccionando la opcion `[1]`).
 
 ### Paso 3: Verificacion de Acceso
 Abrir en el navegador:

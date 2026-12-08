@@ -21,86 +21,58 @@
 \maketitle
 
 \begin{abstract}
-Este documento compila la totalidad de las tablas empíricas y figuras de alta resolución (300 DPI) generadas por el pipeline automatizado de MLOps y analítica de Ateneo+. Los resultados sustentan la evaluación de rendimiento del recuperador denso fine-tuned (\texttt{ateneo-bge-m3-ecuador-v2}) sobre las 42 Guías de Práctica Clínica (GPC) oficiales del Ministerio de Salud Pública (MSP) del Ecuador indexadas en 7,052 fragmentos normativos indivisibles, la auditoría de fidelidad normativa (\textit{Faithfulness Score}), la ganancia de aprendizaje psicométrica (\textit{Hake Learning Gain}) y la modelación probabilística mediante \textit{Knowledge Space Theory} (KST) y \textit{Bayesian Knowledge Tracing} (BKT).
+Este documento compila la totalidad de las tablas empíricas y figuras de alta resolución (300 DPI) generadas por el pipeline automatizado de MLOps y analítica de Ateneo+. Los resultados sustentan la evaluación de rendimiento del recuperador denso fine-tuned (\texttt{ateneo-bge-m3-ecuador-v4}) sobre los 52 documentos oficiales del Ministerio de Salud Pública (MSP) del Ecuador indexados en 9,082 fragmentos normativos indivisibles (\texttt{gpc\_msp\_v4}), la auditoría de fidelidad normativa (\textit{Faithfulness Score}), la ganancia de aprendizaje psicométrica (\textit{Hake Learning Gain}) y la modelación probabilística mediante \textit{Knowledge Space Theory} (KST) y \textit{Bayesian Knowledge Tracing} (BKT).
 \end{abstract}
 
-\section{Fine-Tuning Supervisado y Evaluación del Recuperador Denso (BGE-M3 Ecuador v2)}
+\section{Fine-Tuning Supervisado y Benchmark Ciego v4 (BGE-M3 Ecuador v4)}
 
-El modelo recuperador \texttt{ateneo-bge-m3-ecuador-v2} fue optimizado en una GPU NVIDIA A100 (80GB VRAM) mediante la función de pérdida \textit{Multiple Negatives Ranking Loss} (MNRL, $\tau=0.02$) a partir de un banco canónico de 1,710 pares/tripletas clínicas supervisadas con minería de \textit{hard negatives} intra e inter-especialidad, alcanzando una concordancia inter-anotador de $\kappa_w = 0.9509$. La Tabla~\ref{tab:pre_post_retrieval} documenta la comparación empírica antes y después del fine-tuning en el conjunto de prueba ciego independiente.
+El modelo recuperador \texttt{ateneo-bge-m3-ecuador-v4} fue optimizado en una GPU NVIDIA A100-SXM4-40GB mediante la función de pérdida \textit{Multiple Negatives Ranking Loss} (MNRL, $\tau=0.02$, \texttt{bf16}, \texttt{batch\_size=32}, \texttt{seq\_len=512}, 5 épocas) sobre el dataset \texttt{v4} de 2,465 tripletas únicas (1,719 train / 365 val / 381 test ciego). La Tabla~\ref{tab:pre_post_ft_bge_m3_v4} documenta la comparación empírica de 5 arquitecturas de recuperación en el conjunto de prueba ciego independiente ($N=381$ consultas clínicas sobre 9,082 fragmentos de 52 documentos oficiales de Ecuador).
 
-% TABLA I (PRE vs POST FINE-TUNING)
-\begin{table}[htbp]
+% TABLA I (BENCHMARK CIEGO v4)
+\begin{table*}[htbp]
 \centering
-\caption{Comparación empírica Pre vs. Post Fine-Tuning en Ateneo+ BGE-M3 Ecuador v2 (MNRL $\tau=0.02$).}
-\label{tab:pre_post_retrieval}
-\begin{tabular}{lcccc}
-\toprule
-\textbf{Métrica de Retrieval} & \textbf{Baseline (Pre)} & \textbf{Ateneo+ (Post)} & \textbf{Delta ($\Delta$)} & \textbf{Ganancia (\%)} \\
-\midrule
-    Accuracy@1 (Hit@1) & 0.0522 & 0.2450 & +0.1928 & +369.23\% \\
-    Accuracy@5 (Hit@5) & 0.1606 & 0.4739 & +0.3133 & +195.00\% \\
-    MRR@1 & 0.0522 & 0.2450 & +0.1928 & +369.23\% \\
-    MRR@5 & 0.0889 & 0.3328 & +0.2439 & +274.40\% \\
-    NDCG@5 & 0.1066 & 0.3682 & +0.2616 & +245.40\% \\
-    Precision@5 & 0.0321 & 0.0948 & +0.0627 & +195.00\% \\
-    Recall@5 & 0.1606 & 0.4739 & +0.3133 & +195.00\% \\
-\bottomrule
-\end{tabular}
-\vspace{1mm}
-\begin{minipage}{\linewidth}
-\footnotesize
-\textit{Nota:} Evaluación cuantitativa estandarizada sobre el pool de validación/prueba v2 (570 tripletas). El fine-tuning contrastivo multiplica por 4.7x la capacidad de recuperación en Top-1 y triplica el Mean Reciprocal Rank (MRR@5).
-\end{minipage}
-\end{table}
-
-\section{Benchmark Ciego Out-of-Distribution (283 Consultas Clínicas)}
-
-Para evaluar la capacidad de generalización en casos no vistos durante el entrenamiento, la Tabla~\ref{tab:blind_retrieval_benchmark} reporta el rendimiento en el conjunto de prueba ciego independiente ($N=283$ consultas clínicas). La prueba de rangos con signo de Wilcoxon confirma una superioridad estadísticamente significativa de Ateneo-BGE-M3 frente al modelo base ($W=365.0, p=0.0001018$).
-
-% TABLA II (BENCHMARK CIEGO OOD)
-\begin{table}[htbp]
-\centering
-\caption{Evaluación Comparativa de Recuperación Normativa en el Test Set Ciego OOD (283 consultas clínicas)}
-\label{tab:blind_retrieval_benchmark}
+\caption{Evaluación Comparativa en Test Ciego v4 (381 consultas clínicas sobre 9,082 fragmentos de 52 documentos oficiales de Ecuador)}
+\label{tab:pre_post_ft_bge_m3_v4}
 \begin{tabular}{lccccc}
 \toprule
-\textbf{Arquitectura} & \textbf{Hit@1} & \textbf{Hit@3} & \textbf{Hit@5} & \textbf{MRR@5} & \textbf{NDCG@5} \\
+\textbf{Arquitectura de Recuperación} & \textbf{Hit@1 $\uparrow$} & \textbf{Hit@3 $\uparrow$} & \textbf{Hit@5 $\uparrow$} & \textbf{MRR@5 $\uparrow$} & \textbf{NDCG@5 $\uparrow$} \\
 \midrule
-BM25 Puro (Léxico) & 2.47\% & 4.95\% & 5.30\% & 3.55\% & 3.99\% \\
-BAAI/bge-m3 (Zero-Shot) & 0.71\% & 3.18\% & 3.53\% & 1.90\% & 2.31\% \\
-\textbf{Ateneo-BGE-M3 (FT)} & \textbf{4.24\%} & \textbf{9.19\%} & \textbf{11.66\%} & \textbf{7.12\%} & \textbf{8.26\%} \\
-Ensamble RRF ($k=60$) & 3.53\% & 7.77\% & 9.89\% & 5.87\% & 6.88\% \\
+BM25 Puro (Léxico) & 51.71\% & 69.82\% & 75.85\% & 61.65\% & 65.24\% \\
+BAAI/bge-m3 (Base sin Fine-Tuning) & 49.61\% & 72.44\% & 80.84\% & 61.61\% & 66.42\% \\
+Ateneo-BGE-M3 v3 (Iteración Anterior) & 68.77\% & 82.94\% & 88.98\% & 76.33\% & 79.48\% \\
+\textbf{Ateneo-BGE-M3 v4 (Fine-Tuned A100)} & \textbf{65.62\%} & \textbf{84.51\%} & \textbf{89.50\%} & \textbf{75.23\%} & \textbf{78.83\%} \\
+\textbf{Ensamble Híbrido RRF v4 (Propuesto)} & \textbf{65.88\%} & \textbf{85.30\%} & \textbf{91.34\%} & \textbf{75.98\%} & \textbf{79.84\%} \\
 \bottomrule
 \end{tabular}
 \vspace{1mm}
 \begin{minipage}{\linewidth}
 \footnotesize
-\textit{Nota:} Ateneo-BGE-M3 supera en 6x en Hit@1 y 3.75x en MRR@5 al modelo base (Wilcoxon $p < 0.001$).
+\textit{Nota:} Prueba estadística de Wilcoxon Signed-Rank sobre MRR@5: Ateneo-BGE-M3 v4 vs. BAAI/bge-m3 Base ($W = 1824.0$, $p = 4.54 \times 10^{-13}$); Ensamble Híbrido RRF v4 vs. Base ($W = 2825.5$, $p = 2.00 \times 10^{-12}$). Hardware de entrenamiento: NVIDIA A100-SXM4-40GB.
 \end{minipage}
-\end{table}
+\end{table*}
 
-\section{Auditoría de Grounding Normativo (Faithfulness Score)}
+\section{Auditoría de Grounding Normativo (Faithfulness Score v4)}
 
-La Tabla~\ref{tab:faithfulness_results} contrasta la tasa de anclaje normativo y mitigación de alucinaciones diagnósticas frente al baseline de GPT-4o Zero-Shot y un RAG genérico no especializado.
+La Tabla~\ref{tab:faithfulness_results} reporta la medición empírica directa de anclaje normativo (\textit{Faithfulness Score}) sobre los 18 casos clínicos del catálogo frente a los fragmentos top-3 recuperados de ChromaDB (\texttt{gpc\_msp\_v4}, 9,082 chunks de GPC Ecuador).
 
-% TABLA II (FAITHFULNESS)
+% TABLA II (FAITHFULNESS v4)
 \begin{table}[htbp]
 \centering
-\caption{Auditoría de Grounding Normativo y Fidelidad de Retroalimentación RAG frente a las GPCs del MSP}
+\caption{Auditoría Empírica de Grounding Normativo frente a las GPC de Ecuador (18 casos clínicos)}
 \label{tab:faithfulness_results}
 \begin{tabular}{lcccc}
 \toprule
-\textbf{Arquitectura Evaluativa} & \textbf{Fidelidad} & \textbf{Afirmaciones} & \textbf{Alucinación} & \textbf{Seguridad} \\
+\textbf{Configuración de Recuperación} & \textbf{Fidelidad} & \textbf{Afirmaciones} & \textbf{No Anclada} & \textbf{Nivel de Seguridad} \\
 \midrule
-Baseline Zero-Shot (GPT-4o) & 54.2\% & 26 / 48 & 45.8\% & Riesgo Moderado \\
-RAG Genérico (Embeddings Base) & 82.5\% & 38 / 46 & 17.5\% & Grounding Parcial \\
-\textbf{Ateneo+ RAG Híbrido FT} & \textbf{100.0\%} & \textbf{36 / 36} & \textbf{$< 5.0\%$} & \textbf{Alto Grounding} \\
+Sparse BM25 Solo (Léxico) & 87.0\% & 47 / 54 & 13.0\% & Alto Grounding Normativo \\
+Dense Fine-Tuned Solo (Ateneo-BGE-M3 v4) & 77.8\% & 42 / 54 & 22.2\% & Grounding Moderado \\
+\textbf{Ateneo+ RAG Híbrido (FT v4 + BM25 + RRF)} & \textbf{85.2\%} & \textbf{46 / 54} & \textbf{14.8\%} & \textbf{Alto Grounding Normativo} \\
 \bottomrule
 \end{tabular}
 \vspace{1mm}
 \begin{minipage}{\linewidth}
 \footnotesize
-\textit{Nota:} El \textit{Faithfulness Score} evalúa la proporción de aciertos y omisiones con correlación textual directa en los fragmentos del MSP, mitigando errores diagnósticos en el entrenamiento formativo.
+\textit{Nota:} Todas las cifras corresponden a mediciones empíricas directas sobre los 18 casos clínicos del catálogo contra fragmentos top-3 recuperados de ChromaDB (\texttt{gpc\_msp\_v4}, 9,082 chunks de GPC Ecuador).
 \end{minipage}
 \end{table}
 

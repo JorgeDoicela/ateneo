@@ -15,9 +15,9 @@ Este módulo contiene la implementación del **Nuevo Pipeline Científico de Ing
 | **Fase 3** | Chunking semántico indivisible por tokens BGE-M3 (512 tokens objetivo, tablas intactas) | `03_token_chunker.py` | **100% Completada y Certificada (7,052 chunks, P95 616 tokens, 0 ruidos)** |
 | **Fase 4** | Minería semántica de Hard Negatives con BGE-M3 base y filtrado defensivo | `04_mine_hard_negatives.py` | **100% Completada y Certificada (1,710 tripletas, Zero Data Leakage, SHA-256)** |
 | **Fase 5** | Curación ciega del Ground Truth médico humano (Kappa de Cohen $\ge 0.80$) | `05_build_ground_truth_pool.py` | **100% Completada y Certificada ($\kappa_w=0.9531$, 160 pares, SHA-256)** |
-| **Fase 6** | Re-entrenamiento de BGE-M3 en GPU NVIDIA A100 (40 GB) con pérdida MNRL ($\tau=0.02$) | `06_train_bge_m3.py` / `colab_fase6_train_bge_m3.ipynb` | **100% Implementada y Verificada con Dry-Run (Optimizada para NVIDIA A100 40GB en bfloat16)** |
-| **Fase 7** | Indexación vectorial híbrida densa + sparse en ChromaDB v2 | `07_index_chromadb_v2.py` *(Próxima Fase)* | Pendiente |
-| **Fase 8** | Benchmark científico ciego y evaluación multimodal desacoplada con vLLM | `08_evaluate_blind_benchmark.py` *(Próxima Fase)* | Pendiente |
+| **Fase 6** | Re-entrenamiento de BGE-M3 en GPU NVIDIA A100 (40 GB) con pérdida MNRL ($\tau=0.02$) | `06_train_bge_m3.py` / `colab_fase6_train_bge_m3.ipynb` | **100% Completada y Certificada** |
+| **Fase 7** | Indexación vectorial híbrida densa + sparse en ChromaDB y benchmark ciego | `colab_fase7_index_and_benchmark.ipynb` | **100% Completada y Certificada** |
+| **Fase 8 (`v4`)** | Re-entrenamiento A100 `v4` (2,465 tripletas, 9,082 chunks / 52 docs), ChromaDB `v4` y publicación HF Hub | `colab_v4_a100_train_and_publish.ipynb` | **100% Completada y Publicada (`doiceladev`)** |
 
 ---
 
@@ -31,9 +31,12 @@ backend/ingestion_v2/
 ├── 04_mine_hard_negatives.py               # Fase 4: Minería semántica vectorizada y filtrado defensivo
 ├── 05_build_ground_truth_pool.py           # Fase 5: Ensamblado y validación con Kappa cuadrático de Cohen
 ├── 06_train_bge_m3.py                     # Fase 6: Script CLI de entrenamiento con MNRL (A100 bfloat16)
-├── colab_fase6_train_bge_m3.ipynb         # Fase 6: Notebook interactivo para NVIDIA A100 40GB
+├── colab_fase6_train_bge_m3.ipynb          # Fase 6: Notebook interactivo v2 para NVIDIA A100
+├── colab_fase7_index_and_benchmark.ipynb   # Fase 7: Indexación vectorial y benchmark ciego
+├── colab_v4_a100_train_and_publish.ipynb   # Fase 8: Entrenamiento A100, benchmark ciego y publicación v4
 ├── 02_extract_with_marker.py               # Fase 2 (Alternativa histórica con GPU / Marker)
-└── colab_fase2_marker_extraction.ipynb     # Fase 2 (Alternativa histórica en Google Colab)
+├── colab_fase2_marker_extraction.ipynb     # Fase 2 (Alternativa histórica en Google Colab)
+└── requirements-ingestion-v2.txt           # Dependencias fijadas del pipeline de ingesta
 ```
 
 ---

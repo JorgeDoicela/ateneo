@@ -2,19 +2,19 @@
 
 ## 1. Introducción y Marco Metodológico de Arquitectura
 
-El sistema **Ateneo+ (v1.0.0)** implementa una arquitectura de Recuperación Aumentada por Generación (RAG) Híbrida de Estado del Arte acoplada a un modelo recuperador supervisado mediante Fine-Tuning y un modelo de lenguaje multimodal estructurado. Su objetivo es evaluar formativa y cuantitativamente el razonamiento clínico (diagnóstico, terapéutico, preventivo y de seguimiento) contrastándolo estrictamente contra el cuerpo de las Guías de Práctica Clínica (GPC) oficiales del Ministerio de Salud Pública (MSP) del Ecuador.
+El sistema **Ateneo+ (v1.0.0)** implementa una arquitectura de Recuperación Aumentada por Generación (RAG) híbrida de recuperación densa y léxica acoplada a un modelo recuperador supervisado mediante Fine-Tuning y un modelo de lenguaje multimodal estructurado. Su objetivo es evaluar formativa y cuantitativamente el razonamiento clínico (diagnóstico, terapéutico, preventivo y de seguimiento) contrastándolo estrictamente contra el cuerpo de las Guías de Práctica Clínica (GPC) oficiales del Ministerio de Salud Pública (MSP) del Ecuador.
 
 ```text
                                ETAPA 1: RECUPERACIÓN HÍBRIDA RRF (BGE-M3 + BM25)
 ┌─────────────────────────┐     ┌───────────────────────────┐     ┌───────────────────────────┐
-│ 42 GPCs (MSP Ecuador)   │ ──► │ Extracción & Tablas MD    │ ──► │ Embeddings Densos BGE-M3  │
-│ (2013-2019 / raw_pdfs)  │     │ (PyMuPDF + chunker)       │     │ (1024 dims - Fine-Tuned)  │
+│ 52 Docs (MSP Ecuador)   │ ──► │ Extracción & Tablas MD    │ ──► │ Embeddings Densos BGE-M3  │
+│ (GPCs, AIEPI, CNMB)     │     │ (PyMuPDF + chunker)       │     │ (1024 dims - Fine-Tuned)  │
 └─────────────────────────┘     └───────────────────────────┘     └─────────────┬─────────────┘
                                                                                 │
                                                                                 ▼
 ┌─────────────────────────┐     ┌───────────────────────────┐     ┌───────────────────────────┐
-│ Razonamiento Estudiante │ ──► │ Consulta Híbrida (RRF)    │ ──► │ ChromaDB + Sparse BM25    │
-│ (Texto o Voz es-EC)     │     │ Rank Fusion: k=60         │     │ (7,052 fragmentos normat.)│
+│ Razonamiento Estudiante │ ──► │ Consulta Híbrida (RRF)    │ ──► │ ChromaDB v4 + Sparse BM25 │
+│ (Texto o Voz es-EC)     │     │ Rank Fusion: k=60         │     │ (9,082 fragmentos normat.)│
 └─────────────────────────┘     └───────────────────────────┘     └─────────────┬─────────────┘
                                                                                 │
                                                                                 ▼
@@ -47,7 +47,7 @@ El sistema **Ateneo+ (v1.0.0)** implementa una arquitectura de Recuperación Aum
 
 ---
 
-## 2. Motor de Búsqueda Híbrida y Reciprocal Rank Fusion (RRF) ([../backend/rag/retriever.py](../backend/rag/retriever.py))
+## 2. Motor de Búsqueda Híbrida y Reciprocal Rank Fusion (RRF) ([../../backend/rag/retriever.py](../../backend/rag/retriever.py))
 
 Para superar las limitaciones del suavizado semántico en términos médicos exactos (fármacos, dosis como *"500 mg"* o acrónimos como *"CURB-65"*), Ateneo implementa **Reciprocal Rank Fusion**:
 
@@ -89,7 +89,7 @@ Para evitar citas normativas forzadas en preguntas puramente anatómicas (donde 
 
 ---
 
-## 3. Extracción Estructurada de Tablas Clínicas en Markdown ([../backend/ingestion_v2/02_extract_corpus_native.py](../backend/ingestion_v2/02_extract_corpus_native.py))
+## 3. Extracción Estructurada de Tablas Clínicas en Markdown ([../../backend/ingestion_v2/02_extract_corpus_native.py](../../backend/ingestion_v2/02_extract_corpus_native.py))
 
 Para preservar el 100% de la información contenida en matrices de dosis, esquemas terapéuticos y clasificaciones de severidad, el parser avanzado utiliza **`pdfplumber`**:
 
@@ -117,7 +117,7 @@ Donde:
 
 ---
 
-## 5. Integración con Visor Interactivo en Frontend ([../frontend/src/modules/evaluation/components/PdfViewerModal.tsx](../frontend/src/modules/evaluation/components/PdfViewerModal.tsx))
+## 5. Integración con Visor Interactivo en Frontend ([../../frontend/src/modules/evaluation/components/PdfViewerModal.tsx](../../frontend/src/modules/evaluation/components/PdfViewerModal.tsx))
 
 Cada cita normativa generada por el evaluador se vincula al endpoint `/api/cases/pdf-location/{guia_id}`. El frontend en React permite abrir el visor de PDF oficial con salto directo `#page={pagina}`, permitiendo la auditoría instantánea de la fuente oficial en vivo durante congresos o sesiones docentes.
 
@@ -164,9 +164,9 @@ Para la transición del sistema de plataforma *reactiva* (el estudiante elige ca
 
 ### 7.1 Componentes de Implementación (`backend/adaptive/`)
 
-* **[`knowledge_space.py`](../backend/adaptive/knowledge_space.py):** Define el grafo acíclico dirigido $G = (V, E)$ de 7 competencias clínicas y sus prerrequisitos. Implementado con `networkx.DiGraph`. Garantiza que la topología sea un DAG válido (sin ciclos).
-* **[`knowledge_tracer.py`](../backend/adaptive/knowledge_tracer.py):** Implementa el Bayesian Knowledge Tracing (BKT, Corbett & Anderson, 1994). Recorre el historial SQLite del estudiante en orden cronológico y aplica la regla de Bayes para actualizar $P(L_t^{(c)})$ por cada competencia $c$.
-* **[`curriculum_engine.py`](../backend/adaptive/curriculum_engine.py):** Detecta la Zona de Desarrollo Próximo (ZDP, Vygotsky 1978): $\text{ZDP} = \{c \in V \mid 0.40 \le P(L^{(c)}) \le 0.75 \land \text{prereqs dominados}\}$. Selecciona el caso del catálogo que maximiza la cobertura de nodos ZDP y genera una justificación pedagógica en lenguaje natural.
+* **[`knowledge_space.py`](../../backend/adaptive/knowledge_space.py):** Define el grafo acíclico dirigido $G = (V, E)$ de 7 competencias clínicas y sus prerrequisitos. Implementado con `networkx.DiGraph`. Garantiza que la topología sea un DAG válido (sin ciclos).
+* **[`knowledge_tracer.py`](../../backend/adaptive/knowledge_tracer.py):** Implementa el Bayesian Knowledge Tracing (BKT, Corbett & Anderson, 1994). Recorre el historial SQLite del estudiante en orden cronológico y aplica la regla de Bayes para actualizar $P(L_t^{(c)})$ por cada competencia $c$.
+* **[`curriculum_engine.py`](../../backend/adaptive/curriculum_engine.py):** Detecta la Zona de Desarrollo Próximo (ZDP, Vygotsky 1978): $\text{ZDP} = \{c \in V \mid 0.40 \le P(L^{(c)}) \le 0.75 \land \text{prereqs dominados}\}$. Selecciona el caso del catálogo que maximiza la cobertura de nodos ZDP y genera una justificación pedagógica en lenguaje natural.
 
 ### 7.2 Endpoints REST del Subsistema Adaptativo (`routers/adaptive.py`)
 
@@ -179,8 +179,8 @@ Para la transición del sistema de plataforma *reactiva* (el estudiante elige ca
 
 ### 7.3 Componentes de Interfaz (`frontend/src/modules/adaptive/components/`)
 
-* **[`AdaptiveNextCase.tsx`](../frontend/src/modules/adaptive/components/AdaptiveNextCase.tsx):** Tarjeta de recomendación inteligente en la vista de catálogo. Muestra la competencia objetivo ZDP, el nivel de dominio actual y la justificación pedagógica. Botón CTA navega directamente al caso.
-* **[`KnowledgeSpaceGraph.tsx`](../frontend/src/modules/adaptive/components/KnowledgeSpaceGraph.tsx):** Modal interactivo con visualización de los 7 nodos KST, badges de estado (Dominado / ZDP / Inicial) y barras de porcentaje de dominio.
+* **[`AdaptiveNextCase.tsx`](../../frontend/src/modules/adaptive/components/AdaptiveNextCase.tsx):** Tarjeta de recomendación inteligente en la vista de catálogo. Muestra la competencia objetivo ZDP, el nivel de dominio actual y la justificación pedagógica. Botón CTA navega directamente al caso.
+* **[`KnowledgeSpaceGraph.tsx`](../../frontend/src/modules/adaptive/components/KnowledgeSpaceGraph.tsx):** Modal interactivo con visualización de los 7 nodos KST, badges de estado (Dominado / ZDP / Inicial) y barras de porcentaje de dominio.
 
 ---
 
@@ -209,7 +209,7 @@ Cuando $\text{IBF} > 0.40$, el sistema genera automáticamente una alerta de int
 
 ---
 
-## 9. Auditoría Continua de Calidad RAG, Concordancia Nosológica y Prevención de Degradación ([../backend/tests/audit_retrieval_quality.py](../backend/tests/audit_retrieval_quality.py))
+## 9. Auditoría Continua de Calidad RAG, Concordancia Nosológica y Prevención de Degradación ([../../backend/tests/audit_retrieval_quality.py](../../backend/tests/audit_retrieval_quality.py))
 
 Para prevenir la degradación silenciosa del motor de recuperación ante cambios en esquemas de datos o reindexaciones vectoriales, Ateneo+ cuenta con un subsistema de auditoría automatizada continua ejecutado en la pirámide de pruebas maestras (`backend/tests/run_all_tests.py`).
 
@@ -217,10 +217,10 @@ Para prevenir la degradación silenciosa del motor de recuperación ante cambios
 
 1. **Concordancia Nosológica Estricta (100% Target):** Comprueba que cada consulta de caso clínico canónico ($N=10$) recupere en su posición Top-1 fragmentos pertenecientes de forma unívoca a la Guía de Práctica Clínica oficial del MSP Ecuador asociada al caso, validando tanto el identificador normativo de documento (`gpc_id`) como el título de la guía.
 2. **Profundidad de Relevancia en Top-5:** Exige que en los 5 fragmentos devueltos por el recuperador híbrido existan al menos 3 candidatos legítimos pertinentes a la guía clínica evaluada, asegurando densidad informativa y robustez ante reformulaciones.
-3. **Paginación Real Auténtica ($> 1$):** Verifica que los metadatos `pagina`, `pagina_pdf` y `pagina_impresa_real` correspondan a los números de página físicos del documento oficial indexados en ChromaDB v2, erradicando la anomalía de asignación artificial a la portada (página 1).
+3. **Paginación Real Auténtica ($> 1$):** Verifica que los metadatos `pagina`, `pagina_pdf` y `pagina_impresa_real` correspondan a los números de página físicos del documento oficial indexados en ChromaDB v4, erradicando la anomalía de asignación artificial a la portada (página 1).
 4. **Erradicación Absoluta de Fallbacks Falsos (0% Presencia):** Prohíbe terminantemente la presencia de fragmentos sintéticos o identificadores provisionales (`fallback_gpc_001`), forzando que la recuperación opere con fail-fast estricto.
 5. **Monotonía de Fusión RRF:** Valida matemáticamente que los puntajes $\text{RRF\_Score}$ calculados sobre los candidatos densos y dispersos sean estrictamente decrecientes y consistentes.
-6. **Anclaje Fáctico de Citas Normativas (`_anchor_cita_to_chunk`):** Garantiza que cada dictamen emitido por el evaluador clínico vincule su cita médica al fragmento auténtico de ChromaDB v2, extrayendo el extracto textual fidedigno del MSP y bloqueando cualquier alucinación del modelo generativo.
+6. **Anclaje Fáctico de Citas Normativas (`_anchor_cita_to_chunk`):** Garantiza que cada dictamen emitido por el evaluador clínico vincule su cita médica al fragmento auténtico de ChromaDB v4, extrayendo el extracto textual fidedigno del MSP y bloqueando cualquier alucinación del modelo generativo.
 
 ```mermaid
 graph TD

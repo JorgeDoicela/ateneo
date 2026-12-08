@@ -143,5 +143,5 @@ class ONNXDenseRetriever:
 
 ## 5. Matriz de Decisiones Metodológicas (Paper vs. AWS)
 
-* **Para el Artículo Científico / Tesis:** Utilizar la versión **FP16 Nativa** ([../backend/data/ateneo-bge-m3-ecuador/](../backend/data/ateneo-bge-m3-ecuador)). Esto previene cualquier cuestionamiento de revisores respecto a distorsión de espacios latentes.
+* **Para el Artículo Científico / Tesis:** Utilizar la versión **FP16/BF16 Nativa** (`backend/data/models/ateneo-bge-m3-ecuador-v4/`, publicada en [`doiceladev/ateneo-bge-m3-ecuador-v4`](https://huggingface.co/doiceladev/ateneo-bge-m3-ecuador-v4)). Esto previene cualquier cuestionamiento de revisores respecto a distorsión de espacios latentes.
 * **Para Despliegue B2B / Producción AWS:** Exportar a **ONNX INT8**, reduciendo los costos operativos de infraestructura en mas de un **65% mensual** sin impacto perceptible en la experiencia de usuario.

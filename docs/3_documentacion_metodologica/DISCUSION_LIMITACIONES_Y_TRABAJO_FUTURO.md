@@ -21,15 +21,15 @@ La integración de **Búsqueda Densa (BGE-M3 Fine-Tuned)** con **Búsqueda Dispe
 ## 2. Mitigación de Limitaciones de Ingesta Mediante OCR Defensivo
 
 * **Desafío Histórico:** En documentos antiguos del MSP (2013-2015) resguardados como escaneos sin capa de texto seleccionable, la extracción directa con bibliotecas estándar de PDF fallaba.
-* **Solución Implementada ([../backend/ingestion_v2/02_extract_corpus_native.py](../backend/ingestion_v2/02_extract_corpus_native.py)):** Se implementó un pipeline de **Extracción Nativa y Estructurada** con PyMuPDF que procesa tablas en Markdown puro, detecta páginas con baja densidad de texto e integra normalización de diacríticos y unidades clínicas.
+* **Solución Implementada ([../../backend/ingestion_v2/02_extract_corpus_native.py](../../backend/ingestion_v2/02_extract_corpus_native.py)):** Se implementó un pipeline de **Extracción Nativa y Estructurada** con PyMuPDF que procesa tablas en Markdown puro, detecta páginas con baja densidad de texto e integra normalización de diacríticos y unidades clínicas.
 
 ---
 
 ## 3. Consideraciones Éticas, Legales y Gobernanza de Datos
 
 1. **Evaluación Formativa No Punitiva:** El sistema está concebido como una herramienta de apoyo pedagógico para el autoaprendizaje y la retroalimentación formativa en internado rotativo y pregrado de medicina, sin sustituir el criterio final del docente tutor.
-2. **Anonimización y Datos Sintéticos:** Los casos clínicos procesados y las respuestas en `history.db` utilizan identidades y escenarios simulados anonimizados, cumpliendo estrictamente con la Ley Orgánica de Protección de Datos Personales del Ecuador y las normas de bioética en salud.
-3. **Auditoría e Integridad Académica:** Cada informe emitido incluye un código criptográfico **SHA-256 (`ATENEO-MSP-XXXXXXXX`)** verificable para prevenir adulteraciones en portafolios académicos.
+2. **Anonimización y Datos Sintéticos:** Los casos clínicos procesados y las respuestas en `ateneo_clinical.db` utilizan identidades y escenarios simulados anonimizados, cumpliendo estrictamente con la Ley Orgánica de Protección de Datos Personales del Ecuador y las normas de bioética en salud.
+3. **Auditoría e Integridad Académica:** Cada informe emitido incluye un código criptográfico **SHA-256 (`ATENEO-GPC-XXXXXXXX`)** verificable para prevenir adulteraciones en portafolios académicos.
 
 ---
 

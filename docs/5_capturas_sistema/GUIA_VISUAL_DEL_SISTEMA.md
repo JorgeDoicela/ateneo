@@ -58,7 +58,7 @@ Este documento recopila las capturas de pantalla de la plataforma en ejecución,
 
 ![Panel Docente de Analítica e IBF](06_panel_docente_analitica_ibf.png)
 
-* **Ruta de Interfaz:** `/docente`
+* **Ruta de Interfaz:** `/teacher/analytics` (Panel Docente)
 * **Descripción:** Panel de supervisión curricular para directores y docentes. Presenta el semáforo cuantitativo del **Índice de Brecha Formativa (IBF)** en los 4 ejes normativos (Diagnóstico, Tratamiento, Prevención y Seguimiento).
 * **Mecanismo Técnico:** El motor `learning_analytics.py` computa la desviación de la cohorte frente al estándar normativo de 8.0/10 puntos, generando alertas automáticas de intervención curricular en áreas críticas.
 
@@ -68,7 +68,7 @@ Este documento recopila las capturas de pantalla de la plataforma en ejecución,
 
 ![Brecha por Módulo GPC](07_panel_docente_deficiencias_institucionales.png)
 
-* **Ruta de Interfaz:** `/docente` (Sección Inferior)
+* **Ruta de Interfaz:** `/teacher/analytics` (Sección Inferior)
 * **Descripción:** Desglose del porcentaje de brecha por módulo normativo del MSP (Dosificación Pediátrica, Emergencias Hipertensivas, Esquemas Antimicrobianos) y tabla de **Top Deficiencias Institucionales**.
 * **Mecanismo Técnico:** Agregación estadística de fallos y omisiones recurrentes tipadas por el evaluador RAG, indicando el número exacto de estudiantes afectados para priorización en talleres prácticos.
 
@@ -78,6 +78,6 @@ Este documento recopila las capturas de pantalla de la plataforma en ejecución,
 
 ![Perfil del Estudiante y Radar de Competencias](08_perfil_estudiante_radar_competencias.png)
 
-* **Ruta de Interfaz:** `/history` (Mi Rendimiento)
+* **Ruta de Interfaz:** `/analytics` (Mi Desempeño; alias `/performance`)
 * **Descripción:** Vista personalizada para el alumno que sintetiza su evolución formativa, patrones de omisión más frecuentes detectados por el sistema y el **Radar de Competencias Clínicas en 4 Ejes**.
 * **Mecanismo Técnico:** Renderizado vectorial mediante Recharts que contrasta el desempeño individual frente a la norma oficial del MSP Ecuador.

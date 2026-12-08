@@ -47,7 +47,7 @@ La plataforma contrasta de forma automatizada y en tiempo real el razonamiento c
                                                 ▼
 ┌─────────────────────────────────────────────────────────────────────────────────────────────┐
 │                                SALIDAS Y ANALÍTICA B2B                                      │
-│  • Feedback Formativo con Cita Normativa MSP y Faithfulness Score (Grounding: 100%)         │
+│  • Feedback Formativo con Cita Normativa MSP y Faithfulness Score (Grounding: 85.2%)        │
 │  • Dictamen en PDF Institucional con Sello Criptográfico SHA-256                             │
 │  • Dashboard Docente con Índice de Brecha Formativa (IBF) y Alertas por Especialidad        │
 └─────────────────────────────────────────────────────────────────────────────────────────────┘
@@ -155,7 +155,7 @@ Obtén la IP de tu máquina con `ipconfig` (Windows) o `ip a` (Linux). Ejemplo c
 
 > **Nota Windows:** Asegúrate de abrir los puertos en el Firewall:
 > ```powershell
-> New-NetFirewallRule -DisplayName "Ateneo RAG LAN" -Direction Inbound -LocalPort 5173,8000 -Protocol TCP -Action Allow
+> New-NetFirewallRule -DisplayName "Ateneo RAG LAN" -Direction Inbound -LocalPort 5173,5174,8000 -Protocol TCP -Action Allow
 > ```
 
 #### Modo Público con SSL/HTTPS (Cloudflare Tunnel — sin configurar router):
@@ -169,9 +169,9 @@ Para compartir el sistema en demostraciones públicas con certificado HTTPS vál
 
 2. **Ejecuta el túnel desde una terminal de PowerShell:**
    ```powershell
-   & "$HOME\Downloads\Cloudfare\cloudflared.exe" tunnel --url http://localhost:5173
+   cloudflared tunnel --url http://localhost:5173
    ```
-   *(En Linux / Mac: `./cloudflared tunnel --url http://localhost:5173`)*
+   *(En Linux / macOS: `cloudflared tunnel --url http://localhost:5173`)*
 
 3. **Acceso:**
    Cloudflare generará una URL pública con HTTPS gratuito válido visible directamente en la consola:
@@ -237,7 +237,7 @@ ateneo/
 │   │   └── CUANTIZACION_Y_DESPLIEGUE_AWS.md # Cuantización y despliegue cloud
 │   │
 │   ├── 4_pdf_compilado/                  # DOCUMENTO PDF UNIFICADO
-│   │   └── COMPENDIO_TABLAS_Y_FIGURAS_PAPER.pdf # Documento consolidado de 3 páginas con tablas y figuras v2
+│   │   └── COMPENDIO_TABLAS_Y_FIGURAS_PAPER.pdf # Documento consolidado con tablas empíricas v4 y figuras 300 DPI
 │   │
 │   ├── 5_capturas_sistema/               # EVIDENCIA VISUAL DE LA PLATAFORMA EN EJECUCIÓN
 │   │   ├── GUIA_VISUAL_DEL_SISTEMA.md    # Manual visual explicativo de cada módulo y pantalla
@@ -251,13 +251,16 @@ ateneo/
 │   │   └── 08_perfil_estudiante_radar_competencias.png # Radar de competencias Recharts
 │   │
 │   ├── 6_despliegue_y_operaciones/       # INFRAESTRUCTURA Y ACCESO REMOTO
+│   │   ├── GUIA_APROVISIONAMIENTO_MLOPS_Y_DESPLIEGUE_SERVIDOR.md # Aprovisionamiento MLOps v4 y despliegue Docker
 │   │   └── DESPLIEGUE_Y_ACCESO_CLOUDFLARE_TUNNEL.md # Guía de túnel Cloudflare seguro (TLS 1.3)
 │   │
 │   └── 7_planes_de_escalabilidad_y_hoja_de_ruta/ # PLANES DIRECTORES Y HOJA DE RUTA
 │       ├── HOJA_DE_RUTA_EJECUCION_SESIONES.md # Cronograma de 21 sesiones de desarrollo
 │       ├── PLAN_ESCALABILIDAD_BASE_DE_DATOS.md # Fases 1 a 5 de persistencia relacional
 │       ├── PLAN_ESCALABILIDAD_BACKEND.md # Fases 1 a 10 de ingeniería de servidores
-│       └── PLAN_ESCALABILIDAD_FRONTEND.md # Fases 1 a 16 de arquitectura cliente
+│       ├── PLAN_ESCALABILIDAD_FRONTEND.md # Fases 1 a 16 de arquitectura cliente
+│       ├── PLAN_PROFESIONALIZACION_AUTH_Y_TELEMETRIA_DB.md # Persistencia de sesiones y telemetría
+│       └── PLAN_REESTRUCTURACION_PIPELINE_IA.md # Plan maestro del pipeline científico RAG
 │
 ├── backend/                              # SERVICIOS BACKEND FASTAPI (PYTHON 3.11)
 │   ├── core/                             # INFRAESTRUCTURA TRANSVERSAL COMPARTIDA
@@ -273,18 +276,25 @@ ateneo/
 │   │   └── logger.py                     # Logging estructurado JSON y ofuscación de credenciales
 │   ├── modules/                          # DOMINIOS CLÍNICOS DESACOPLADOS (MONOLITO MODULAR)
 │   │   ├── analytics_history/            # Historial, métricas de cohorte, IBF (Models + Repo + Service)
+│   │   ├── anatomy/                      # Estudio de anatomía 3D y tutor IA con enrutamiento dual RAG
+│   │   ├── assessments/                  # Evaluaciones Pre-Test / Post-Test y ganancia de Hake
 │   │   ├── cases/                        # Catálogo de casos clínicos y paraclínicos (Models + Repo + Service)
 │   │   ├── adaptive/                     # Currículo adaptativo KST, BKT y selección ZDP (Models + Repo + Service)
 │   │   ├── evaluation/                   # Orquestación de evaluación RAG y reportes PDF (Service)
 │   │   ├── collaboration/                # Salas sincrónicas de Ateneo en tiempo real (Models + Repo + Service)
+│   │   ├── gamification/                 # Carrera formativa, XP e hitos clínicos GPC
+│   │   ├── library/                      # Biblioteca Clínica Curricular (51 documentos MSP indexados)
+│   │   ├── study_plans/                  # Planes prescriptivos de estudio basados en brechas GPC
 │   │   └── auth/                         # Identidad, autenticación, perfiles y siembra demo (Models + Repo + Service)
 │   ├── routers/                          # CONTROLADORES REST DE LA API (THIN CONTROLLERS CON DEPENDS)
 │   │   ├── auth.py                       # Autenticación JWT y catálogo de usuarios
 │   │   ├── adaptive.py                   # Endpoints KST (next-case, knowledge-state, learning-path, topology)
 │   │   ├── cases.py                      # Banco de casos clínicos oficiales y dinámicos (POST /api/cases)
 │   │   ├── evaluation.py                 # POST /api/evaluate con soporte multi-archivo y simulación por fases
+│   │   ├── gamification.py               # Endpoints de carrera formativa e hitos clínicos
 │   │   ├── history.py                    # Historial, IBF de cohorte y exportación PDF
 │   │   ├── collaboration.py              # Salas sincrónicas de Ateneo en tiempo real
+│   │   ├── telemetry.py                  # Ingesta de telemetría RUM y trazabilidad distribuida
 │   │   └── health.py                     # Sondas de observabilidad (/health/live, /ready, /circuit-breakers)
 │   ├── models/                           # Capa de compatibilidad y esquemas DTO
 │   │   ├── schemas.py                    # Esquemas tipados Pydantic (EvaluationResult, IBFReport, etc.)
@@ -301,56 +311,64 @@ ateneo/
 │   ├── services/                         # Fachadas de compatibilidad hacia core y generadores
 │   │   ├── llm_gateway.py                # Fachada a core.llm_gateway
 │   │   └── pdf_report_generator.py       # Generador de dictamen PDF institucional con SHA-256
-│   ├── cases_data/                       # 10 casos clínicos canónicos y banco de imágenes
+│   ├── cases_data/                       # 18 casos clínicos canónicos y banco de estudios paraclínicos
 │   │   ├── cases.json                    # Casos con competencias activadas y GPC asignada
 │   │   └── images/                       # Rx pediátrica, ECG, hemograma y coagulograma
 │   ├── data/
-│   │   ├── raw_pdfs/                     # 45 PDFs oficiales organizados en 4 ejes canónicos del MSP
-│   │   │   ├── 01_urgencias_obstetricas/ # 14 GPCs (Preeclampsia, Código Rojo, Diabetes Gestacional)
-│   │   │   ├── 02_respiratorio_pediatrico/ # 11 GPCs (NAC, Tuberculosis, Sepsis Neonatal, SDR)
-│   │   │   ├── 03_cardiovascular_metabolico/ # 2 GPCs (Hipertensión Arterial, Enfermedad Renal Crónica)
-│   │   │   └── 04_soporte_cronicos_salud_mental/ # 18 GPCs (Depresión, Dolor Oncológico, Cuidados Paliativos, Raras)
-│   │   ├── corpus_manifest.json          # Manifiesto criptográfico inmutable (42 hashes SHA-256 y CIE-10/11)
-│   │   ├── models/ateneo-bge-m3-ecuador-v2/ # Pesos compilados del modelo fine-tuned en NVIDIA A100 (2.27 GB)
+│   │   ├── raw_pdfs/                     # Corpus oficial del MSP Ecuador organizado en 4 ejes canónicos
+│   │   │   ├── 01_urgencias_obstetricas/ # Preeclampsia, Código Rojo, Diabetes Gestacional
+│   │   │   ├── 02_respiratorio_pediatrico/ # NAC, Tuberculosis, Sepsis Neonatal, SDR
+│   │   │   ├── 03_cardiovascular_metabolico/ # Hipertensión Arterial, Enfermedad Renal Crónica
+│   │   │   └── 04_soporte_cronicos_salud_mental/ # Depresión, Dolor Oncológico, Cuidados Paliativos, Raras
+│   │   ├── library_catalog.json          # Catálogo curricular de 51 documentos MSP indexados (rag_indexed: true)
+│   │   ├── corpus_manifest.json          # Manifiesto criptográfico inmutable (hashes SHA-256 y CIE-10/11)
+│   │   ├── models/ateneo-bge-m3-ecuador-v4/ # Pesos compilados del modelo fine-tuned en NVIDIA A100 (2.16 GB)
 │   │   ├── datasets/                     # Datasets de entrenamiento contrastivo con Hard Negatives y Zero Leakage
-│   │   │   ├── retrieval_train.json      # Partición de entrenamiento (70%, 1,178 tripletas)
-│   │   │   ├── retrieval_val.json        # Partición de validación (15%, 249 tripletas)
-│   │   │   ├── retrieval_test_blind.json # Partición ciega de prueba (15%, 283 tripletas)
+│   │   │   ├── retrieval_train.json      # Partición de entrenamiento
+│   │   │   ├── retrieval_val.json        # Partición de validación
+│   │   │   ├── retrieval_test_blind.json # Partición ciega de prueba
 │   │   │   └── checksums.sha256          # Hashes criptográficos congelados
 │   │   ├── ground_truth/                 # Ground Truth clínico humano con Cohen's Kappa kw = 0.9531
 │   │   │   ├── pairs_validated.csv       # 160 pares clínicos anotados por especialistas
 │   │   │   └── annotation_protocol.md    # Protocolo formal de consenso en escala Likert
 │   │   ├── extracted/                    # Corpus procesado en Markdown y Chunks normativos
-│   │   │   ├── chunks_corpus_v2.json     # 7,052 fragmentos normativos indivisibles
-│   │   │   ├── bm25_index_v2.pkl         # Índice léxico BM25Okapi v2 (14.00 MB, 7,052 chunks)
-│   │   │   └── markdown/                 # 42 GPCs oficiales estructuradas en Markdown nativo
-│   │   ├── chroma_db_v2/                 # Base vectorial persistente v2 (Colección gpc_msp_v2, 7,052 chunks)
+│   │   │   ├── chunks_corpus_v3.json     # 9,082 fragmentos normativos indivisibles (52 documentos)
+│   │   │   ├── bm25_index_v3.pkl         # Índice léxico BM25Okapi sobre los 9,082 fragmentos
+│   │   │   └── markdown/                 # GPCs oficiales estructuradas en Markdown nativo
+│   │   ├── chroma_db_v4/                 # Base vectorial persistente v4 (Colección gpc_msp_v4, 9,082 chunks)
 │   │   ├── ateneo_clinical.db            # Base relacional SQLite normalizada (Modo WAL)
 │   │   └── pilot_study/                  # Instrumentos estandarizados del estudio piloto
 │   │       ├── pre_test_casos.json       # 5 casos del pre-test
 │   │       ├── post_test_casos.json      # 5 casos equivalentes del post-test
 │   │       ├── rubrica_evaluacion.json   # Rúbrica para evaluadores clínicos externos
 │   │       └── resultados_pilot.csv      # Matriz de datos anonimizada de la cohorte
-│   ├── ingestion_v2/                     # Pipeline científico de ingesta y fine-tuning v2
+│   ├── ingestion_v2/                     # Pipeline científico de ingesta y notebooks A100 (v2 -> v4)
 │   │   ├── 01_classify_and_inventory_corpus.py # Clasificación e inventario con CIE-10/CIE-11
 │   │   ├── 02_extract_corpus_native.py   # Extractor nativo con PyMuPDF y tablas Markdown
-│   │   ├── 03_token_chunker.py           # Chunking semántico indivisible BGE-M3 (7,052 chunks)
+│   │   ├── 03_token_chunker.py           # Chunking semántico indivisible BGE-M3
 │   │   ├── 04_mine_hard_negatives.py     # Minería de Hard Negatives BM25 + Dense Re-ranking
 │   │   ├── 05_build_ground_truth_pool.py # Ensamblado y validación inter-anotador Kappa
 │   │   ├── 06_train_bge_m3.py            # Fine-tuning contrastivo MNRL y evaluación PRE vs. POST
-│   │   ├── 07_index_chromadb_v2.py       # Indexación vectorial HNSW y léxica BM25 (7,052 chunks)
-│   │   ├── 08_evaluate_blind_benchmark.py # Benchmark ciego OOD (283 consultas, Wilcoxon W=365)
 │   │   ├── colab_fase2_marker_extraction.ipynb # Extracción en GPU Colab
-│   │   └── colab_fase6_train_bge_m3.ipynb      # Re-entrenamiento en NVIDIA A100 (80GB VRAM)
-│   ├── tests/                            # Suites de pruebas automatizadas y benchmarks
-│   │   ├── run_all_tests.py              # Orquestador maestro de todas las suites
-│   │   ├── run_metrics.py                # Benchmark IR automatizado (Hit@k, MRR, NDCG)
-│   │   ├── run_ablation_study.py         # Estudio de ablación arquitectónica
-│   │   ├── run_faithfulness_benchmark.py # Auditoría de fidelidad normativa
-│   │   ├── pilot_study_analyzer.py       # Analizador inferencial de ganancia de Hake (Wilcoxon)
-│   │   └── run_kst_simulation.py         # Simulación de convergencia KST en ZDP
-│   └── scripts/
-│       └── generate_paper_tables_pdf.py  # Generador del compendio PDF oficial
+│   │   ├── colab_fase6_train_bge_m3.ipynb      # Re-entrenamiento v2 en NVIDIA A100
+│   │   ├── colab_fase7_index_and_benchmark.ipynb # Indexación vectorial y benchmark ciego
+│   │   └── colab_v4_a100_train_and_publish.ipynb # Entrenamiento A100 y publicación MLOps v4
+│   └── tests/                            # Suites de pruebas automatizadas y benchmarks (147 tests pytest)
+│       ├── run_all_tests.py              # Orquestador maestro de todas las suites
+│       ├── run_metrics.py                # Benchmark IR automatizado (Hit@k, MRR, NDCG)
+│       ├── run_ablation_study.py         # Estudio de ablación arquitectónica
+│       ├── run_faithfulness_benchmark.py # Auditoría de fidelidad normativa
+│       ├── pilot_study_analyzer.py       # Analizador inferencial de ganancia de Hake (Wilcoxon)
+│       └── run_kst_simulation.py         # Simulación de convergencia KST en ZDP
+│
+├── scripts/                              # UTILIDADES ACTIVAS DE MLOPS v4, AUDITORÍA Y PUBLICACIÓN
+│   ├── setup_mlops_artifacts.py          # Aprovisionamiento automático de pesos v4 y ChromaDB v4
+│   ├── build_dataset_v4.py               # Generación reproducible del dataset v4 (2,465 tripletas)
+│   ├── colab_train_and_eval_v4.py        # Entrenamiento A100, benchmark ciego y ChromaDB v4
+│   ├── finalize_v4_release.py            # Integración post-A100 de tablas, catálogo y benchmarks
+│   ├── upload_to_huggingface.py          # Publicación oficial en Hugging Face Hub (doiceladev)
+│   ├── build_library_catalog.py          # Generación de library_catalog.json (51 documentos MSP)
+│   └── generate_paper_tables_pdf.py      # Generador del compendio PDF oficial
 │
 ├── frontend/                             # APLICACIÓN CLIENTE REACT 18 + VITE 6 + TYPESCRIPT (SPA/PWA)
 │   ├── e2e/                              # SUITES E2E MULTI-NAVEGADOR PLAYWRIGHT (15 TESTS APROBADOS)
@@ -373,7 +391,14 @@ ateneo/
 │       │   ├── evaluation/               # Simulador split-screen, SocraticDebrief, ClinicalStudyViewer (Canvas 60 FPS)
 │       │   ├── collaboration/            # Salas de consenso sincrónico, room store y useAteneoRoom (WebSockets)
 │       │   ├── adaptive/                 # Algorítmica adaptativa KST/BKT, grafo SVG y useAdaptiveCurriculum
+│       │   ├── anatomy/                  # Estudio de Anatomía 3D con Tutor IA (modos auto / anatomy_only / gpc_rag)
+│       │   ├── assessments/              # Evaluaciones Pre-Test / Post-Test y analítica de ganancia
+│       │   ├── gamification/             # Carrera formativa, progreso XP e hitos clínicos
+│       │   ├── library/                  # Biblioteca Clínica Curricular (/library) y visor documental
 │       │   ├── spatial/                  # Simulador Hospitalario 3D (R3F, Drei, CharacterController, BedsideTablet)
+│       │   ├── study_plans/              # Planes prescriptivos de estudio por brechas GPC
+│       │   ├── teacher/                  # Consola docente de gestión de casos, salas y cohortes
+│       │   ├── admin/                    # Consola administrativa RBAC, usuarios y benchmark científico
 │       │   └── analytics/                # Paneles docentes, radar clínico e IBF institucional
 │       ├── routes/AppRoutes.tsx          # Enrutamiento con code-splitting dinámico (React.lazy + Suspense)
 │       └── context/AuthContext.tsx       # Fachada contextual para retrocompatibilidad con tests existentes
@@ -412,9 +437,9 @@ docker compose exec backend python tests/pilot_study_analyzer.py
 docker compose exec backend python tests/run_kst_simulation.py
 
 # 7. Compilar el Compendio Unificado en PDF:
-docker compose exec backend python scripts/generate_paper_tables_pdf.py
+docker compose exec backend python /scripts/generate_paper_tables_pdf.py
 
-# 8. Ejecutar suite unitaria frontend Vitest (40 suites, 199 tests PASS):
+# 8. Ejecutar suite unitaria frontend Vitest (46 suites, 223 tests PASS):
 docker compose exec frontend npm test
 
 # 9. Ejecutar pruebas End-to-End con Playwright (15 tests PASS):
@@ -477,11 +502,8 @@ Evaluación comparativa en GPU `NVIDIA A100-SXM4-40GB` sobre el dataset `v4` (2,
 
 ---
 
-
----
-
 ## 9. Acceso Remoto Seguro (Cloudflare Tunnel)
 
-Para la exposicion segura del sistema en entornos de demostracion y evaluacion remota bajo el dominio oficial https://ateneo.doicela.dev, consultar la guia completa de infraestructura y despliegue en:
+Para la exposición segura del sistema en entornos de demostración y evaluación remota bajo el dominio oficial `https://ateneo.doicela.dev`, consultar la guía completa de infraestructura y despliegue en:
 * [docs/6_despliegue_y_operaciones/DESPLIEGUE_Y_ACCESO_CLOUDFLARE_TUNNEL.md](docs/6_despliegue_y_operaciones/DESPLIEGUE_Y_ACCESO_CLOUDFLARE_TUNNEL.md)
 *Desarrollado para la investigación en educación médica formativa basada en inteligencia artificial en Ecuador.*

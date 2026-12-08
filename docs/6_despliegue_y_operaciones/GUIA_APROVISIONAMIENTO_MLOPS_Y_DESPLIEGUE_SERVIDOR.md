@@ -57,8 +57,8 @@ El repositorio incluye la utilidad [`scripts/setup_mlops_artifacts.py`](../../sc
 
 ```bash
 # 1. Clonar el repositorio
-git clone https://github.com/JorgeDoicela/clinical_rag.git
-cd clinical_rag
+git clone https://github.com/JorgeDoicela/ateneo.git
+cd ateneo
 
 # 2. Aprovisionar artefactos MLOps v4 (descarga modelo y ChromaDB v4 desde Hugging Face)
 python scripts/setup_mlops_artifacts.py --version v4
@@ -86,14 +86,14 @@ Si el operador del servidor opta por descomprimir manualmente los archivos sin e
 #### Pasos Manuales:
 
 ```bash
-# 1. Descomprimir base vectorial en backend/data/
-unzip /ruta/a/chroma_db_v2_ateneo.zip -d backend/data/
+# 1. Descomprimir base vectorial v4 en backend/data/
+unzip /ruta/a/chroma_db_v4.zip -d backend/data/
 
-# 2. Descomprimir modelo de embeddings en backend/data/
-tar -zxvf /ruta/a/ateneo-bge-m3-ecuador-v2.tar.gz -C backend/data/
+# 2. Colocar modelo de embeddings v4 en backend/data/models/ateneo-bge-m3-ecuador-v4/
+# (descargado desde https://huggingface.co/doiceladev/ateneo-bge-m3-ecuador-v4)
 
 # 3. Asegurar permisos de lectura en el host
-chmod -R u+rw,g+r,o+r backend/data/models/ backend/data/chroma_db_v2/
+chmod -R u+rw,g+r,o+r backend/data/models/ backend/data/chroma_db_v4/
 ```
 
 Al arrancar el contenedor FastAPI, el sistema inspecciona los metadatos de configuración antes de inicializar `SentenceTransformer`, repara cualquier discrepancia detectada y levanta el servicio sin interrupciones.
@@ -120,9 +120,9 @@ GEMINI_FALLBACK_MODELS=gemini-3.7-flash,gemini-3.5-flash,gemini-flash-latest,gem
 # En servidores accesibles vía dominio o IP pública:
 ALLOWED_ORIGINS=http://localhost:5174,http://127.0.0.1:5174,https://tu-dominio.edu.ec
 
-# Persistencia de Base Vectorial (ChromaDB v2)
-CHROMA_PERSIST_PATH=./data/chroma_db_v2
-CHROMA_COLLECTION_NAME=gpc_msp_v2
+# Persistencia de Base Vectorial (ChromaDB v4)
+CHROMA_PERSIST_PATH=./data/chroma_db_v4
+CHROMA_COLLECTION_NAME=gpc_msp_v4
 ```
 
 ---
@@ -161,7 +161,7 @@ Respuesta esperada:
   "status": "ready",
   "checks": {
     "database": { "status": "healthy", "engine": "sqlite" },
-    "vector_store": { "status": "healthy", "collections_count": 1, "documents_count": 7052 },
+    "vector_store": { "status": "healthy", "collections_count": 1, "documents_count": 9082 },
     "system_memory": { "status": "healthy" }
   }
 }
